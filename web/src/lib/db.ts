@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { firebaseConfigured, readFirebase, updateFirebase } from "./firebase-store";
 import { createSeed } from "./seed";
 import type { Database } from "./types";
 
@@ -7,7 +8,12 @@ const file = path.join(process.cwd(), "data", "db.json");
 
 let queue: Promise<unknown> = Promise.resolve();
 
-export function readDb(): Database {
+/** Where the site keeps its data: Firebase when its keys are set, else a local JSON file. */
+export function storageKind() {
+  return firebaseConfigured() ? "firebase" : "fichier";
+}
+
+function readFile(): Database {
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const initial = createSeed();
@@ -22,16 +28,22 @@ export function readDb(): Database {
   return parsed;
 }
 
-export function writeDb(db: Database) {
+function writeFile(db: Database) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(db, null, 2), "utf8");
 }
 
+export async function readDb(): Promise<Database> {
+  if (firebaseConfigured()) return readFirebase();
+  return readFile();
+}
+
 export function updateDb<T>(mutator: (db: Database) => T): Promise<T> {
+  if (firebaseConfigured()) return updateFirebase(mutator);
   const run = queue.then(() => {
-    const db = readDb();
+    const db = readFile();
     const result = mutator(db);
-    writeDb(db);
+    writeFile(db);
     return result;
   });
   queue = run.then(
@@ -39,12 +51,6 @@ export function updateDb<T>(mutator: (db: Database) => T): Promise<T> {
     () => undefined,
   );
   return run;
-}
-
-export function resetDb() {
-  const fresh = createSeed();
-  writeDb(fresh);
-  return fresh;
 }
 
 export function publicCatalog(db: Database) {

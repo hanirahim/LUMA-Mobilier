@@ -52,15 +52,15 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
   const { path = [] } = await context.params;
   const key = path.join("/");
   try {
-    if (key === "catalog") return json(publicCatalog(readDb()));
+    if (key === "catalog") return json(publicCatalog(await readDb()));
     if (key === "account") {
       const email = request.nextUrl.searchParams.get("email") ?? "";
       if (!email.includes("@")) return json({ orders: [], rentals: [], reservations: [], quotes: [] });
-      return json(accountFor(readDb(), email));
+      return json(accountFor(await readDb(), email));
     }
     if (key === "admin") {
       guardAdmin(request);
-      const db = readDb();
+      const db = await readDb();
       return json({ ...db, clients: deriveClients(db) });
     }
     if (key === "admin/alibaba") {

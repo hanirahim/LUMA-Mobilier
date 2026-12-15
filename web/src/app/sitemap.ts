@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { readDb } from "@/lib/db";
 import { scenes, universes } from "@/lib/world";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://luma.exemple.fr";
   const staticPaths = [
     "",
@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/inspiration",
     "/atelier",
   ];
-  const products = readDb().products.map((product) => ({
+  const products = (await readDb()).products.map((product) => ({
     url: `${base}/produit/${product.slug}`,
     changeFrequency: "weekly" as const,
   }));
