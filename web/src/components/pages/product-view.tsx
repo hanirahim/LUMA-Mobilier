@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Photo, ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
-import { availabilityLabel, categoryLabel, euro } from "@/lib/format";
+import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
 import { configuredPrice, finishOptions } from "@/lib/pricing";
 import { ratingOf, serviceFaq } from "@/lib/world";
 
@@ -159,7 +159,7 @@ function ProductBody({
             {product.dimensions.largeur || product.dimensions.hauteur || product.dimensions.profondeur ? (
               <div>
                 <dt className="text-ink/50">Dimensions</dt>
-                <dd className="mt-1">L {product.dimensions.largeur} × H {product.dimensions.hauteur} × P {product.dimensions.profondeur} cm</dd>
+                <dd className="mt-1">{dimensionsLabel(product.dimensions)}</dd>
               </div>
             ) : null}
             <div>

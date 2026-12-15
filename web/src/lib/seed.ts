@@ -4538,9 +4538,1699 @@ export function createSeed(): Database {
     },
   ];
 
-  // 2026-12-15 : le catalogue repart de zéro, les pièces sont ajoutées une à une depuis l'atelier.
+  // 2026-12-15 : le catalogue repart de zéro, avec seulement la sélection de chaises ci-dessous.
   // Les fiches ci-dessus ne servent plus qu'aux commandes et devis de démonstration.
-  const catalog: Product[] = [];
+  // 2026-12-15 : sélection de chaises tendance en Europe (bois chaud, cannage et rotin, velours, laine bouclée,
+  // esprit campagne), chez trois fournisseurs Alibaba qui vendent à l'unité.
+  const trendChairs: Product[] = [
+    {
+      "id": "fauteuil-repas-noyer",
+      "slug": "fauteuil-repas-noyer",
+      "name": "Fauteuil de table Noyer",
+      "category": "chaises",
+      "price": 400,
+      "rentPerDay": 0,
+      "description": "Bois massif et accoudoirs, une assise de repas qui garde son allure de salon.",
+      "details": "Fiche publiée : Chaise de restaurant best-seller avec dossier et accoudoirs, chaise de négociation et de détente en bois massif au style luxe léger, pour salle à manger et usage domestique.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif",
+        "Cuir PU"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Salon, Bar à la maison, Chambre, Bureau à la maison, Hôtel"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Moelleux, Durable, Écologique, Fort, Léger"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Similicuir"
+        },
+        {
+          "name": "Matériaux des pieds de chaise",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Matériau de la surface du coussin",
+          "value": "Cuir PU résistant à l'usure sélectionné"
+        },
+        {
+          "name": "Rembourrage du coussin",
+          "value": "Mousse haute résilience de haute qualité"
+        },
+        {
+          "name": "Peinture de superposition",
+          "value": "Peinture de cuisson à haute température"
+        },
+        {
+          "name": "Atout",
+          "value": "Tissu résistant aux rayures, imperméable et antitache pour un entretien facile"
+        },
+        {
+          "name": "Couleurs",
+          "value": "En option"
+        },
+        {
+          "name": "Charge supportée",
+          "value": "150kg"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de restaurant"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de Restaurant"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noyer",
+          "hex": "#6B4A33"
+        },
+        {
+          "name": "Cognac",
+          "hex": "#9A5B32"
+        },
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/He9bac1b070de46588e63c895ad4c8383a.jpg",
+        "https://sc04.alicdn.com/kf/Hda284404bba843e0ab1ffa93f82b9ab5J.jpg",
+        "https://sc04.alicdn.com/kf/H657a2067e3aa4f95bc2a6aad25dce3ca3.jpg",
+        "https://sc04.alicdn.com/kf/Hfd300dbdc7a04d5b832ca88aec2c3f5fY.jpg",
+        "https://sc04.alicdn.com/kf/Hf900d2450b0549468e42f5c47b6408e5f.jpg",
+        "https://sc04.alicdn.com/kf/H6f8cac883aa840f6b5b42aaa1f090fc4d.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601763034379.html",
+        "productId": "1601763034379",
+        "subject": "Chaise de restaurant best-seller avec dossier et accoudoirs, chaise de négociation et de détente en bois massif au style luxe léger, pour salle à manger et usage domestique",
+        "wholesale": "85,72-89,13 € / pièce",
+        "purchase": 85.72,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "fauteuil-agneau",
+      "slug": "fauteuil-agneau",
+      "name": "Fauteuil Agneau",
+      "category": "chaises",
+      "price": 390,
+      "rentPerDay": 0,
+      "description": "Laine d’agneau bouclée sur structure en bois massif, le fauteuil cocon de la saison.",
+      "details": "Fiche publiée : Fauteuil de détente une place en bois massif de créateur, au style luxe léger et minimaliste, pour balcon, avec une assise confortable en laine d’agneau.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif",
+        "Laine d’agneau"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Moelleux"
+        },
+        {
+          "name": "Matériel",
+          "value": "Bois"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel, Appartement, Hall, Salle à manger, Bureau à la maison, Chambre"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong"
+        },
+        {
+          "name": "Rembourrage",
+          "value": "Mousse"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Laine d’agneau"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois"
+        },
+        {
+          "name": "Est électrique",
+          "value": "Non"
+        },
+        {
+          "name": "Dossier",
+          "value": "Dossier séparé"
+        },
+        {
+          "name": "Couleurs",
+          "value": "En option"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Capacité de charge",
+          "value": "300 kg+"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        },
+        {
+          "name": "Gris",
+          "hex": "#9A9A96"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H68bfd4aa66a1419cabe2cc3018ad7e6cD.jpg",
+        "https://sc04.alicdn.com/kf/Hd37055ba91e742048c21bb1f745091ccu.jpg",
+        "https://sc04.alicdn.com/kf/H743002a5042e49dea2581960172f7823v.jpg",
+        "https://sc04.alicdn.com/kf/H335e860751c2413abb951ccf9ba30a203.jpg",
+        "https://sc04.alicdn.com/kf/Hdbcb7102e44b478f9d9ec889cfdee1682.jpg",
+        "https://sc04.alicdn.com/kf/H173a43a36f5a4d5e8ebc9d0b9bfa873cX.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601764650843.html",
+        "productId": "1601764650843",
+        "subject": "Fauteuil de détente une place en bois massif de créateur, au style luxe léger et minimaliste, pour balcon, avec une assise confortable en laine d’agneau",
+        "wholesale": "53,60-85,57 € / pièce",
+        "purchase": 53.6,
+        "transport": 95,
+        "moq": 1
+      }
+    },
+    {
+      "id": "chaise-cannage-lin",
+      "slug": "chaise-cannage-lin",
+      "name": "Chaise Cannage et lin",
+      "category": "chaises",
+      "price": 420,
+      "rentPerDay": 0,
+      "description": "Chêne, dossier en rotin tressé et assise en lin : le retour des matières naturelles.",
+      "details": "Fiche publiée : Chaise de salle à manger moderne en bois avec assise rembourrée en lin et dossier en rotin, fauteuil fixe pour restaurant, hôtel, banquet.",
+      "dimensions": {
+        "largeur": 51,
+        "hauteur": 81,
+        "profondeur": 58
+      },
+      "materials": [
+        "Chêne massif",
+        "Rotin",
+        "Lin"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Refroidissement, Durable"
+        },
+        {
+          "name": "Matériel",
+          "value": "En bois"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Contemporain"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Type de mouvement",
+          "value": "Fixe"
+        },
+        {
+          "name": "Modèle en bois",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Type en bois",
+          "value": "Chêne"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois"
+        },
+        {
+          "name": "Garantie",
+          "value": "1 AN"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "Lin"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Hôtel, restaurant, banquet, accueil, café"
+        },
+        {
+          "name": "Caractéristique",
+          "value": "Écologique"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, restaurant, banquet, maison"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier de salle à manger moderne européen"
+        },
+        {
+          "name": "Taille",
+          "value": "51*58*81"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Chêne clair",
+          "hex": "#C8A27A"
+        },
+        {
+          "name": "Noyer",
+          "hex": "#6B4A33"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hfc024aa59c814eb2bc42bb4a4193b61cd.jpg",
+        "https://sc04.alicdn.com/kf/Hb9aebae5fa654954af603bef9f3a2e48a.jpg",
+        "https://sc04.alicdn.com/kf/Hb112cf2339854b36abf9f3cd196b0b175.jpg",
+        "https://sc04.alicdn.com/kf/Hff22aff89e7f4ae8a8e278d1235de8b9P.jpg",
+        "https://sc04.alicdn.com/kf/H8a92cad6d8c741d5b6738840b3229b6fo.jpg",
+        "https://sc04.alicdn.com/kf/Hffaccf240d134b4598ce26e63a6fa51cu.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1602035015571.html",
+        "productId": "1602035015571",
+        "subject": "Chaise de salle à manger moderne en bois avec assise rembourrée en lin et dossier en rotin, fauteuil fixe pour restaurant, hôtel, banquet",
+        "wholesale": "93-94,88 € / pièce",
+        "purchase": 93,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "tabouret-cuir-italien",
+      "slug": "tabouret-cuir-italien",
+      "name": "Tabouret Cuir italien",
+      "category": "tabourets",
+      "price": 250,
+      "rentPerDay": 0,
+      "description": "Assise en cuir, dossier ovale et piétement en acier : l’îlot version épurée.",
+      "details": "Fiche publiée : Chaise de bar de luxe légère, tabouret haut pour la maison, chaise de bar en cuir minimaliste italienne, chaise de bar à dossier tendance sur internet.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Acier inoxydable",
+        "Cuir"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Application",
+          "value": "Cuisine, Salle à manger, Extérieur, Hôtel"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Durable, Résistant à l'eau"
+        },
+        {
+          "name": "Matériel de la monture",
+          "value": "Aluminium"
+        },
+        {
+          "name": "Forme",
+          "value": "Ovale"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Couleur",
+          "value": "Sur mesure"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Décoration de bar commercial pour fêtes"
+        },
+        {
+          "name": "Taille",
+          "value": "Sur mesure"
+        },
+        {
+          "name": "Conception de magasin",
+          "value": "Bar intérieur ou extérieur"
+        },
+        {
+          "name": "Style",
+          "value": "Moderne"
+        },
+        {
+          "name": "Charge supportée",
+          "value": "100kg"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Mobilier de bar"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de bar"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Cognac",
+          "hex": "#9A5B32"
+        },
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hae0f6b7d7e9c43919186104f0a0159bda.jpg",
+        "https://sc04.alicdn.com/kf/Hdfdc5db60f0f438698acb38d98178d5a3.jpg",
+        "https://sc04.alicdn.com/kf/H06ae6c4b1f1f46d5b235bc7f09dae86dx.jpg",
+        "https://sc04.alicdn.com/kf/Hc20b3508a1964aa8adfd8f180d8dda4bd.jpg",
+        "https://sc04.alicdn.com/kf/H4c6d2f692dc84928a99a75d1d3a3b78bx.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601782322222.html",
+        "productId": "1601782322222",
+        "subject": "Chaise de bar de luxe légère, tabouret haut pour la maison, chaise de bar en cuir minimaliste italienne, chaise de bar à dossier tendance sur internet",
+        "wholesale": "28,73-32,61 € / pièce",
+        "purchase": 28.73,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "tabouret-vintage-bois",
+      "slug": "tabouret-vintage-bois",
+      "name": "Tabouret Vintage bois",
+      "category": "tabourets",
+      "price": 440,
+      "rentPerDay": 0,
+      "description": "Bois massif verni et lignes d’antan pour le comptoir de la maison.",
+      "details": "Fiche publiée : Chaise de bar design vintage en bois massif, tabouret haut, chaise pour table d’îlot, chaise haute de style antique pour la maison.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Salon"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Contemporain"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Modèle en bois",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Durable, Stable"
+        },
+        {
+          "name": "Accoudoir",
+          "value": "Non"
+        },
+        {
+          "name": "Couleurs",
+          "value": "En option"
+        },
+        {
+          "name": "Épaisseur",
+          "value": "2.5-5CM"
+        },
+        {
+          "name": "Matériau",
+          "value": "Bois"
+        },
+        {
+          "name": "Caractéristiques",
+          "value": "Résistant aux rayures, à l’abrasion et aux taches, facile à nettoyer"
+        },
+        {
+          "name": "Revêtement",
+          "value": "Tissu résistant aux rayures, imperméable et résistant aux taches, facile à entretenir"
+        },
+        {
+          "name": "Finition",
+          "value": "Vernis écologique"
+        },
+        {
+          "name": "Capacité de charge",
+          "value": "200kg"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de bar"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de bar"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noyer",
+          "hex": "#6B4A33"
+        },
+        {
+          "name": "Chêne clair",
+          "hex": "#C8A27A"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H1cd3d7116f0b468aae29b8d279da5b85S.jpg",
+        "https://sc04.alicdn.com/kf/Hb0951d15acf34b77b70246095be02b1fe.jpg",
+        "https://sc04.alicdn.com/kf/Hbeb3bbff60904a4186afe9eb1956b1afj.jpg",
+        "https://sc04.alicdn.com/kf/H033ad621af384612b23e036f75e74ee3x.jpg",
+        "https://sc04.alicdn.com/kf/H04c684b277c44dd28e23f0ad7ee63b08g.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601856493382.html",
+        "productId": "1601856493382",
+        "subject": "Chaise de bar design vintage en bois massif, tabouret haut, chaise pour table d’îlot, chaise haute de style antique pour la maison",
+        "wholesale": "102,23-116,36 € / pièce",
+        "purchase": 102.23,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "chaise-nordique-frene",
+      "slug": "chaise-nordique-frene",
+      "name": "Chaise Nordique frêne",
+      "category": "chaises",
+      "price": 260,
+      "rentPerDay": 0,
+      "description": "Frêne massif et assise garnie, la chaise scandinave simple et chaleureuse.",
+      "details": "Fiche publiée : Chaise en bois d'intérieur moderne de haute qualité, design nordique Simple, pour café, restaurant, salle à manger, chaise en bois.",
+      "dimensions": {
+        "largeur": 52,
+        "hauteur": 75,
+        "profondeur": 43
+      },
+      "materials": [
+        "Frêne massif",
+        "Cuir PU"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "En bois"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Salle à manger"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Modèle en bois",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois"
+        },
+        {
+          "name": "Garantie",
+          "value": "1 an"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "Lin"
+        },
+        {
+          "name": "Couleurs",
+          "value": "En option"
+        },
+        {
+          "name": "Matériau",
+          "value": "Bois + PU"
+        },
+        {
+          "name": "Essence de bois",
+          "value": "Frêne"
+        },
+        {
+          "name": "Matériau de la structure",
+          "value": "Bois"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Taille",
+          "value": "52*75*43cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Chêne clair",
+          "hex": "#C8A27A"
+        },
+        {
+          "name": "Noyer",
+          "hex": "#6B4A33"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hb24173eb60974229a21b96637930941aX.jpg",
+        "https://sc04.alicdn.com/kf/H9000599beac24ac08d0d60c20ce5485eQ.png",
+        "https://sc04.alicdn.com/kf/H247503f082264a809bf3ac5e606e218f6.png",
+        "https://sc04.alicdn.com/kf/H7e4382743039408193d91f3aafe0e5e5R.png",
+        "https://sc04.alicdn.com/kf/Hdf9c588b7a4142f0873575fe5cf8c171K.jpg",
+        "https://sc04.alicdn.com/kf/Hd62d73e4700f4a179f3fe55acaa995d9f.png"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1600368073664.html",
+        "productId": "1600368073664",
+        "subject": "Chaise en bois d'intérieur moderne de haute qualité, design nordique Simple, pour café, restaurant, salle à manger, chaise en bois",
+        "wholesale": "32,92-43,26 € / pièce",
+        "purchase": 32.92,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "chaise-arrondie-moutarde",
+      "slug": "chaise-arrondie-moutarde",
+      "name": "Chaise Arrondie",
+      "category": "chaises",
+      "price": 260,
+      "rentPerDay": 0,
+      "description": "Dossier arrondi, assise rembourrée et pieds fins en métal, en blanc ou jaune moutarde.",
+      "details": "Fiche publiée : Chaise de salle à manger en velours, mobilier de luxe moderne, design nordique, nouveau design, vente en gros.",
+      "dimensions": {
+        "largeur": 48,
+        "hauteur": 89,
+        "profondeur": 53
+      },
+      "materials": [
+        "Cuir PU",
+        "Métal"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Similicuir"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu"
+        },
+        {
+          "name": "Jambe",
+          "value": "métal"
+        },
+        {
+          "name": "Matériau de couverture",
+          "value": "Cuir PU"
+        },
+        {
+          "name": "Taille",
+          "value": "89*48*53cm"
+        },
+        {
+          "name": "Couleur",
+          "value": "Au choix, Blanc, Jaune"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F2EE"
+        },
+        {
+          "name": "Jaune moutarde",
+          "hex": "#D1A43C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H3b946683a8484766b23061e3c3e8cb81H.jpg",
+        "https://sc04.alicdn.com/kf/H922396c58cfa4fc880d5e51d9d190eaeh.png",
+        "https://sc04.alicdn.com/kf/Hdffe05086f9a447993e812922b31aaack.png",
+        "https://sc04.alicdn.com/kf/Hefef627a2054410f85f7003f8ac9d06ae.png",
+        "https://sc04.alicdn.com/kf/Hcaa23b71be504c40a5d0ad555f8826a1n.jpg",
+        "https://sc04.alicdn.com/kf/H0097fe903f104f7daf0de01e09d89b4a2.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1600369367256.html",
+        "productId": "1600369367256",
+        "subject": "Chaise de salle à manger en velours, mobilier de luxe moderne, design nordique, nouveau design, vente en gros",
+        "wholesale": "33,86-45,14 € / pièce",
+        "purchase": 33.86,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "fauteuil-lounge-bois",
+      "slug": "fauteuil-lounge-bois",
+      "name": "Fauteuil Lounge bois",
+      "category": "chaises",
+      "price": 340,
+      "rentPerDay": 0,
+      "description": "Bois apparent, coussins épais et housse amovible pour un coin lecture.",
+      "details": "Fiche publiée : Chaise individuelle en bois moderne et confortable à prix abordable, idéale pour salon, appartement, hôtel, loisirs et détente.",
+      "dimensions": {
+        "largeur": 60,
+        "hauteur": 70,
+        "profondeur": 60
+      },
+      "materials": [
+        "Bois",
+        "Tissu"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Housse amovible, Moelleux"
+        },
+        {
+          "name": "Matériel",
+          "value": "Bois"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Salle à manger, Appartement, Hôtel"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu, Chine"
+        },
+        {
+          "name": "Caractéristique",
+          "value": "Confortable"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Fonction",
+          "value": "Mobilier de maison Salon Chambre"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Taille",
+          "value": "60*60*70 cm"
+        },
+        {
+          "name": "Couleur",
+          "value": "Vert kaki, Ardoisé, Marron"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Vert kaki",
+          "hex": "#5F6B45"
+        },
+        {
+          "name": "Ardoise",
+          "hex": "#5A6068"
+        },
+        {
+          "name": "Marron",
+          "hex": "#6B4A33"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H3d6da27d5525434087beb05d36601d8az.jpg",
+        "https://sc04.alicdn.com/kf/H6b7a992176b4430cb4932f1a743514cf7.jpg",
+        "https://sc04.alicdn.com/kf/H590c3538e3884c03a1d95b022858704cd.jpg",
+        "https://sc04.alicdn.com/kf/H434d4bd104374c4ea37033551a6b7cd9u.jpg",
+        "https://sc04.alicdn.com/kf/Hcb05343b661f4d3abb8048d7baff95ac8.jpg",
+        "https://sc04.alicdn.com/kf/H2fbf3a335861473fb4318817f2ba3ab7c.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601689753916.html",
+        "productId": "1601689753916",
+        "subject": "Chaise individuelle en bois moderne et confortable à prix abordable, idéale pour salon, appartement, hôtel, loisirs et détente",
+        "wholesale": "34,80-55,48 € / pièce",
+        "purchase": 34.8,
+        "transport": 95,
+        "moq": 2
+      }
+    },
+    {
+      "id": "fauteuil-inclinable-velours",
+      "slug": "fauteuil-inclinable-velours",
+      "name": "Fauteuil Inclinable velours",
+      "category": "chaises",
+      "price": 320,
+      "rentPerDay": 0,
+      "description": "Velours et bois, dossier réglable : le fauteuil de détente aux lignes simples.",
+      "details": "Fiche publiée : Fauteuil inclinable de salon en bois, tissu et velours, confortable, nouveau modèle au style simple, moderne, minimaliste et tendance, à prix bas.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois",
+        "Velours"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Réglable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Bois"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Chambre, Hôtel, Appartement, Installations de loisirs, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Contemporain"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu, Chine"
+        },
+        {
+          "name": "Usage spécifique",
+          "value": "Fauteuil de salon"
+        },
+        {
+          "name": "Usage général",
+          "value": "Fauteuil de salon"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salon, Meubles de salon"
+        },
+        {
+          "name": "Apparence",
+          "value": "Style moderne"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 ans"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Vert sauge",
+          "hex": "#8A9A7B"
+        },
+        {
+          "name": "Gris",
+          "hex": "#9A9A96"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hc05f3b3d234345d3959b8f2de711a4f2l.jpg",
+        "https://sc04.alicdn.com/kf/Hb3b2e2dd131f4a2ba4fe91d5eeec9ea7B.jpg",
+        "https://sc04.alicdn.com/kf/H18287aee3790471d8f192241fa3cd7010.jpg",
+        "https://sc04.alicdn.com/kf/Hdb103319ffb7440cac655074dca5ddc6A.jpg",
+        "https://sc04.alicdn.com/kf/H4d07d19924c54d148f4570ba6933aa7bs.jpg",
+        "https://sc04.alicdn.com/kf/H8e36ce9130e34eac8ac0bf63a27758a9U.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601195116773.html",
+        "productId": "1601195116773",
+        "subject": "Fauteuil inclinable de salon en bois, tissu et velours, confortable, nouveau modèle au style simple, moderne, minimaliste et tendance, à prix bas",
+        "wholesale": "27,27-40,44 € / pièce",
+        "purchase": 27.27,
+        "transport": 95,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-bistrot-croisee",
+      "slug": "chaise-bistrot-croisee",
+      "name": "Chaise Bistrot croisée",
+      "category": "chaises",
+      "price": 230,
+      "rentPerDay": 0,
+      "description": "Dossier en X et bois massif, l’esprit maison de campagne autour de la table.",
+      "details": "Fiche publiée : Chaises empilables modernes en bois massif de style ferme pour salle à manger, mariage et banquet, à dossier en X, Crossback, pour location.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 92,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Application",
+          "value": "Extérieur, Hôtel, Hall, mariage, événement"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Antique"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Durable, STABLE, Empilable"
+        },
+        {
+          "name": "Utilisation intérieure/extérieure",
+          "value": "Intérieur, Extérieur"
+        },
+        {
+          "name": "Couleur de la structure",
+          "value": "bois, blanc, noir, or"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Utilisation",
+          "value": "mariage, événement, banquet, fête"
+        },
+        {
+          "name": "Garantie de qualité",
+          "value": "5 ans"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise d'hôtel"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles d'Hôtel"
+        },
+        {
+          "name": "Taille",
+          "value": "Environ 92 cm de hauteur"
+        },
+        {
+          "name": "Couleur",
+          "value": "Bois, Blanc, Noir, Or"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Bois naturel",
+          "hex": "#B98A5E"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F2EE"
+        },
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hd4245a2c305140e3a7719d02994f3324F.png",
+        "https://sc04.alicdn.com/kf/H2c3ef02ba3b443679a1caf46f23cd2aeh.jpeg",
+        "https://sc04.alicdn.com/kf/Hb746bd9e626a42e7802344681674470bw.jpeg",
+        "https://sc04.alicdn.com/kf/H861fb49363444b81b53dec7b412ca850o.jpeg",
+        "https://sc04.alicdn.com/kf/H7f9926e4f121476196df46689d19e6230.jpeg",
+        "https://sc04.alicdn.com/kf/Hace6149add834d8a81635adb90529d798.jpeg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Sino Perfect Furniture",
+          "storeUrl": "https://sinoperfect.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601671187310.html",
+        "productId": "1601671187310",
+        "subject": "Chaises empilables modernes en bois massif de style ferme pour salle à manger, mariage et banquet, à dossier en X, Crossback, pour location",
+        "wholesale": "23,51-28,21 € / pièce",
+        "purchase": 23.51,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-rotin-retro",
+      "slug": "chaise-rotin-retro",
+      "name": "Chaise Rotin rétro",
+      "category": "chaises",
+      "price": 230,
+      "rentPerDay": 0,
+      "description": "Bois massif et assise en rotin tressé, une chaise rétro qui s’empile.",
+      "details": "Fiche publiée : Vente en gros de chaises nordiques empilables en bois massif rétro en rotin pour café, restaurant, désherbage, fête, banquet, événement.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 92,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif",
+        "Rotin"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Application",
+          "value": "Extérieur, Hôtel, Hall, Mariage, Événement"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Antique"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Portable, Écologique, Durable, Résistant à l'eau, Empilable, Facile à transporter"
+        },
+        {
+          "name": "Utilisation intérieure/extérieure",
+          "value": "Intérieur, Extérieur"
+        },
+        {
+          "name": "Couleur du cadre",
+          "value": "Bois, Blanc, Noir, Or"
+        },
+        {
+          "name": "Matériel principal",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mariage, événement, banquet, fête"
+        },
+        {
+          "name": "Garantie de qualité",
+          "value": "5 années"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise d'hôtel"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles d'Hôtel"
+        },
+        {
+          "name": "Taille",
+          "value": "Autour de 92cm de hauteur"
+        },
+        {
+          "name": "Couleur",
+          "value": "Bois, Blanc, Noir, Or"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Bois naturel",
+          "hex": "#B98A5E"
+        },
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F2EE"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H42091c6879c140e9884d7a58b65eeb43f.jpg",
+        "https://sc04.alicdn.com/kf/H535688f44b4a4922a83bb6bb7a90031cX.jpg",
+        "https://sc04.alicdn.com/kf/H573747851e0a490c9debd09d28f56653e.jpg",
+        "https://sc04.alicdn.com/kf/H498834efb406476ba6659e1e2bd008915.jpg",
+        "https://sc04.alicdn.com/kf/H37ec2944271c4ae4b437f5dbdc1aef9ax.jpg",
+        "https://sc04.alicdn.com/kf/Hccefab9bd95e48808d6af1cdd2c478a6H.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Sino Perfect Furniture",
+          "storeUrl": "https://sinoperfect.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601601268058.html",
+        "productId": "1601601268058",
+        "subject": "Vente en gros de chaises nordiques empilables en bois massif rétro en rotin pour café, restaurant, désherbage, fête, banquet, événement",
+        "wholesale": "23,51-28,21 € / pièce",
+        "purchase": 23.51,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-louis-campagne",
+      "slug": "chaise-louis-campagne",
+      "name": "Chaise Louis campagne",
+      "category": "chaises",
+      "price": 230,
+      "rentPerDay": 0,
+      "description": "Dossier médaillon ajouré et bois massif : le charme d’une chaise française ancienne.",
+      "details": "Fiche publiée : Chaises en bois massif de style rustique français, vintage et Louis, pour mariages, hôtels, fêtes et banquets, vente en gros.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 92,
+        "profondeur": 0
+      },
+      "materials": [
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Application",
+          "value": "Extérieur, Hôtel, Hall, Mariage, Événement"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Antique"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Portable, Écologique, Durable, Résistant à l'eau"
+        },
+        {
+          "name": "Utilisation intérieure/extérieure",
+          "value": "Intérieur, Extérieur"
+        },
+        {
+          "name": "Couleur du cadre",
+          "value": "Bois, blanc, noir, doré"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Bois massif"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mariage, événement, banquet, fête"
+        },
+        {
+          "name": "Garantie qualité",
+          "value": "5 ans"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise d'hôtel"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier commercial"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles d'Hôtel"
+        },
+        {
+          "name": "Taille",
+          "value": "Autour de 92cm de hauteur"
+        },
+        {
+          "name": "Couleur",
+          "value": "Bois, Blanc, Noir, Or"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F2EE"
+        },
+        {
+          "name": "Bois naturel",
+          "hex": "#B98A5E"
+        },
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hf506588fb1f54b0195fde5a5e1c954efg.jpeg",
+        "https://sc04.alicdn.com/kf/Ha6beaf28917c4198b8ced0690c150d66I.jpg",
+        "https://sc04.alicdn.com/kf/H10ece7bd1e0b4d3e84c0af98e503e264o.jpg",
+        "https://sc04.alicdn.com/kf/H833bfdfe5f734bb28c01dca3670d35eew.jpg",
+        "https://sc04.alicdn.com/kf/H8acb6b0dc0d0470bbc6839565389d251d.jpg",
+        "https://sc04.alicdn.com/kf/H5178289bd9f9433e8ef15bd0a775bcafH.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Sino Perfect Furniture",
+          "storeUrl": "https://sinoperfect.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601601166469.html",
+        "productId": "1601601166469",
+        "subject": "Chaises en bois massif de style rustique français, vintage et Louis, pour mariages, hôtels, fêtes et banquets, vente en gros",
+        "wholesale": "23,51-28,21 € / pièce",
+        "purchase": 23.51,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-galbee-doree",
+      "slug": "chaise-galbee-doree",
+      "name": "Chaise Galbée dorée",
+      "category": "chaises",
+      "price": 260,
+      "rentPerDay": 0,
+      "description": "Assise rembourrée aux lignes douces et pieds en métal doré.",
+      "details": "Fiche publiée : Chaise de salle à manger de luxe moderne, chaise d'appoint rembourrée avec pieds en métal doré pour hôtel, salon, appartement.",
+      "dimensions": {
+        "largeur": 59,
+        "hauteur": 83,
+        "profondeur": 55
+      },
+      "materials": [
+        "Cuir PU",
+        "Métal doré"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable, Écologique"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Hôtel"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Type de mouvement",
+          "value": "Fixe"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Garantie",
+          "value": "1 an"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "Cuir"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Hôtel, restaurant, banquet, accueil, café"
+        },
+        {
+          "name": "Caractéristique",
+          "value": "Écologique"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier de salle à manger moderne européen"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, restaurant, banquet, maison"
+        },
+        {
+          "name": "Couleur",
+          "value": "En option"
+        },
+        {
+          "name": "Essence de bois",
+          "value": "Bouleau massif"
+        },
+        {
+          "name": "Taille",
+          "value": "83*59*55cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        },
+        {
+          "name": "Rose poudré",
+          "hex": "#D9B2A9"
+        },
+        {
+          "name": "Vert sauge",
+          "hex": "#8A9A7B"
+        },
+        {
+          "name": "Gris",
+          "hex": "#9A9A96"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H9d587ca63e0c4c278caf68fcbb613988J.jpg",
+        "https://sc04.alicdn.com/kf/H807cbd9e212348c19c9e7350a148e6e0V.jpg",
+        "https://sc04.alicdn.com/kf/Hd24f39c457004274b2207738de71360dk.jpg",
+        "https://sc04.alicdn.com/kf/Hbbadfdf3a0e842e3b4ba2b9ea08a5ba6k.jpg",
+        "https://sc04.alicdn.com/kf/H79457b5f388848cb80e01e5235e01578r.jpg",
+        "https://sc04.alicdn.com/kf/H1966e43552764d9eae7c3d161fe0431bV.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1602034928992.html",
+        "productId": "1602034928992",
+        "subject": "Chaise de salle à manger de luxe moderne, chaise d'appoint rembourrée avec pieds en métal doré pour hôtel, salon, appartement",
+        "wholesale": "31,79-33,87 € / pièce",
+        "purchase": 31.79,
+        "transport": 65,
+        "moq": 2
+      }
+    }
+  ];
+  const catalog: Product[] = trendChairs;
   const ids = new Set(catalog.map((product) => product.id));
 
   return {

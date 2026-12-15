@@ -10,9 +10,9 @@ const BROWSER_HEADERS = {
 };
 
 /** Shipping and carrier details stay out of the product characteristics. */
-const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time|colis|carton|volume|cbm|poids brut|gross weight/i;
+const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time|colis|carton|forfait|volume|cbm|poids brut|gross weight/i;
 /** Purchase terms between LUMA and the supplier: kept in the atelier, not shown as characteristics. */
-const TRADE_ATTRIBUTE = /^(moq|minimum.*|quantit[ée] minimale.*|(modalit[ée]s|conditions?) (de paiement|de prix|tarifaires)|paiement|payment( terms?)?|price terms?|incoterms?|unit[ée]s de vente|selling units?)$/i;
+const TRADE_ATTRIBUTE = /^(moq|minimum.*|quantit[ée] minimale.*|(modalit[ée]s|conditions?) (de paiement|de prix|tarifaires)|(mode|m[ée]thode) de paiement|paiement|payment( terms?| method)?|oem|odm|fabricant d.[ée]quipement d.origine|price terms?|incoterms?|unit[ée]s de vente|selling units?)$/i;
 /** The supplier's brand and reference stay private: they would point customers to the supplier. */
 const SUPPLIER_ATTRIBUTE = /^(marque|marque nom|nom de (la )?marque|brand( name)?|num[ée]ro de (type|mod[èe]le)|model( number)?|r[ée]f[ée]rence)$/i;
 
@@ -34,18 +34,23 @@ function decodeEntities(value: string) {
 export function normalizeSpecs(pairs: [string, string][]) {
   const merged = new Map<string, { name: string; values: string[] }>();
   for (const [rawName, rawValue] of pairs) {
-    const name = decodeEntities(rawName);
+    // "MOQ :" and similar labels end with a colon on some listings.
+    const name = decodeEntities(rawName).replace(/\s*:\s*$/, "");
     const value = decodeEntities(rawValue);
     if (!name || !value || TRANSPORT_ATTRIBUTE.test(name) || TRADE_ATTRIBUTE.test(name) || SUPPLIER_ATTRIBUTE.test(name)) continue;
     const key = name.toLowerCase();
     const entry = merged.get(key) ?? { name: name.charAt(0).toUpperCase() + name.slice(1), values: [] };
     for (const part of value.split(/,\s+/)) {
       const clean = part.trim();
+      // Colour options numbered "1", "2"… or "Autre-3" say nothing to a customer.
+      if (/^(\d+|autre-\d+|other-\d+)$/i.test(clean)) continue;
       if (clean && !entry.values.some((known) => known.toLowerCase() === clean.toLowerCase())) entry.values.push(clean);
     }
     merged.set(key, entry);
   }
-  return Array.from(merged.values()).map((entry) => ({ name: entry.name, value: entry.values.join(", ") }));
+  return Array.from(merged.values())
+    .filter((entry) => entry.values.length)
+    .map((entry) => ({ name: entry.name, value: entry.values.join(", ") }));
 }
 
 const MATERIAL_ATTRIBUTES = /^(material|main material|matériel|matériau|matière|matière principale|matériau principal)$/i;

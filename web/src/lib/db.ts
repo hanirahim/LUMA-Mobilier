@@ -59,10 +59,11 @@ export async function clearCatalog() {
   const stamp = new Date().toISOString().replace(/[.:]/g, "-");
   const backup = path.join(process.cwd(), "data", `sauvegarde-catalogue-${stamp}.json`);
   const count = await updateDb((db) => {
-    fs.writeFileSync(backup, JSON.stringify(db.products, null, 2), "utf8");
-    const removed = db.products.length;
-    db.products = [];
-    return removed;
+    const keep = new Set(createSeed().products.map((product) => product.id));
+    const removed = db.products.filter((product) => !keep.has(product.id));
+    fs.writeFileSync(backup, JSON.stringify(removed, null, 2), "utf8");
+    db.products = db.products.filter((product) => keep.has(product.id));
+    return removed.length;
   });
   return { count, backup: path.relative(process.cwd(), backup) };
 }

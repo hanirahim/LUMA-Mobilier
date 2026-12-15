@@ -7,7 +7,7 @@ import type { Database, Product } from "./types";
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 const CATEGORY_ORDER = ["chaises", "tables", "canapes", "tabourets", "lits"];
 
@@ -217,28 +217,37 @@ export async function updateFirebase<T>(mutator: (db: Database) => T): Promise<T
 /** Empties the catalogue and keeps a copy of every piece under atelier/backups/<date>. */
 export async function clearFirebaseCatalog() {
   const stamp = new Date().toISOString().replace(/[.:]/g, "-");
+  // The pieces of the current seed (the new selection) stay: only older pieces are removed.
+  const keep = new Set(createSeed().products.map((product) => product.id));
   let count = 0;
   const outcome = await rtdb()
     .ref()
     .transaction((current: Tree | null) => {
       if (!current) return current;
       const products = current.catalog?.products ?? {};
-      count = Object.keys(products).length;
+      const removedIds = Object.keys(products).filter((id) => !keep.has(id));
+      count = removedIds.length;
       const removed: Record<string, true> = { ...(current.atelier?.removedProducts ?? {}) };
-      for (const id of Object.keys(products)) removed[id] = true;
+      for (const id of removedIds) removed[id] = true;
+      const pick = <T,>(record: Record<string, T> | undefined, ids: (id: string) => boolean) =>
+        Object.fromEntries(Object.entries(record ?? {}).filter(([id]) => ids(id)));
       return {
         ...current,
-        catalog: { ...current.catalog, products: {}, productOrder: [] },
+        catalog: {
+          ...current.catalog,
+          products: pick(products, (id) => keep.has(id)),
+          productOrder: list<string>(current.catalog?.productOrder).filter((id) => keep.has(id)),
+        },
         atelier: {
           ...current.atelier,
-          sources: {},
+          sources: pick(current.atelier?.sources, (id) => keep.has(id)),
           removedProducts: removed,
           backups: {
             ...(current.atelier?.backups ?? {}),
             [`catalogue-${stamp}`]: {
-              products,
-              productOrder: current.catalog?.productOrder ?? [],
-              sources: current.atelier?.sources ?? {},
+              products: pick(products, (id) => !keep.has(id)),
+              productOrder: list<string>(current.catalog?.productOrder).filter((id) => !keep.has(id)),
+              sources: pick(current.atelier?.sources, (id) => !keep.has(id)),
             },
           },
         },

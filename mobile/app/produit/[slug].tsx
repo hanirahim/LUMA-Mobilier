@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, colors, sans, serif } from "@/components/ui";
-import { availabilityLabel, categoryLabel, euro } from "@/lib/format";
+import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 export default function ProductScreen() {
@@ -78,13 +78,24 @@ export default function ProductScreen() {
           {product.dimensions.largeur || product.dimensions.hauteur || product.dimensions.profondeur ? (
             <>
               <Text style={{ fontFamily: sans, color: "rgba(23,23,23,0.5)" }}>Dimensions</Text>
-              <Text style={{ fontFamily: sans }}>L {product.dimensions.largeur} × H {product.dimensions.hauteur} × P {product.dimensions.profondeur} cm</Text>
+              <Text style={{ fontFamily: sans }}>{dimensionsLabel(product.dimensions)}</Text>
             </>
           ) : null}
           <Text style={{ fontFamily: sans, color: "rgba(23,23,23,0.5)" }}>Matières</Text>
           <Text style={{ fontFamily: sans }}>{product.materials.join(", ")}</Text>
           <Text style={{ fontFamily: "Outfit_300Light", lineHeight: 22 }}>{product.details}</Text>
         </View>
+        {product.specs?.length ? (
+          <View style={{ borderTopWidth: 1, borderTopColor: colors.sand, paddingTop: 14, gap: 2 }}>
+            <Text style={label}>Caractéristiques</Text>
+            {product.specs.map((spec, index) => (
+              <View key={`${spec.name}-${index}`} style={{ flexDirection: "row", gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.sand }}>
+                <Text style={{ fontFamily: sans, color: "rgba(23,23,23,0.5)", width: "40%" }}>{spec.name}</Text>
+                <Text style={{ fontFamily: sans, flex: 1 }}>{spec.value}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <Text style={{ fontFamily: serif, fontSize: 32, marginTop: 8 }}>Avis</Text>
         {reviews.filter((review) => review.productId === product.id).map((review) => (
           <Text key={review.id} style={{ fontFamily: serif, fontSize: 20 }}>« {review.text} » — {review.author}</Text>
