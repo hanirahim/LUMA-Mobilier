@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion } from "@/lib/commerce";
 import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
+import { importAlibabaProduct } from "@/lib/alibaba-page";
 import { publicCatalog, readDb, updateDb } from "@/lib/db";
 import { createSeed } from "@/lib/seed";
 import type { CategoryId, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
@@ -79,6 +80,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
   try {
     if (key === "admin/login") {
       return json({ ok: ADMIN_KEY !== "" && input.password === ADMIN_KEY });
+    }
+    if (key === "admin/alibaba/import") {
+      guardAdmin(request);
+      const html = typeof input.html === "string" ? input.html : undefined;
+      return json(await importAlibabaProduct(String(input.url ?? ""), html));
     }
     if (key === "admin/alibaba") {
       guardAdmin(request);
