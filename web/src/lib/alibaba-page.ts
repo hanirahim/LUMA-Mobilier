@@ -13,6 +13,8 @@ const BROWSER_HEADERS = {
 const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time/i;
 /** Purchase terms between LUMA and the supplier: kept in the atelier, not shown as characteristics. */
 const TRADE_ATTRIBUTE = /^(moq|minimum.*|conditions? de (paiement|prix)|payment terms?|price terms?|incoterms?)$/i;
+/** The supplier's brand and reference stay private: they would point customers to the supplier. */
+const SUPPLIER_ATTRIBUTE = /^(marque|marque nom|nom de (la )?marque|brand( name)?|num[ée]ro de (type|mod[èe]le)|model( number)?|r[ée]f[ée]rence)$/i;
 
 function decodeEntities(value: string) {
   return value
@@ -26,7 +28,7 @@ function decodeEntities(value: string) {
 }
 
 /**
- * Keeps every listed characteristic except shipping and purchase terms,
+ * Keeps every listed characteristic except shipping, purchase terms and the supplier's brand and reference,
  * merging repeated names ("Application", "Couleur"…) into one line.
  */
 export function normalizeSpecs(pairs: [string, string][]) {
@@ -34,7 +36,7 @@ export function normalizeSpecs(pairs: [string, string][]) {
   for (const [rawName, rawValue] of pairs) {
     const name = decodeEntities(rawName);
     const value = decodeEntities(rawValue);
-    if (!name || !value || TRANSPORT_ATTRIBUTE.test(name) || TRADE_ATTRIBUTE.test(name)) continue;
+    if (!name || !value || TRANSPORT_ATTRIBUTE.test(name) || TRADE_ATTRIBUTE.test(name) || SUPPLIER_ATTRIBUTE.test(name)) continue;
     const key = name.toLowerCase();
     const entry = merged.get(key) ?? { name: name.charAt(0).toUpperCase() + name.slice(1), values: [] };
     for (const part of value.split(/,\s+/)) {
