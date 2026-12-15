@@ -35,7 +35,7 @@ export function Photo({
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const { addToCart, favorites, toggleFavorite, reviews } = useStore();
   const loved = favorites.includes(product.id);
   const disabled = product.availability === "indisponible";
@@ -50,6 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
             src={product.images[0]}
             alt={product.name}
             className="aspect-[3/4] rounded-[1.4rem]"
+            priority={eager}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           />
         </Link>

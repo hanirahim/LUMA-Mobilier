@@ -124,10 +124,10 @@ export function ProductForm({ id }: { id?: string }) {
         <Field label="Prix d'achat, tel que publié" value={form.source?.wholesale ?? ""} onChange={(event) => setSource({ wholesale: event.target.value })} />
         {form.source?.purchase != null && form.source.transport != null ? (
           <p className="sm:col-span-2 text-sm font-medium text-red-700">
-            Prix d'achat {euroCents(form.source.purchase)} · transport {euroCents(form.source.transport)} · frais {euroCents(costBreakdown(form.source.purchase, form.source.transport).fees)} · marge {COST_MARGIN_RATE * 100} % · TVA {COST_VAT_RATE * 100} %
+            Prix d’achat {euroCents(form.source.purchase)} · transport {euroCents(form.source.transport)} · frais {euroCents(costBreakdown(form.source.purchase, form.source.transport).fees)} · marge {COST_MARGIN_RATE * 100} % · TVA {COST_VAT_RATE * 100} %
           </p>
         ) : form.source?.wholesale ? (
-          <p className="sm:col-span-2 text-sm font-medium text-red-700">Prix d'achat · {form.source.wholesale}</p>
+          <p className="sm:col-span-2 text-sm font-medium text-red-700">Prix d’achat · {form.source.wholesale}</p>
         ) : null}
         <Field label="Stock" type="number" min={0} value={form.stock} onChange={(event) => patch({ stock: Number(event.target.value) })} />
         <Select label="Disponibilité" value={form.availability} onChange={(event) => patch({ availability: event.target.value as Availability })}>

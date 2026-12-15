@@ -58,14 +58,14 @@ export function AtelierPage() {
   return (
     <>
       <Container className="py-16 md:py-24">
-        <Eyebrow>L'atelier</Eyebrow>
+        <Eyebrow>L’atelier</Eyebrow>
         <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[0.95] md:text-7xl">Une maison française, pas un magasin de plus.</h1>
         <div className="mt-10 grid gap-8 text-lg font-light leading-relaxed text-ink/75 md:grid-cols-2">
           <p>
             LUMA dessine des chaises, des tables, des tabourets et des lits pour les maisons, les bureaux et les lieux qui reçoivent. Le ton est simple. Les matières sont choisies pour durer et se patiner.
           </p>
           <p>
-            LUMA dessine des chaises, des tables, des tabourets et des lits pour les maisons, les bureaux et les lieux qui reçoivent. On achète une pièce pour la garder. Quelqu'un lit votre message et répond avec un devis clair.
+            LUMA dessine des chaises, des tables, des tabourets et des lits pour les maisons, les bureaux et les lieux qui reçoivent. On achète une pièce pour la garder. Quelqu’un lit votre message et répond avec un devis clair.
           </p>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
@@ -81,12 +81,12 @@ export function AtelierPage() {
           ))}
         </div>
         <Button href="/devis" className="mt-12">
-          Écrire à l'atelier
+          Écrire à l’atelier
         </Button>
       </Container>
       <section className="bg-ink py-20 text-ivory">
         <Container>
-          <p className="max-w-3xl font-serif text-4xl leading-tight md:text-6xl">Découvrez l'univers LUMA.</p>
+          <p className="max-w-3xl font-serif text-4xl leading-tight md:text-6xl">Découvrez l’univers LUMA.</p>
         </Container>
       </section>
     </>

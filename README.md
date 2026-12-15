@@ -11,9 +11,9 @@ npm run dev
 
 Ouvrir [http://localhost:3000](http://localhost:3000).
 
-- Catalogue, fiche produit, achat, location, devis, compte et favoris
+- Catalogue, fiche produit, achat, devis, compte et favoris
 - Espace atelier : [http://localhost:3000/admin](http://localhost:3000/admin)
-- Accès de démonstration : `luma-atelier`
+- Accès de démonstration en développement : `luma-atelier`. En production, définir la variable `LUMA_ADMIN_KEY` (sans elle, l'atelier reste fermé).
 - Code maison de démonstration : `MAISON10`
 
 Les commandes, locations, devis et le catalogue modifié par l'atelier sont enregistrés dans `web/data/db.json`. Le panier, les favoris et le profil restent dans le navigateur.

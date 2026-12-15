@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { Button, Container, Field, Notice } from "@/components/ui";
@@ -97,12 +97,10 @@ function ProfileForm() {
   const { profile, saveProfile } = useStore();
   const [form, setForm] = useState(profile);
   const [synced, setSynced] = useState(false);
-  useEffect(() => {
-    if (!synced && (profile.email || profile.firstName)) {
-      setForm(profile);
-      setSynced(true);
-    }
-  }, [profile, synced]);
+  if (!synced && (profile.email || profile.firstName)) {
+    setForm(profile);
+    setSynced(true);
+  }
   return (
     <form
       className="grid max-w-xl gap-3"
@@ -294,7 +292,7 @@ function Addresses() {
           <Field label="Ville" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} required />
         </div>
         <Button type="submit" className="w-fit">
-          Enregistrer l'adresse
+          Enregistrer l’adresse
         </Button>
       </form>
     </div>

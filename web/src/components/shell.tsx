@@ -42,11 +42,13 @@ function Header() {
   const pathname = usePathname();
   const { cart } = useStore();
   const [open, setOpen] = useState(false);
+  const [openedOn, setOpenedOn] = useState(pathname);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
 
-  useEffect(() => {
+  if (openedOn !== pathname) {
+    setOpenedOn(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -152,7 +154,7 @@ function Footer() {
           <p className="flex gap-4">
             <span>Instagram</span>
             <span>Pinterest</span>
-            <Link href="/contact">Newsletter via l'accueil</Link>
+            <Link href="/contact">Newsletter via l’accueil</Link>
           </p>
         </Container>
       </div>

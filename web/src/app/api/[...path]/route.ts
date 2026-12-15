@@ -5,7 +5,9 @@ import { publicCatalog, readDb, updateDb } from "@/lib/db";
 import { createSeed } from "@/lib/seed";
 import type { CategoryId, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
-const ADMIN_KEY = process.env.LUMA_ADMIN_KEY || "luma-atelier";
+// En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
+// le mot de passe de démonstration ne sert qu'en développement.
+const ADMIN_KEY = process.env.LUMA_ADMIN_KEY || (process.env.NODE_ENV === "production" ? "" : "luma-atelier");
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +20,7 @@ function json(data: unknown, status = 200) {
 }
 
 function isAdmin(request: NextRequest) {
-  return request.headers.get("x-luma-admin") === ADMIN_KEY;
+  return ADMIN_KEY !== "" && request.headers.get("x-luma-admin") === ADMIN_KEY;
 }
 
 async function body(request: NextRequest) {
@@ -76,7 +78,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
   const input = await body(request);
   try {
     if (key === "admin/login") {
-      return json({ ok: input.password === ADMIN_KEY });
+      return json({ ok: ADMIN_KEY !== "" && input.password === ADMIN_KEY });
     }
     if (key === "admin/alibaba") {
       guardAdmin(request);

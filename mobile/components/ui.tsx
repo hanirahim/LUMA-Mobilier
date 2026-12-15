@@ -72,12 +72,13 @@ export function Button({
   href?: Href;
   variant?: "primary" | "ghost" | "gold" | "quiet";
 }) {
-  const style = [
+  // Un style aplati : Link asChild sur le web n'accepte pas un tableau de styles.
+  const style = StyleSheet.flatten([
     styles.button,
     variant === "ghost" && styles.ghost,
     variant === "gold" && styles.gold,
     variant === "quiet" && styles.quiet,
-  ];
+  ]);
   const text = (
     <Text style={[styles.buttonText, variant === "primary" && { color: colors.ivory }, variant === "quiet" && styles.quietText]}>
       {label}

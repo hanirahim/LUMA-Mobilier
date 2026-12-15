@@ -56,6 +56,8 @@ const defaultLocal: LocalState = {
 };
 
 type Store = {
+  /** Vrai une fois le panier, le profil et les adresses relus depuis le navigateur. */
+  hydrated: boolean;
   catalogReady: boolean;
   products: Product[];
   categories: Category[];
@@ -121,6 +123,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(LOCAL_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<LocalState>;
+        // Lecture unique du localStorage après le montage, pour garder le rendu serveur identique.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setLocal({
           cart: (parsed.cart ?? []).filter((line) => line.mode !== "location"),
           favorites: parsed.favorites ?? [],
@@ -192,16 +196,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setAdminData(await readJson(response));
   }, [adminFetch]);
 
+  // Synchronisation avec l'API : les mises à jour d'état arrivent avec la réponse réseau.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshCatalog();
   }, [refreshCatalog]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (hydrated) void refreshAccount();
   }, [hydrated, refreshAccount]);
 
   const value = useMemo<Store>(
     () => ({
+      hydrated,
       catalogReady,
       products: catalog.products,
       categories: catalog.categories,
@@ -320,6 +328,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       adminFetch,
       catalog,
       catalogReady,
+      hydrated,
       local,
       notice,
       refreshAccount,
