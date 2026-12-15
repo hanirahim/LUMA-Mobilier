@@ -9,26 +9,42 @@ const BROWSER_HEADERS = {
   Accept: "text/html,application/xhtml+xml",
 };
 
-const SKIPPED_ATTRIBUTES = new Set(
-  [
-    "mail packing",
-    "emballage postal",
-    "emballage de courrier",
-    "keywords",
-    "mots-clés",
-    "brand name",
-    "nom de marque",
-    "model number",
-    "numéro de modèle",
-    "folded",
-    "pliable",
-    "type",
-    "general use",
-    "usage général",
-    "quality",
-    "qualité",
-  ],
-);
+/** Shipping and carrier details stay out of the product characteristics. */
+const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time/i;
+/** Purchase terms between LUMA and the supplier: kept in the atelier, not shown as characteristics. */
+const TRADE_ATTRIBUTE = /^(moq|minimum.*|conditions? de (paiement|prix)|payment terms?|price terms?|incoterms?)$/i;
+
+function decodeEntities(value: string) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Keeps every listed characteristic except shipping and purchase terms,
+ * merging repeated names ("Application", "Couleur"…) into one line.
+ */
+export function normalizeSpecs(pairs: [string, string][]) {
+  const merged = new Map<string, { name: string; values: string[] }>();
+  for (const [rawName, rawValue] of pairs) {
+    const name = decodeEntities(rawName);
+    const value = decodeEntities(rawValue);
+    if (!name || !value || TRANSPORT_ATTRIBUTE.test(name) || TRADE_ATTRIBUTE.test(name)) continue;
+    const key = name.toLowerCase();
+    const entry = merged.get(key) ?? { name: name.charAt(0).toUpperCase() + name.slice(1), values: [] };
+    for (const part of value.split(/,\s+/)) {
+      const clean = part.trim();
+      if (clean && !entry.values.some((known) => known.toLowerCase() === clean.toLowerCase())) entry.values.push(clean);
+    }
+    merged.set(key, entry);
+  }
+  return Array.from(merged.values()).map((entry) => ({ name: entry.name, value: entry.values.join(", ") }));
+}
 
 const MATERIAL_ATTRIBUTES = /^(material|main material|matériel|matériau|matière|matière principale|matériau principal)$/i;
 
@@ -38,6 +54,9 @@ type DetailProduct = {
   moq?: number | string;
   mediaItems?: { group?: string; imageUrl?: { big?: string } }[];
   productBasicProperties?: { attrName?: string; attrValue?: string }[];
+  productKeyIndustryProperties?: { attrName?: string; attrValue?: string }[];
+  productOtherProperties?: { attrName?: string; attrValue?: string }[];
+  sku?: { skuAttrs?: { name?: string; values?: { name?: string }[] }[] };
   price?: {
     formatLadderPrice?: string;
     unit?: string;
@@ -51,6 +70,8 @@ export type AlibabaDraft = {
   details: string;
   materials: string[];
   images: string[];
+  specs: { name: string; value: string }[];
+  dimensions?: Product["dimensions"];
   source: NonNullable<Product["source"]>;
 };
 
@@ -134,17 +155,19 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
     ),
   ).slice(0, 8);
 
-  const attributes: { name: string; value: string }[] = [];
-  const seen = new Set<string>();
-  for (const attr of product.productBasicProperties ?? []) {
-    const name = String(attr.attrName ?? "").trim();
-    const value = String(attr.attrValue ?? "").trim();
-    if (!name || !value || SKIPPED_ATTRIBUTES.has(name.toLowerCase())) continue;
-    const key = `${name}:${value}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    attributes.push({ name, value });
+  const pairs: [string, string][] = [
+    ...(product.productBasicProperties ?? []),
+    ...(product.productKeyIndustryProperties ?? []),
+    ...(product.productOtherProperties ?? []),
+  ].map((attr) => [String(attr.attrName ?? ""), String(attr.attrValue ?? "")]);
+  for (const option of product.sku?.skuAttrs ?? []) {
+    const name = String(option.name ?? "").trim();
+    for (const value of option.values ?? []) {
+      const label = String(value.name ?? "").trim();
+      if (label.toLowerCase() !== name.toLowerCase()) pairs.push([name, label]);
+    }
   }
+  const attributes = normalizeSpecs(pairs);
 
   const materials = Array.from(
     new Set(
@@ -168,9 +191,11 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
 
   return {
     name: shortName(subject),
-    details: [`Fiche publiée : ${subject}.`, ...attributes.map((attr) => `${attr.name} : ${attr.value}`)].join(" "),
+    details: `Fiche publiée : ${subject}.`,
     materials,
     images,
+    specs: attributes.slice(0, 60),
+    ...(dimensionsFrom(attributes) ? { dimensions: dimensionsFrom(attributes) } : {}),
     source: {
       marketplace: "Alibaba",
       url,
@@ -179,9 +204,21 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
       wholesale,
       ...(inEuros && Number.isFinite(firstPrice) && firstPrice > 0 ? { purchase: firstPrice } : {}),
       ...(Number.isFinite(moq) && moq > 0 ? { moq } : {}),
-      ...(attributes.length ? { attributes: attributes.slice(0, 40) } : {}),
     },
   };
+}
+
+/** Reads "60*60*83CM" style sizes as largeur × profondeur × hauteur. */
+function dimensionsFrom(attributes: { name: string; value: string }[]): Product["dimensions"] | undefined {
+  for (const attr of attributes) {
+    if (!/taille|size|dimension/i.test(attr.name)) continue;
+    const match = attr.value.match(/(\d+(?:[.,]\d+)?)\s*[*x×]\s*(\d+(?:[.,]\d+)?)\s*[*x×]\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)?/i);
+    if (!match) continue;
+    const scale = match[4]?.toLowerCase() === "mm" ? 0.1 : 1;
+    const [largeur, profondeur, hauteur] = [match[1], match[2], match[3]].map((n) => Math.round(Number(n.replace(",", ".")) * scale));
+    return { largeur, hauteur, profondeur };
+  }
+  return undefined;
 }
 
 function shortName(subject: string) {

@@ -34,6 +34,7 @@ export function ProductForm({ id }: { id?: string }) {
   const router = useRouter();
   const [form, setForm] = useState<Product>(existing ? { ...existing, colors: [...existing.colors], images: [...existing.images] } : blank());
   const [materials, setMaterials] = useState(existing?.materials.join(", ") ?? "");
+  const [specs, setSpecs] = useState(specsToText(existing?.specs));
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -83,10 +84,15 @@ export function ProductForm({ id }: { id?: string }) {
         details: current.details.trim() ? current.details : draft.details,
         images: draft.images.length ? draft.images : current.images,
         price: Number.isFinite(purchase) && Number.isFinite(transport) ? retailFromCost(purchase, transport) : current.price,
+        dimensions:
+          draft.dimensions && !(current.dimensions.largeur || current.dimensions.hauteur || current.dimensions.profondeur)
+            ? draft.dimensions
+            : current.dimensions,
         source,
       };
     });
     if (draft.materials.length && !materials.trim()) setMaterials(draft.materials.join(", "));
+    if (draft.specs.length) setSpecs(specsToText(draft.specs));
   }
 
   function setColor(index: number, partial: Partial<ProductColor>) {
@@ -100,6 +106,7 @@ export function ProductForm({ id }: { id?: string }) {
     const payload: Product = {
       ...form,
       materials: materials.split(",").map((item) => item.trim()).filter(Boolean),
+      specs: textToSpecs(specs),
       images: form.images.map((image) => image.trim()).filter(Boolean),
       colors: form.colors.filter((color) => color.name.trim()),
     };
@@ -166,6 +173,13 @@ export function ProductForm({ id }: { id?: string }) {
         <Field label="Profondeur (cm)" type="number" value={form.dimensions.profondeur} onChange={(event) => patch({ dimensions: { ...form.dimensions, profondeur: Number(event.target.value) } })} />
       </div>
       <Field label="Matières, séparées par des virgules" value={materials} onChange={(event) => setMaterials(event.target.value)} />
+      <TextArea
+        label="Caractéristiques, une par ligne (Nom : valeur)"
+        className="[&_textarea]:min-h-48"
+        value={specs}
+        onChange={(event) => setSpecs(event.target.value)}
+        placeholder={"Matériau : Velours\nStyle : Moderne"}
+      />
       <fieldset>
         <legend className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Couleurs</legend>
         <div className="mt-3 space-y-2">
@@ -238,6 +252,20 @@ export function ProductForm({ id }: { id?: string }) {
     next.splice(target, 0, item);
     patch({ images: next });
   }
+}
+
+function specsToText(specs?: Product["specs"]) {
+  return (specs ?? []).map((spec) => `${spec.name} : ${spec.value}`).join("\n");
+}
+
+function textToSpecs(raw: string): NonNullable<Product["specs"]> {
+  return raw
+    .split("\n")
+    .map((line) => {
+      const at = line.indexOf(":");
+      return at < 0 ? { name: "", value: "" } : { name: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
+    })
+    .filter((spec) => spec.name && spec.value);
 }
 
 function guessCategory(text: string): CategoryId | undefined {

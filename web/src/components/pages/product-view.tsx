@@ -176,6 +176,19 @@ function ProductBody({
             </div>
           </dl>
           <p className="mt-6 font-light leading-relaxed text-ink/75">{product.details}</p>
+          {product.specs?.length ? (
+            <section className="mt-10 border-t border-sand pt-6">
+              <h2 className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Caractéristiques</h2>
+              <dl className="mt-4 divide-y divide-sand text-sm">
+                {product.specs.map((spec, index) => (
+                  <div key={`${spec.name}-${index}`} className="grid grid-cols-[minmax(8rem,40%)_1fr] gap-4 py-2.5">
+                    <dt className="text-ink/50">{spec.name}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
         </div>
       </div>
 

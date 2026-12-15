@@ -22,6 +22,8 @@ export type Product = {
     profondeur: number;
   };
   materials: string[];
+  /** Characteristics shown on the product page, e.g. from the Alibaba listing (no shipping details). */
+  specs?: { name: string; value: string }[];
   colors: ProductColor[];
   images: string[];
   availability: Availability;
