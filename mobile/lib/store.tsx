@@ -6,7 +6,33 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const KEY = "luma-mobile-v1";
+const CATALOG_KEY = "luma-catalog-v1";
 const seed = createSeed();
+
+/** The site's address: the app reads the same catalogue (Firebase) as the site through its API. */
+export const API_URL = (process.env.EXPO_PUBLIC_LUMA_API_URL ?? "https://web-hani-f526.vercel.app").replace(/\/$/, "");
+
+type Catalog = { products: Product[]; categories: typeof seed.categories; reviews: typeof seed.reviews };
+
+const builtIn: Catalog = {
+  products: seed.products,
+  categories: seed.categories,
+  reviews: seed.reviews.filter((review) => review.status === "publie"),
+};
+
+/** Accepts the site's /api/catalog answer only if it has the expected shape. */
+function readCatalog(data: unknown): Catalog | null {
+  const value = data as Partial<Catalog> | null;
+  if (!value || !Array.isArray(value.products) || !Array.isArray(value.categories)) return null;
+  const products = value.products.filter(
+    (product) => product && typeof product.id === "string" && typeof product.slug === "string" && Array.isArray(product.images),
+  );
+  return {
+    products: products.map((product) => ({ ...product, colors: product.colors ?? [], materials: product.materials ?? [] })),
+    categories: value.categories,
+    reviews: Array.isArray(value.reviews) ? value.reviews : [],
+  };
+}
 
 const emptyProfile: Profile = { firstName: "", lastName: "", email: "", phone: "", company: "" };
 
@@ -79,6 +105,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [local, setLocal] = useState<Local>(emptyLocal);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<Catalog>(builtIn);
+
+  // Last catalogue seen first (works offline), then the live one from the site.
+  useEffect(() => {
+    let cancelled = false;
+    AsyncStorage.getItem(CATALOG_KEY)
+      .then((raw) => {
+        const cached = raw ? readCatalog(JSON.parse(raw)) : null;
+        if (cached && !cancelled) setCatalog(cached);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        fetch(`${API_URL}/api/catalog`, { headers: { Accept: "application/json" } })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            const live = readCatalog(data);
+            if (!live || cancelled) return;
+            setCatalog(live);
+            void AsyncStorage.setItem(CATALOG_KEY, JSON.stringify(live));
+          })
+          .catch(() => undefined);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -98,13 +150,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Store>(() => {
-    const find = (id: string) => seed.products.find((product) => product.id === id);
+    const find = (id: string) => catalog.products.find((product) => product.id === id);
 
     return {
       ready,
-      products: seed.products,
-      categories: seed.categories,
-      reviews: seed.reviews.filter((review) => review.status === "publie"),
+      products: catalog.products,
+      categories: catalog.categories,
+      reviews: catalog.reviews,
       ...local,
       cart: local.cart.filter((line) => line.mode !== "location"),
       notice,
@@ -230,7 +282,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return quote;
       },
     };
-  }, [local, notice, ready, toast]);
+  }, [catalog, local, notice, ready, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
