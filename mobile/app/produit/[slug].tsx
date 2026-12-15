@@ -44,6 +44,15 @@ export default function ProductScreen() {
       <Pressable onPress={() => router.back()} style={{ position: "absolute", top: insets.top + 10, left: 16, backgroundColor: colors.ivory, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
         <Text style={{ fontFamily: sans }}>Retour</Text>
       </Pressable>
+      {product.images.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingTop: 12 }}>
+          {product.images.map((uri, index) => (
+            <Pressable key={uri} onPress={() => setImage(index)} accessibilityLabel={`Photo ${index + 1}`}>
+              <Image source={{ uri }} style={{ width: 64, height: 64, borderRadius: 8, borderWidth: 1, borderColor: image === index ? colors.ink : colors.sand, backgroundColor: colors.sand }} contentFit="cover" />
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
       <View style={{ padding: 22, gap: 12 }}>
         <Text style={{ fontFamily: sans, fontSize: 11, letterSpacing: 1.6, textTransform: "uppercase", color: colors.wood }}>{categoryLabel[product.category]}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
