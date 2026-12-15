@@ -943,6 +943,3329 @@ export function createSeed(): Database {
         transport: 180,
       },
     },
+    {
+      "id": "chaise-argent",
+      "slug": "chaise-argent",
+      "name": "Chaise Argent",
+      "category": "chaises",
+      "price": 280,
+      "rentPerDay": 0,
+      "description": "Cuir PU capitonné sur un piètement en acier inoxydable brillant.",
+      "details": "Fiche publiée : Chaises de salle à manger modernes, chaises de jardin, chaises pour événements, hôtels et restaurants, chaise de pédicure pour table à manger.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Acier inoxydable",
+        "Cuir PU"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Salle à manger, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Center commercial, Entrepôt, Supermarché, Atelier, Ferme, Cour, Autre, Stockage et Placard, Entrée, Hall, Barre à la maison, Sous-sol, Salle de sport, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type de mouvement",
+          "value": "stationnaire"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "Cuir PU"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Chaise de salle à manger"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argent, Doré, Or rose, Comme sur la photo"
+        },
+        {
+          "name": "Cadre",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Taille",
+          "value": "Taille standard"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel .restaurant .banquet .maison"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Acier inoxydable + cuir PU"
+        },
+        {
+          "name": "Couleurs",
+          "value": "Optionnel"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Argent",
+          "hex": "#C9CBCC"
+        },
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hc0dfb7bb08e04f998a1581e6e049af55D.jpg",
+        "https://sc04.alicdn.com/kf/H3d536a18f37e47c781621ffd1b1943a0q.jpg",
+        "https://sc04.alicdn.com/kf/Hca32685d2f1c4aa7ad89215ca3aaf3d8b.jpg",
+        "https://sc04.alicdn.com/kf/Hd1eb7c22f21c4284814f9548abb8c110k.jpg",
+        "https://sc04.alicdn.com/kf/He38386827ab84c518b45850119a5f26fb.jpg",
+        "https://sc04.alicdn.com/kf/Hcbc040a754a44b79b3e038d387e27614m.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Dining-Room-Furniture-Modern-Dining-Chairs_1602038962065.html",
+        "productId": "1602038962065",
+        "subject": "Chaises de salle à manger modernes, chaises de jardin, chaises pour événements, hôtels et restaurants, chaise de pédicure pour table à manger",
+        "wholesale": "28,21-42,32 € / pièce",
+        "purchase": 42.32,
+        "transport": 65,
+        "moq": 6
+      }
+    },
+    {
+      "id": "chaise-trone",
+      "slug": "chaise-trone",
+      "name": "Chaise Trône",
+      "category": "chaises",
+      "price": 440,
+      "rentPerDay": 0,
+      "description": "Un dossier haut, des accoudoirs, une présence de cérémonie.",
+      "details": "Fiche publiée : Mobilier commercial, chaise moderne de salle à manger avec accoudoirs, chaise de banquet pour restaurant, chaise trône pour fêtes, mariages et cérémonies, chaises d’hôtel pour événements.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Acier inoxydable",
+        "Cuir PU"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Chambre, Salle à manger, Extérieur, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Center commercial, Sites sportifs, Installations de loisirs, Supermarché, Entrepôt, Atelier, Parc, Ferme, Cour, Autre, Stockage et Placard, Entrée, Hall, Barre à la maison, Sous-sol, Garage et Abri, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Pliable, Portable, Réglable, Écologique, Durable, Preuve de l'eau, STABLE, Fait main, Empilable, Démontable, Facile à transporter, Fauteuil inclinable"
+        },
+        {
+          "name": "Type en bois",
+          "value": "Teck"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Éponge"
+        },
+        {
+          "name": "Type de Panneau",
+          "value": "MDF"
+        },
+        {
+          "name": "Modèle de jambe",
+          "value": "Jambe sabre"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Coton"
+        },
+        {
+          "name": "Utilisation intérieure/extérieure",
+          "value": "Intérieur, Extérieur"
+        },
+        {
+          "name": "Coussin",
+          "value": "Éponge"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Dos solide"
+        },
+        {
+          "name": "Inclinaison",
+          "value": "NON"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Chaise de salle à manger"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argenté, doré, rose doré, Blanc"
+        },
+        {
+          "name": "Structure",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Dimensions",
+          "value": "Dimensions standard"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, restaurant, banquet, maison"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Acier inoxydable + cuir PU"
+        },
+        {
+          "name": "Couleurs",
+          "value": "Optionnel"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise d'hôtel"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier de bureau"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles d'Hôtel"
+        },
+        {
+          "name": "Taille",
+          "value": "Or"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Haa40c0093c4a4eef80ca74b6fcec9ab2L.jpg",
+        "https://sc04.alicdn.com/kf/Heb69ed00c36b4bdf94909f5c2ce66b993.jpg",
+        "https://sc04.alicdn.com/kf/H4f93e54a18774968ba9a521b98ee1641g.jpg",
+        "https://sc04.alicdn.com/kf/H983d74a1acdd4f88a510c2262e80a34aU.jpg",
+        "https://sc04.alicdn.com/kf/H93eb5b6c6978476ea11a5d928fd0f5b3v.jpg",
+        "https://sc04.alicdn.com/kf/H90e57d60940d4d6b95b2170359e485d7d.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Commercial-Furniture-Modern-Dining-Chair-Armchair_1601941017908.html",
+        "productId": "1601941017908",
+        "subject": "Mobilier commercial, chaise moderne de salle à manger avec accoudoirs, chaise de banquet pour restaurant, chaise trône pour fêtes, mariages et cérémonies, chaises d’hôtel pour événements",
+        "wholesale": "56,42-103,44 € / pièce",
+        "purchase": 103.44,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-arc-dore",
+      "slug": "chaise-arc-dore",
+      "name": "Chaise Arc doré",
+      "category": "chaises",
+      "price": 410,
+      "rentPerDay": 0,
+      "description": "Accoudoirs incurvés, velours, structure dorée.",
+      "details": "Fiche publiée : Chaise de salle à manger moderne de luxe Xuanzhen, structure dorée en acier inoxydable, fauteuil à accoudoirs incurvés, chaise rembourrée pour hôtel et restaurant à vendre.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Acier inoxydable",
+        "Velours"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Salle à manger, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Center commercial, Entrepôt, Supermarché, Atelier, Ferme, Cour, Autre, Stockage et Placard, Entrée, Hall, Barre à la maison, Sous-sol, Salle de sport, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "Velours"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Chaise de salle à manger"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argenté, doré, or rose, Comme sur la photo, Argent"
+        },
+        {
+          "name": "Structure",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Dimensions",
+          "value": "Dimensions standard"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, restaurant, banquet, maison"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Acier inoxydable + cuir PU"
+        },
+        {
+          "name": "Couleurs",
+          "value": "En option"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Taille",
+          "value": "Taille standard"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        },
+        {
+          "name": "Argent",
+          "hex": "#C9CBCC"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H7fd3ebdaf4074718b7025a8b9313ec89b.jpg",
+        "https://sc04.alicdn.com/kf/H93696491ad084f95a33f227104a7dd08i.jpg",
+        "https://sc04.alicdn.com/kf/H1a666339d96843f18921c8ac6a6d6179v.jpg",
+        "https://sc04.alicdn.com/kf/H185fee2cf7834d61b23c14f13eaca10fA.jpg",
+        "https://sc04.alicdn.com/kf/H1145742c2c844b9aae8243f35473bd681.jpg",
+        "https://sc04.alicdn.com/kf/H700c0859d17746b0b590ef2c480a030ao.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Xuanzhen-Modern-Luxury-Dining-Chair-Gold_1601827545203.html",
+        "productId": "1601827545203",
+        "subject": "Chaise de salle à manger moderne de luxe Xuanzhen, structure dorée en acier inoxydable, fauteuil à accoudoirs incurvés, chaise rembourrée pour hôtel et restaurant à vendre",
+        "wholesale": "61,13-89,33 € / pièce",
+        "purchase": 89.33,
+        "transport": 65,
+        "moq": 2
+      }
+    },
+    {
+      "id": "chaise-pivot-cuir",
+      "slug": "chaise-pivot-cuir",
+      "name": "Chaise Pivot",
+      "category": "chaises",
+      "price": 1070,
+      "rentPerDay": 0,
+      "description": "Bois massif et cuir sur une base pivotante en métal.",
+      "details": "Fiche publiée : Chaise de salle à manger de style nordique en bois massif et en cuir avec base pivotante en métal pour salle à manger moderne, meubles de luxe.",
+      "dimensions": {
+        "largeur": 56,
+        "hauteur": 76,
+        "profondeur": 62
+      },
+      "materials": [
+        "Cuir italien",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Portable, Imperméable, Écologique, Durable, Convertible, Léger, Extensible, Rotation, Slipcovered, Refroidissement, Housse amovible, Ergonomique, Amovible"
+        },
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable, Cuir italien"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Salle à manger, Appartement, Hôtel, Center commercial, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "GuangDong"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 ANS"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "En cuir"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Cadre",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Couleur personnalisée, Blanc"
+        },
+        {
+          "name": "Conception",
+          "value": "Morden Mobilier"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Taille",
+          "value": "1 PLACE : 56*62*76CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H80b71b1ac8124220ba833a62ab4245dcZ.png",
+        "https://sc04.alicdn.com/kf/H9602edccd3b6404fb4812e0e34754228X.png",
+        "https://sc04.alicdn.com/kf/H1f3450d4b9c64e50af105fd23e688da15.jpg",
+        "https://sc04.alicdn.com/kf/Hf4a00f9c94184dfa9b990b5191f00e87n.jpg",
+        "https://sc04.alicdn.com/kf/H70331d6c462a4d85aac3d47a90728898R.jpg",
+        "https://sc04.alicdn.com/kf/H5acdfd878c064d60b2c5379b96bbcd437.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Nordic-Style-Solid-Wood-and-Leather_1601688094875.html",
+        "productId": "1601688094875",
+        "subject": "Chaise de salle à manger de style nordique en bois massif et en cuir avec base pivotante en métal pour salle à manger moderne, meubles de luxe",
+        "wholesale": "300,90-338,52 € / jeu",
+        "purchase": 338.52,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "chaise-cuir-noyer",
+      "slug": "chaise-cuir-noyer",
+      "name": "Chaise Cuir brun",
+      "category": "chaises",
+      "price": 990,
+      "rentPerDay": 0,
+      "description": "Cuir souple et pieds en bois massif, une assise de café.",
+      "details": "Fiche publiée : Chaises de salle à manger modernes et durables, pieds en bois massif, cuir de qualité supérieure, meubles écologiques pour salon, café.",
+      "dimensions": {
+        "largeur": 63,
+        "hauteur": 75,
+        "profondeur": 59
+      },
+      "materials": [
+        "Cuir",
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable, Écologique, Imperméable, STABLE, Ergonomique"
+        },
+        {
+          "name": "Matériel",
+          "value": "En cuir"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Salle à manger, Hôtel, Appartement, Installations de loisirs, Hall, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Contemporain"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "GUANGDONG"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois"
+        },
+        {
+          "name": "Garantie",
+          "value": "1 AN"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "En cuir"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Couleur",
+          "value": "Marron"
+        },
+        {
+          "name": "Taille",
+          "value": "1 place 63*59*75cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Marron",
+          "hex": "#6B4A33"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H08f5012f408f4c5ab6f3e0b062fd4427j.png",
+        "https://sc04.alicdn.com/kf/Hf4f5b1975e4346528c20e4e526acd583M.png",
+        "https://sc04.alicdn.com/kf/H4e6eba6e4c88416d97fbbe340ca710eem.png",
+        "https://sc04.alicdn.com/kf/He2cae9d1abd548e8aa98a77afabe8a5bs.jpg",
+        "https://sc04.alicdn.com/kf/H87f2e06ada084a5a9b50cf948f10699dl.jpg",
+        "https://sc04.alicdn.com/kf/Hc383ef5ec73444ab8022c74a83aa4c82D.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Durable-Dining-Chairs-Solid-Wood_1601692573117.html",
+        "productId": "1601692573117",
+        "subject": "Chaises de salle à manger modernes et durables, pieds en bois massif, cuir de qualité supérieure, meubles écologiques pour salon, café",
+        "wholesale": "291,50-310,31 € / pièce",
+        "purchase": 310.31,
+        "transport": 65,
+        "moq": 1
+      }
+    },
+    {
+      "id": "chaise-villa",
+      "slug": "chaise-villa",
+      "name": "Chaise Villa",
+      "category": "chaises",
+      "price": 310,
+      "rentPerDay": 0,
+      "description": "Bois massif et cuir pour les tables longues.",
+      "details": "Fiche publiée : Chaises de salle à manger en bois massif de style luxueux Evergo, chaise de salle à manger en cuir de haute qualité pour villas, hôtels et projets de design.",
+      "dimensions": {
+        "largeur": 48,
+        "hauteur": 83,
+        "profondeur": 52
+      },
+      "materials": [
+        "Bois massif",
+        "Cuir PU"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable, Écologique, Rembourré"
+        },
+        {
+          "name": "Matériel",
+          "value": "Cuir PU"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Salle à manger, Hôtel, Appartement, Hall, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "GUANGDONG"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois"
+        },
+        {
+          "name": "Garantie",
+          "value": "1YEARS"
+        },
+        {
+          "name": "Matériau de rembourrage",
+          "value": "En cuir"
+        },
+        {
+          "name": "Usage",
+          "value": "Hotel .restaurant.home Dining Area"
+        },
+        {
+          "name": "Color",
+          "value": "Optional"
+        },
+        {
+          "name": "Style",
+          "value": "Luxury Modern"
+        },
+        {
+          "name": "Main material",
+          "value": "Solid Wood / Metal / Fabric / Leather"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Taille",
+          "value": "48.3*51.5*82.5*47cm(19*20.3* 32.5*18.5in)"
+        },
+        {
+          "name": "Couleur",
+          "value": "Beige, Taupe, customized"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Beige",
+          "hex": "#D9CBB4"
+        },
+        {
+          "name": "Taupe",
+          "hex": "#8B7D6F"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hcd1a626cf1df49a8a37962ed64f5c499H.jpeg",
+        "https://sc04.alicdn.com/kf/H9431dccfc4804548b152d2ae55075c69B.jpg",
+        "https://sc04.alicdn.com/kf/Hef7f3661775d43d99434ae55d1bc62bda.jpeg",
+        "https://sc04.alicdn.com/kf/Hdbaa268457f04a579d63977d75185e03G.jpeg",
+        "https://sc04.alicdn.com/kf/H2fbbf10531bd4a0c9887da35dcd6625bn.jpg",
+        "https://sc04.alicdn.com/kf/Hc8392cb75c434b63aa98d31d5b93f9f5a.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Evergo-Luxury-Style-Dining-Room-Solid_1601839385472.html",
+        "productId": "1601839385472",
+        "subject": "Chaises de salle à manger en bois massif de style luxueux Evergo, chaise de salle à manger en cuir de haute qualité pour villas, hôtels et projets de design",
+        "wholesale": "47,02-51,72 € / douzaine",
+        "purchase": 51.72,
+        "transport": 65,
+        "moq": 20
+      }
+    },
+    {
+      "id": "fauteuil-velours-acier",
+      "slug": "fauteuil-velours-acier",
+      "name": "Fauteuil Velours acier",
+      "category": "chaises",
+      "price": 750,
+      "rentPerDay": 0,
+      "description": "Velours épais et accents en acier inoxydable.",
+      "details": "Fiche publiée : Fauteuil de salon moderne en velours luxueux avec accents en acier inoxydable, chaise longue de chambre, chaise longue de bain pour hôtel, fauteuil de loisirs.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Velours",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "poids ajustable, Portable, Imperméable, Écologique, Durable, Pliable, Réglable (other), Convertible, Léger, Extensible, Modulaire, Rotation, Massage, stockage, Inclinable, Canapé-Lit, Slipcovered, Concrescence, Autre, Refroidissement, Housse amovible, Logiciel, Fait main, PIVOTANT, Multi-Fonction, Empilable, Ergonomique, Balancement"
+        },
+        {
+          "name": "Matériel",
+          "value": "PU"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Chambre, Salle à manger, Extérieur, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Center commercial, Sites sportifs, Installations de loisirs, Supermarché, Entrepôt, Atelier, Parc, Ferme, Cour, Autre, Stockage et Placard, Entrée, Hall, Barre à la maison, Sous-sol, Garage et Abri, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Éponge"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Velours"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Recommandation de surface",
+          "value": "Sol dur"
+        },
+        {
+          "name": "Est électrique",
+          "value": "NON"
+        },
+        {
+          "name": "Mode de fonctionnement de linclinaison du siège",
+          "value": "Poignée"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Flèche arrière"
+        },
+        {
+          "name": "Inclinaison",
+          "value": "NON"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Fauteuils"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argent, or ou or rose, Blanc"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Meubles de maison"
+        },
+        {
+          "name": "Taille",
+          "value": "taille standard ou personnalisée, standard"
+        },
+        {
+          "name": "Style",
+          "value": "Moderne et élégant"
+        },
+        {
+          "name": "OEM",
+          "value": "Accepté"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H40a82ca618164a349a4995e21bcc3709N.jpg",
+        "https://sc04.alicdn.com/kf/Hc0c17723708f47d39c09951c9cc109e3S.jpg",
+        "https://sc04.alicdn.com/kf/H92cbbc76b9cf4d35a8bca9bf29aa3865a.jpg",
+        "https://sc04.alicdn.com/kf/H4ad674300aef415c848cf14fc93911f29.jpg",
+        "https://sc04.alicdn.com/kf/H4f33921dd27a4ca7b5eb6bad67bb80c58.jpg",
+        "https://sc04.alicdn.com/kf/Ha5d4e2d365c24814b0f868e7f7b8e79ay.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Living-Room-Furniture-Modern-Velvet-Luxurious_1600650186714.html",
+        "productId": "1600650186714",
+        "subject": "Fauteuil de salon moderne en velours luxueux avec accents en acier inoxydable, chaise longue de chambre, chaise longue de bain pour hôtel, fauteuil de loisirs",
+        "wholesale": "108,14-188,07 € / pièce",
+        "purchase": 188.07,
+        "transport": 95,
+        "moq": 2
+      }
+    },
+    {
+      "id": "fauteuil-salon-tissu",
+      "slug": "fauteuil-salon-tissu",
+      "name": "Fauteuil Salon",
+      "category": "chaises",
+      "price": 1240,
+      "rentPerDay": 0,
+      "description": "Une assise de canapé à une place, en tissu.",
+      "details": "Fiche publiée : Meubles de salon en tissu moderne, chaises de salon, loisirs modernes, canapé simple, chaises de canapé.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Tissu",
+        "Métal"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Canapé-Lit, Stainless steel"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Chambre, Hôtel, Appartement, Hôpital, École, Center commercial, Sites sportifs, Installations de loisirs, Supermarché, Entrepôt, Atelier, Parc, Ferme, Cour, Other, Stockage et Placard, Cave à vin, Entrée, Hall, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Product name",
+          "value": "Sofa chairs"
+        },
+        {
+          "name": "Color",
+          "value": "Silver, gold or rose gold"
+        },
+        {
+          "name": "Usage",
+          "value": "Home Funiture"
+        },
+        {
+          "name": "Size",
+          "value": "standard size or customized"
+        },
+        {
+          "name": "Style",
+          "value": "Modern Stylish"
+        },
+        {
+          "name": "OEM",
+          "value": "Accpeted"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise-lit"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Couleur",
+          "value": "Comme sur la photo"
+        },
+        {
+          "name": "Taille",
+          "value": "Taille standard"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Écru",
+          "hex": "#F3EDE3"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H1e2a4f75afa143ae8029fecdcab994b1e.jpg",
+        "https://sc04.alicdn.com/kf/H71cbbd038bf149c0a1db97594825f7c1g.jpg",
+        "https://sc04.alicdn.com/kf/Hfa652fc603dd4e9fabd80101d1412cc28.jpg",
+        "https://sc04.alicdn.com/kf/Ha0ca4c324615451fb94e19f25bb1fd97D.jpg",
+        "https://sc04.alicdn.com/kf/Hcb11bff153ec4b52aa7dca48acb53c9by.jpg",
+        "https://sc04.alicdn.com/kf/Hf856c44869264a2797c8c631e46d14a5v.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Living-Room-Furniture-Modern-Fabric-Lazy_1600650135025.html",
+        "productId": "1600650135025",
+        "subject": "Meubles de salon en tissu moderne, chaises de salon, loisirs modernes, canapé simple, chaises de canapé",
+        "wholesale": "324,41-374,25 € / pièce",
+        "purchase": 374.25,
+        "transport": 95,
+        "moq": 2
+      }
+    },
+    {
+      "id": "fauteuil-pivotant-velours",
+      "slug": "fauteuil-pivotant-velours",
+      "name": "Fauteuil pivotant Velours",
+      "category": "chaises",
+      "price": 830,
+      "rentPerDay": 0,
+      "description": "Fauteuil de détente pivotant, velours capitonné.",
+      "details": "Fiche publiée : Nouveau design de chaises longues de luxe rotatives chaise de canapé en velours de style moderne bouton velours pouf salon chaise de loisirs.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Velours",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Luxury"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Chambre, Extérieur, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Sites sportifs, Installations de loisirs, Supermarché, Entrepôt, Atelier, Parc, Ferme, Cour, Other, Stockage et Placard, Entrée, Hall, Barre à la maison, Sous-sol, Garage et Abri, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Éponge"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Velours"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Recommandation de surface",
+          "value": "Tapis"
+        },
+        {
+          "name": "Mode de fonctionnement de linclinaison du siège",
+          "value": "Poignée"
+        },
+        {
+          "name": "Inclinaison",
+          "value": "NON"
+        },
+        {
+          "name": "Product name",
+          "value": "Leisure chair"
+        },
+        {
+          "name": "Color",
+          "value": "Optional"
+        },
+        {
+          "name": "Usage",
+          "value": "Indoor"
+        },
+        {
+          "name": "Cover Material",
+          "value": "Long wool, Fabric, PU, Leather"
+        },
+        {
+          "name": "Size",
+          "value": "Standard Sized"
+        },
+        {
+          "name": "Frame",
+          "value": "Stainless Steel"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Taille",
+          "value": "Taille standard"
+        },
+        {
+          "name": "Couleur",
+          "value": "Noir, Blanc"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H1fbdd9713df14d1290e2a06e5e38d3323.jpg",
+        "https://sc04.alicdn.com/kf/Hf184bd730e424f0585f6d65ebf2973067.jpg",
+        "https://sc04.alicdn.com/kf/H17b873b834894fb38df6c00ec6609d10M.jpg",
+        "https://sc04.alicdn.com/kf/Hebe4b4e5fcea4023a6a2fe22d420e6deL.jpg",
+        "https://sc04.alicdn.com/kf/Hf097e1f765ba4478b3b3eba085f0a5b8S.jpg",
+        "https://sc04.alicdn.com/kf/Hdc3d048305ab44bbb7f48059ef733f63g.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/New-Design-Rotatable-Luxury-Lounge-Chairs_62521109089.html",
+        "productId": "62521109089",
+        "subject": "Nouveau design de chaises longues de luxe rotatives chaise de canapé en velours de style moderne bouton velours pouf salon chaise de loisirs",
+        "wholesale": "126,95-220,98 € / pièce",
+        "purchase": 220.98,
+        "transport": 95,
+        "moq": 2
+      }
+    },
+    {
+      "id": "fauteuil-lin",
+      "slug": "fauteuil-lin",
+      "name": "Fauteuil Lin",
+      "category": "chaises",
+      "price": 1540,
+      "rentPerDay": 0,
+      "description": "Lin gris clair, accoudoirs ronds, assise profonde.",
+      "details": "Fiche publiée : Fauteuil d’appoint moderne en tissu de lin, à accoudoirs incurvés et rembourré, une place, pour le salon ou la chambre, mobilier de décoration intérieure.",
+      "dimensions": {
+        "largeur": 85,
+        "hauteur": 110,
+        "profondeur": 87
+      },
+      "materials": [
+        "Lin",
+        "Mousse"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Réglable (other), Imperméable, Écologique, Durable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Chambre, Hôtel, Appartement, Center commercial, Installations de loisirs, Hall, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Mousse"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Coton"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Garantie",
+          "value": "3 ans"
+        },
+        {
+          "name": "Recommandation de surface",
+          "value": "Tapis"
+        },
+        {
+          "name": "Est électrique",
+          "value": "NON"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Lamelle arrière"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Mot-clé",
+          "value": "Fauteuil d’appoint wabi-sabi"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Fauteuil canapé, fauteuil de détente"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Couleur",
+          "value": "Gris clair"
+        },
+        {
+          "name": "Taille",
+          "value": "1 place : 85*87*110CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Gris clair",
+          "hex": "#C9C6C0"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H05a23b716a6e4224859f6ec8e73104efC.jpg",
+        "https://sc04.alicdn.com/kf/Hc114a885375a4dcfb5c412faeab0dda3P.jpg",
+        "https://sc04.alicdn.com/kf/H960bde4d1445465c80e7b6c341d5b075q.jpg",
+        "https://sc04.alicdn.com/kf/Hcc54a6e0a67f4a0a8652321bbb412ed7r.jpg",
+        "https://sc04.alicdn.com/kf/H77f88c8c2fd14dbd86a2efdade4d0eb94.jpg",
+        "https://sc04.alicdn.com/kf/H116f43f7806c4da3a2e69cb1932a841fl.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Linen-Fabric-Accent-Chair-Curved_1601790389850.html",
+        "productId": "1601790389850",
+        "subject": "Fauteuil d’appoint moderne en tissu de lin, à accoudoirs incurvés et rembourré, une place, pour le salon ou la chambre, mobilier de décoration intérieure",
+        "wholesale": "451,35-488,97 € / pièce",
+        "purchase": 488.97,
+        "transport": 95,
+        "moq": 1
+      }
+    },
+    {
+      "id": "fauteuil-nordique",
+      "slug": "fauteuil-nordique",
+      "name": "Fauteuil Nordique",
+      "category": "chaises",
+      "price": 860,
+      "rentPerDay": 0,
+      "description": "Un fauteuil d'appoint en tissu sur pieds métal.",
+      "details": "Fiche publiée : Fauteuil simple en tissu de style nordique moderne, fauteuil d'appoint rembourré avec pieds en métal pour le salon.",
+      "dimensions": {
+        "largeur": 78,
+        "hauteur": 69,
+        "profondeur": 79
+      },
+      "materials": [
+        "Tissu",
+        "Métal"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Réglable (other), Imperméable, Écologique, Durable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Chambre, Hôtel, Appartement, Center commercial, Installations de loisirs, Parc, Cour, Autre, Hall, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Accent"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Mousse"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Coton"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 ANS"
+        },
+        {
+          "name": "Recommandation de surface",
+          "value": "Tapis"
+        },
+        {
+          "name": "Est électrique",
+          "value": "OUI"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Lamelle arrière"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Mot-clé",
+          "value": "Fauteuil d'appoint Wabi-Sabi"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Canapé Fauteuil Fauteuil de détente"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Couleur",
+          "value": "Gris clair"
+        },
+        {
+          "name": "Taille",
+          "value": "1 siège : 78*79*69CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Gris clair",
+          "hex": "#C9C6C0"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H1e1bf82636b548a1a3efbe3a2bac1bf22.jpg",
+        "https://sc04.alicdn.com/kf/H07bf66c25e2549a2b1948eb8ade1b849c.png",
+        "https://sc04.alicdn.com/kf/Hfb40c8f98dc74f97a11bc1af8d206d0fm.png",
+        "https://sc04.alicdn.com/kf/H3617e7cae0114d0d9e8bb2cb46f9f71cV.jpg",
+        "https://sc04.alicdn.com/kf/H5f305b660adc4cdb918c0ed760c42fbdc.jpg",
+        "https://sc04.alicdn.com/kf/Hf2ccab363703413b921cd9a26291c7ebQ.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Nordic-Fabric-Single-Sofa-Chair_1601694252001.html",
+        "productId": "1601694252001",
+        "subject": "Fauteuil simple en tissu de style nordique moderne, fauteuil d'appoint rembourré avec pieds en métal pour le salon",
+        "wholesale": "203,11-230,38 € / pièce",
+        "purchase": 230.38,
+        "transport": 95,
+        "moq": 1
+      }
+    },
+    {
+      "id": "fauteuil-bordeaux",
+      "slug": "fauteuil-bordeaux",
+      "name": "Fauteuil Bordeaux",
+      "category": "chaises",
+      "price": 870,
+      "rentPerDay": 0,
+      "description": "Velours lie-de-vin et structure en bois massif.",
+      "details": "Fiche publiée : Fauteuil canapé moderne en velours, fauteuil de relaxation en bois massif, fauteuil rond de style français R pour chambres, hôtels, appartements et villas.",
+      "dimensions": {
+        "largeur": 96,
+        "hauteur": 72,
+        "profondeur": 87
+      },
+      "materials": [
+        "Velours",
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Réglable (other), Imperméable, Écologique, Durable, Extensible, Concrescence, Housse amovible, PIVOTANT, Ergonomique"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Chambre, Hôtel, Appartement, Center commercial, Installations de loisirs, Parc, Cour, Hall, Villa, Autre"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Modèle",
+          "value": "Chaise de loisirs"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Mousse"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Coton"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 ans"
+        },
+        {
+          "name": "Recommandation de surface",
+          "value": "Tapis"
+        },
+        {
+          "name": "Est électrique",
+          "value": "NON"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Lamelle arrière"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Mot-clé",
+          "value": "Fauteuil d’appoint wabi-sabi"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Fauteuil canapé, fauteuil de détente"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Structure",
+          "value": "100 % bois massif"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Chaise de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Couleur",
+          "value": "Vin rouge"
+        },
+        {
+          "name": "Taille",
+          "value": "1 place : 96*87*72CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Vin rouge",
+          "hex": "#6E1F2B"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H9ff9e95267e74f0cb70fc063c3745fd6o.png",
+        "https://sc04.alicdn.com/kf/H2d5cc4d41211414fa5952c045bf0243bh.png",
+        "https://sc04.alicdn.com/kf/Habf8cf9aabd64204932503c5feb431f5p.jpg",
+        "https://sc04.alicdn.com/kf/Hcb504a7e94dc43af96b9ee6e3902e955j.jpg",
+        "https://sc04.alicdn.com/kf/H9c9b7e27b283478f91c7e30b80e21e4es.jpg",
+        "https://sc04.alicdn.com/kf/Hf446d8d962f145ca86c1778a4be91732O.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Velvet-Sofa-Chair-Relaxing-Solid_1601689872336.html",
+        "productId": "1601689872336",
+        "subject": "Fauteuil canapé moderne en velours, fauteuil de relaxation en bois massif, fauteuil rond de style français R pour chambres, hôtels, appartements et villas",
+        "wholesale": "205,93-235,08 € / jeu",
+        "purchase": 235.08,
+        "transport": 95,
+        "moq": 1
+      }
+    },
+    {
+      "id": "table-ronde-pierre",
+      "slug": "table-ronde-pierre",
+      "name": "Table ronde Pierre",
+      "category": "tables",
+      "price": 1460,
+      "rentPerDay": 0,
+      "description": "Plateau rond en pierre frittée, base en acier inoxydable.",
+      "details": "Fiche publiée : Meubles de salle à manger, table ronde en marbre, ensemble de table à manger 6 places, table à manger de luxe, ensemble de table et chaises 4-6 places.",
+      "dimensions": {
+        "largeur": 150,
+        "hauteur": 75,
+        "profondeur": 90
+      },
+      "materials": [
+        "Pierre frittée",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel, Appartement, École, Center commercial, Supermarché, Entrepôt, Atelier, Parc, Autre, Entrée, Immeuble de bureaux, Hôpital, Cour, Ferme, Hall, Stockage et Placard, Garage et Abri, Salle de sport, Blanchisserie, Villa, Installations de loisirs, Sites sportifs"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rond"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Places assises",
+          "value": "6"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Pierre frittée"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Ensemble de meubles de salle à manger - table à manger"
+        },
+        {
+          "name": "Style",
+          "value": "Table de salle à manger moderne en marbre"
+        },
+        {
+          "name": "Couleur",
+          "value": "Couleur personnalisée, Table noire uniquement, Table uniquement en or"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Plateau en pierre frittée + base en acier inoxydable"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel .restaurant .banquet.salle à manger à domicile"
+        },
+        {
+          "name": "Cadre",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Taille",
+          "value": "Accepter la taille personnalisée, 150x90x75cm 59.06x35.43x29.53 pouces"
+        },
+        {
+          "name": "Design",
+          "value": "Mobilier de salle à manger moderne"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H017ae53d2c17492d92cb31a836a9e64bb.jpg",
+        "https://sc04.alicdn.com/kf/Ha601399766b64dd9a7f9ca9640ca1b1dI.jpg",
+        "https://sc04.alicdn.com/kf/H5fb5e009852745e2913886e837cc5761V.jpg",
+        "https://sc04.alicdn.com/kf/H7696242a116d42efa4a243b60ffcf74fe.jpg",
+        "https://sc04.alicdn.com/kf/H79ec9b7bf4cd4366b6ca4aa5906a0675D.jpg",
+        "https://sc04.alicdn.com/kf/H72d746bb4c28490dad3a54e4b04d9546a.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Dining-Room-Furniture-Marble-Round-Dining_1602049841425.html",
+        "productId": "1602049841425",
+        "subject": "Meubles de salle à manger, table ronde en marbre, ensemble de table à manger 6 places, table à manger de luxe, ensemble de table et chaises 4-6 places",
+        "wholesale": "252,01-371,43 € / pièce",
+        "purchase": 371.43,
+        "transport": 180,
+        "moq": 2
+      }
+    },
+    {
+      "id": "table-lune",
+      "slug": "table-lune",
+      "name": "Table Lune",
+      "category": "tables",
+      "price": 1110,
+      "rentPerDay": 0,
+      "description": "Pierre frittée veinée, six places, piètement acier.",
+      "details": "Fiche publiée : Ensemble de salle à manger moderne en pierre frittée, table de salle à manger 6-8 places, ensemble de salle à manger en marbre lunaire, table de salle à manger 4-6 chaises.",
+      "dimensions": {
+        "largeur": 150,
+        "hauteur": 75,
+        "profondeur": 90
+      },
+      "materials": [
+        "Pierre frittée",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel, Appartement, École, Center commercial, Supermarché, Entrepôt, Atelier, Parc, Autre, Entrée, Immeuble de bureaux, Hôpital, Cour, Ferme, Hall, Stockage et Placard, Garage et Abri, Salle de sport, Blanchisserie, Villa, Installations de loisirs, Sites sportifs"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rectangle"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Places assises",
+          "value": "6"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Pierre frittée"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Ensemble de meubles de salle à manger - table à manger"
+        },
+        {
+          "name": "Style",
+          "value": "Table de salle à manger moderne en marbre"
+        },
+        {
+          "name": "Couleur",
+          "value": "Couleur personnalisée, Table uniquement en or, Table argent uniquement"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Plateau en pierre frittée + base en acier inoxydable"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel .restaurant .banquet.salle à manger à domicile"
+        },
+        {
+          "name": "Cadre",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Taille",
+          "value": "Accepter la taille personnalisée, 150x90x75cm 59,06x35,43x29,53 pouces"
+        },
+        {
+          "name": "Design",
+          "value": "Mobilier de salle à manger moderne"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        },
+        {
+          "name": "Argent",
+          "hex": "#C9CBCC"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H158a7053a7fe4fb6bc1698dd53b51ad8U.jpg",
+        "https://sc04.alicdn.com/kf/H04abb1fc29ed456cba9fca3c808f7f5c3.jpg",
+        "https://sc04.alicdn.com/kf/Hf7eb1eb904594aaa8422638b22201f1fi.jpg",
+        "https://sc04.alicdn.com/kf/H0e57aaece0ad4cf7b724acedd5ff5ecaT.jpg",
+        "https://sc04.alicdn.com/kf/H5864608634ca46ee9e0c405034f81c8aP.jpg",
+        "https://sc04.alicdn.com/kf/H303ed9a2eb8d40f4a4fb3807e43fd5712.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Dining-Room-Furniture-Sintered-Stone-Modern_1602046656966.html",
+        "productId": "1602046656966",
+        "subject": "Ensemble de salle à manger moderne en pierre frittée, table de salle à manger 6-8 places, ensemble de salle à manger en marbre lunaire, table de salle à manger 4-6 chaises",
+        "wholesale": "164,56-239,78 € / pièce",
+        "purchase": 239.78,
+        "transport": 180,
+        "moq": 2
+      }
+    },
+    {
+      "id": "table-verre-noir-ronde",
+      "slug": "table-verre-noir-ronde",
+      "name": "Table ronde Verre noir",
+      "category": "tables",
+      "price": 910,
+      "rentPerDay": 0,
+      "description": "Verre trempé noir sur une structure en acier inoxydable.",
+      "details": "Fiche publiée : Table de salle à manger italienne moderne et ronde, avec plateau en verre noir de luxe et structure en acier inoxydable, gain de place.",
+      "dimensions": {
+        "largeur": 120,
+        "hauteur": 75,
+        "profondeur": 120
+      },
+      "materials": [
+        "Verre trempé",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel, Appartement, École, Center commercial, Supermarché, Entrepôt, Atelier, Parc, Autre, Entrée, Immeuble de bureaux, Hôpital, Cour, Ferme, Hall, Stockage et Placard, Garage et Abri, Salle de sport, Blanchisserie, Villa, Installations de loisirs, Sites sportifs"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rond"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Places assises",
+          "value": "4"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Verre trempé"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argenté, doré, or rose, Table argent uniquement, Table uniquement en or"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Plateau en marbre + pieds en métal"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, restaurant, salle de banquet et salle à manger à domicile"
+        },
+        {
+          "name": "Structure",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Dimensions",
+          "value": "150*90*75 180*90*75 200*100*75"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 à 10 ans"
+        },
+        {
+          "name": "Taille",
+          "value": "D120x75 cm, D130x75 cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Argent",
+          "hex": "#C9CBCC"
+        },
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H575ea42d263a43919fc8ad20cc0b8137J.jpg",
+        "https://sc04.alicdn.com/kf/H9b2dcf285510463785a834c4c41d0e88R.jpg",
+        "https://sc04.alicdn.com/kf/H69d251e5575b433a80fe297eb1fb755fr.jpg",
+        "https://sc04.alicdn.com/kf/H43c1a90a2af24e86ae368cdad44d08917.jpg",
+        "https://sc04.alicdn.com/kf/Ha17c213c30844bdea1ec1c6476a69256i.jpg",
+        "https://sc04.alicdn.com/kf/H57621a4ca1584aa08dda31fe19431cb72.png"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Italian-Furniture-Modern-Stainless-Steel-Round_1602039982850.html",
+        "productId": "1602039982850",
+        "subject": "Table de salle à manger italienne moderne et ronde, avec plateau en verre noir de luxe et structure en acier inoxydable, gain de place",
+        "wholesale": "94,04-164,56 € / pièce",
+        "purchase": 164.56,
+        "transport": 180,
+        "moq": 2
+      }
+    },
+    {
+      "id": "table-marbre-villa",
+      "slug": "table-marbre-villa",
+      "name": "Table Marbre villa",
+      "category": "tables",
+      "price": 1340,
+      "rentPerDay": 0,
+      "description": "Plateau en marbre pour six à huit couverts.",
+      "details": "Fiche publiée : Table de salle à manger de luxe en marbre, ensemble moderne pour 6 à 8 personnes avec 4/6 chaises, pour villa.",
+      "dimensions": {
+        "largeur": 150,
+        "hauteur": 75,
+        "profondeur": 90
+      },
+      "materials": [
+        "Marbre",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel, Appartement, École, Center commercial, Supermarché, Entrepôt, Atelier, Parc, Autre, Entrée, Immeuble de bureaux, Hôpital, Cour, Ferme, Hall, Stockage et Placard, Garage et Abri, Salle de sport, Blanchisserie, Villa, Installations de loisirs, Sites sportifs"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rectangle"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Places assises",
+          "value": "6"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Marbre"
+        },
+        {
+          "name": "Style",
+          "value": "Mobilier moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Argenté, doré, or rose, Table argent uniquement, Table uniquement en or"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Plateau en marbre + pieds en métal"
+        },
+        {
+          "name": "Fonction",
+          "value": "Salle à manger d’hôtel, de restaurant, de banquet et à domicile"
+        },
+        {
+          "name": "Structure",
+          "value": "Pieds en acier inoxydable"
+        },
+        {
+          "name": "Garantie",
+          "value": "10 à 20 ans"
+        },
+        {
+          "name": "Type de métal",
+          "value": "Acier inoxydable 201"
+        },
+        {
+          "name": "Taille",
+          "value": "150x90x75cm (59.06x35.43x29.53in), 180x90x75cm(70.87x35.43x29.53in), 200x100x75cm(78.74x39.37x29.53in)"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Argent",
+          "hex": "#C9CBCC"
+        },
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H7cf2269701114a69b658bc075b6163668.jpg",
+        "https://sc04.alicdn.com/kf/H6277a60adb264a6c9441daa8eee3174bY.jpg",
+        "https://sc04.alicdn.com/kf/H5853f3e3af6e45aa92cc7155eb24d1e3P.jpg",
+        "https://sc04.alicdn.com/kf/Hbad6385f5f7140c98888b2d99ec6ef52C.jpg",
+        "https://sc04.alicdn.com/kf/H845fad7f5df04dc39f19ab447fd48f50T.jpg",
+        "https://sc04.alicdn.com/kf/H63330da012de42c08e659571e742f3f5N.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Dining-Room-Furniture-Luxury-Marble-Dining_1602031694081.html",
+        "productId": "1602031694081",
+        "subject": "Table de salle à manger de luxe en marbre, ensemble moderne pour 6 à 8 personnes avec 4/6 chaises, pour villa",
+        "wholesale": "188,07-329,11 € / pièce",
+        "purchase": 329.11,
+        "transport": 180,
+        "moq": 2
+      }
+    },
+    {
+      "id": "table-travertin-extensible",
+      "slug": "table-travertin-extensible",
+      "name": "Table Travertin extensible",
+      "category": "tables",
+      "price": 1480,
+      "rentPerDay": 0,
+      "description": "Table ronde extensible, plateau effet travertin.",
+      "details": "Fiche publiée : Table de salle à manger extensible moderne et luxueuse avec plateau en pierre de travertin, pour appartement et maison.",
+      "dimensions": {
+        "largeur": 120,
+        "hauteur": 75,
+        "profondeur": 120
+      },
+      "materials": [
+        "Pierre frittée",
+        "Bois massif"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Durable, STABLE"
+        },
+        {
+          "name": "Matériel",
+          "value": "Pierre"
+        },
+        {
+          "name": "Application",
+          "value": "Appartement, Salle à manger"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rond"
+        },
+        {
+          "name": "Jambes",
+          "value": "Bois massif + acier au carbone"
+        },
+        {
+          "name": "Places assises",
+          "value": "8"
+        },
+        {
+          "name": "Garantie",
+          "value": "1 an"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Pierre frittée, Pierre"
+        },
+        {
+          "name": "Caractéristiques",
+          "value": "Écologique, durable, résistant à l’eau, facile à nettoyer"
+        },
+        {
+          "name": "Matériau du support",
+          "value": "Dalle en pierre imitation travertin"
+        },
+        {
+          "name": "Extension",
+          "value": "Oui"
+        },
+        {
+          "name": "Fonction extensible",
+          "value": "Oui"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Table à manger"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salle à manger"
+        },
+        {
+          "name": "Taille",
+          "value": "120*120 cm (47*47 pouces)"
+        },
+        {
+          "name": "Couleur",
+          "value": "Travertin blanc, Motif floral blanc, Bleu Montagne Enneigée, Platine Sable, Lauren Or noir, Jazz blanc, Breccia violette, Pierre de quartz, Travertin rouge"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Travertin blanc",
+          "hex": "#E8DFD0"
+        },
+        {
+          "name": "Travertin rouge",
+          "hex": "#B9826A"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H6a866c8780a74e8dbd9ffddb57719396M.jpeg",
+        "https://sc04.alicdn.com/kf/Ha7ece0159b8b4f2faa78bc26354632car.jpg",
+        "https://sc04.alicdn.com/kf/Hdc231a5d18184872ab8d5e20041abf02U.jpg",
+        "https://sc04.alicdn.com/kf/H00dae7023a904326bfbd4bbbbc22ff0ct.jpeg",
+        "https://sc04.alicdn.com/kf/H2eee97b5fcef4c6c99df3a2db306bb45h.jpg",
+        "https://sc04.alicdn.com/kf/H1a7ebf1955754235bbe8b883e5603868e.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Expandable-Modern-Luxury-Dining-Table-Home_1601844962691.html",
+        "productId": "1601844962691",
+        "subject": "Table de salle à manger extensible moderne et luxueuse avec plateau en pierre de travertin, pour appartement et maison",
+        "wholesale": "380,83 € / pièce",
+        "purchase": 380.83,
+        "transport": 180,
+        "moq": 10
+      }
+    },
+    {
+      "id": "table-verre-noir",
+      "slug": "table-verre-noir",
+      "name": "Table Verre noir",
+      "category": "tables",
+      "price": 1210,
+      "rentPerDay": 0,
+      "description": "Verre trempé noir, six places, base en acier.",
+      "details": "Fiche publiée : Meubles de salle à manger, table à manger en verre noir, ensemble de table à manger moderne de luxe, 6 places, ensemble de table à manger de haute qualité, 4 à 6 chaises.",
+      "dimensions": {
+        "largeur": 150,
+        "hauteur": 75,
+        "profondeur": 90
+      },
+      "materials": [
+        "Verre trempé",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "moderne"
+        },
+        {
+          "name": "Matériel",
+          "value": "Métal"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Hôtel, Appartement, École, Center commercial, Supermarché, Entrepôt, Atelier, Parc, Autre, Entrée, Immeuble de bureaux, Hôpital, Cour, Ferme, Hall, Stockage et Placard, Garage et Abri, Salle de sport, Blanchisserie, Villa, Installations de loisirs, Sites sportifs"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Type en métal",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Forme",
+          "value": "Rectangle"
+        },
+        {
+          "name": "Jambes",
+          "value": "Métal"
+        },
+        {
+          "name": "Places assises",
+          "value": "6"
+        },
+        {
+          "name": "Assemblage Requis",
+          "value": "OUI"
+        },
+        {
+          "name": "Matériau du plateau",
+          "value": "Verre trempé"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Ensemble de meubles de salle à manger - table à manger"
+        },
+        {
+          "name": "Matériau principal",
+          "value": "Plateau en verre + base en acier inoxydable"
+        },
+        {
+          "name": "Fonction",
+          "value": "Hôtel, Restaurant, Banquet, Maison, Salle à manger"
+        },
+        {
+          "name": "Capacité de personnalisation",
+          "value": "La couleur, la taille et le matériau du bureau sont tous personnalisables."
+        },
+        {
+          "name": "Taille",
+          "value": "Accepter la taille personnalisée, 150x90x75cm 59.06x35.43x29.53inches"
+        },
+        {
+          "name": "Avantage",
+          "value": "Professionnel"
+        },
+        {
+          "name": "Qualité",
+          "value": "Matériaux de haute qualité"
+        },
+        {
+          "name": "Couleur",
+          "value": "Gold only table, Black only table"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Doré",
+          "hex": "#C8A45C"
+        },
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H160dca8ff4bd432fbdb735ff11e545ebg.jpg",
+        "https://sc04.alicdn.com/kf/H7773f7cdfc254fc9974894498082fecb5.jpg",
+        "https://sc04.alicdn.com/kf/Hcd8ded4f065a433184ecc7aebcb8cec0t.jpg",
+        "https://sc04.alicdn.com/kf/H69f91774dd45489b94a1081080a8b637q.jpg",
+        "https://sc04.alicdn.com/kf/Hac6fe5cf02874384b85c0cc2fbbb7e07y.jpg",
+        "https://sc04.alicdn.com/kf/Hb21ac693a94646128740acf9c8a490f3C.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Dining-Room-Furniture-Black-Glass-Dining_1602053027490.html",
+        "productId": "1602053027490",
+        "subject": "Meubles de salle à manger, table à manger en verre noir, ensemble de table à manger moderne de luxe, 6 places, ensemble de table à manger de haute qualité, 4 à 6 chaises",
+        "wholesale": "186,19-280,22 € / pièce",
+        "purchase": 280.22,
+        "transport": 180,
+        "moq": 2
+      }
+    },
+    {
+      "id": "canape-ovale",
+      "slug": "canape-ovale",
+      "name": "Canapé Ovale",
+      "category": "canapes",
+      "price": 1430,
+      "rentPerDay": 0,
+      "description": "Tissu, dossier coussin, pieds en acier inoxydable.",
+      "details": "Fiche publiée : Canapé de salon, canapé-lit, canapés de salon de luxe modernes, canapés pour enfants, canapé en tissu Finger Garden pour salon.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Tissu",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Chambre, Hôtel"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Confortable"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "NON"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixé"
+        },
+        {
+          "name": "Modèle",
+          "value": "Canapé"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matériel de couverture",
+          "value": "Tissu"
+        },
+        {
+          "name": "Forme",
+          "value": "Ovale"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Dos oreiller"
+        },
+        {
+          "name": "Matériau des pieds",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Style de bras",
+          "value": "Roulé"
+        },
+        {
+          "name": "Type inclinable",
+          "value": "1"
+        },
+        {
+          "name": "Type",
+          "value": "Living Room Furniture"
+        },
+        {
+          "name": "Product name",
+          "value": "Modern Fabric Sofa"
+        },
+        {
+          "name": "Color",
+          "value": "Optional"
+        },
+        {
+          "name": "Usage",
+          "value": "Indoor"
+        },
+        {
+          "name": "Cover Material",
+          "value": "Fabric, PU, Leather"
+        },
+        {
+          "name": "Size",
+          "value": "Standard Sized"
+        },
+        {
+          "name": "Couleur",
+          "value": "Noir, Blanc"
+        },
+        {
+          "name": "Taille",
+          "value": "One seat sofa, Two seat sofa, Three seat sofa"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H4733338f2ee24e649437b9fd3e2c9f042.jpg",
+        "https://sc04.alicdn.com/kf/H3d09c4b205cc45378b0e89208756bcd8W.png",
+        "https://sc04.alicdn.com/kf/H51d0b20146254affa6616780b5af2263n.jpg",
+        "https://sc04.alicdn.com/kf/H4872f9f8333248b6a13aa1b33171af6bz.jpg",
+        "https://sc04.alicdn.com/kf/H58f76e635b3e45819961fa8d9ebe41feC.jpg",
+        "https://sc04.alicdn.com/kf/H9fc3df3bbd364b36bad34ba4cda0449c7.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Living-Room-Furniture-Sofa-Couch-Living_1600301977773.html",
+        "productId": "1600301977773",
+        "subject": "Canapé de salon, canapé-lit, canapés de salon de luxe modernes, canapés pour enfants, canapé en tissu Finger Garden pour salon",
+        "wholesale": "141,05-280,22 € / pièce",
+        "purchase": 280.22,
+        "transport": 260,
+        "moq": 2
+      }
+    },
+    {
+      "id": "banquette-capitonnee",
+      "slug": "banquette-capitonnee",
+      "name": "Banquette capitonnée",
+      "category": "canapes",
+      "price": 1180,
+      "rentPerDay": 0,
+      "description": "Banquette en velours capitonné sur pieds métalliques.",
+      "details": "Fiche publiée : Ensemble de mobilier de luxe avec canapé, banquette capitonnée à boutons et pouf en velours à pieds métalliques, en vente – BH001.",
+      "dimensions": {
+        "largeur": 130,
+        "hauteur": 45,
+        "profondeur": 50
+      },
+      "materials": [
+        "Velours",
+        "Métal"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Confortable"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Extérieur, Hôtel, Appartement, Immeuble de bureaux, Hôpital, École, Center commercial, Installations de loisirs, Supermarché, Entrepôt, Atelier, Parc, Ferme, Cour, Autres, Stockage et Placard, Cave à vin, Entrée, Hall, Barre à la maison, Escalier, Sous-sol, Garage et Abri, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "China"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Canapé moderne en tissu"
+        },
+        {
+          "name": "Couleur",
+          "value": "En option, Noir, Blanc"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Intérieur"
+        },
+        {
+          "name": "Matière de revêtement",
+          "value": "Tissu, PU, cuir"
+        },
+        {
+          "name": "Dimensions",
+          "value": "Taille standard"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Tabouret et ottoman de maison"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Taille",
+          "value": "130x50x45cm, Customzied"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Noir",
+          "hex": "#1F1F1F"
+        },
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hf4875bd7e20b4598ac1f2ae6e558d4e4g.jpg",
+        "https://sc04.alicdn.com/kf/H840cf7be5ba8419daaacce42726d8c2di.jpg",
+        "https://sc04.alicdn.com/kf/H033f4ff1d0774add848b91d3f00f619ch.jpg",
+        "https://sc04.alicdn.com/kf/H22cd3ff55eb24cba9ff1b1fc328c0053k.jpg",
+        "https://sc04.alicdn.com/kf/Hd95e646a20314f449cefdce2b06c63e5S.jpg",
+        "https://sc04.alicdn.com/kf/He2c75b7d93f34ba99445236da8be8fbbQ.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Xuanzhen Furniture",
+          "storeUrl": "https://xuanzhenfurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Luxury-Furniture-Sofa-Set-Bench-Tufted_62488207458.html",
+        "productId": "62488207458",
+        "subject": "Ensemble de mobilier de luxe avec canapé, banquette capitonnée à boutons et pouf en velours à pieds métalliques, en vente – BH001",
+        "wholesale": "112,84-188,07 € / pièce",
+        "purchase": 188.07,
+        "transport": 260,
+        "moq": 2
+      }
+    },
+    {
+      "id": "canape-angle-boucle",
+      "slug": "canape-angle-boucle",
+      "name": "Canapé d'angle Bouclé",
+      "category": "canapes",
+      "price": 2890,
+      "rentPerDay": 0,
+      "description": "Grand canapé d'angle en L, bouclé et mousse haute densité.",
+      "details": "Fiche publiée : Canapé sectionnel moderne en bouclé, ensemble de canapés d’angle de luxe en L pour le salon, la maison et la villa.",
+      "dimensions": {
+        "largeur": 375,
+        "hauteur": 65,
+        "profondeur": 125
+      },
+      "materials": [
+        "Bouclé",
+        "Bois"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Boucle"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel, Appartement, Immeuble de bureaux, Hôpital, Installations de loisirs, Atelier, Entrepôt, Ferme, Cour, Stockage et Placard, Entrée, Hall, Sous-sol, Salle de sport, Blanchisserie, Villa"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Modulaire, Écologique, Confortable, Rembourré, Combinaison, DÉCOR, Loisir"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "NON"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixé"
+        },
+        {
+          "name": "Modèle",
+          "value": "Canapé"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Matière d'agrégation",
+          "value": "Éponge"
+        },
+        {
+          "name": "Matériel de couverture",
+          "value": "Tissu"
+        },
+        {
+          "name": "Forme",
+          "value": "Incurvée"
+        },
+        {
+          "name": "Garantie",
+          "value": "3 ans"
+        },
+        {
+          "name": "Style arrière",
+          "value": "Coussin arrière"
+        },
+        {
+          "name": "Matériau des pieds",
+          "value": "Bois"
+        },
+        {
+          "name": "Style de bras",
+          "value": "Carré"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salon"
+        },
+        {
+          "name": "Matière du revêtement",
+          "value": "Velours"
+        },
+        {
+          "name": "Fonction",
+          "value": "Mobilier pour la maison – ensemble de canapés"
+        },
+        {
+          "name": "Couleur",
+          "value": "En option, Blanc"
+        },
+        {
+          "name": "Mousse",
+          "value": "Mousse haute densité"
+        },
+        {
+          "name": "Taille",
+          "value": "3 places : 375*125*65 cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hae37203908e442479db1c3f156342f92E.jpeg",
+        "https://sc04.alicdn.com/kf/H522fc9c4055b42188a5fdb9d522329137.jpg",
+        "https://sc04.alicdn.com/kf/Hc1ca823d6ce3471e9566e879518a6d3eV.jpg",
+        "https://sc04.alicdn.com/kf/Hdd55afb33a9b493fb8b6f4b86356b2c71.jpg",
+        "https://sc04.alicdn.com/kf/H44d626ba13a74a6b976848ff283a7c96O.jpg",
+        "https://sc04.alicdn.com/kf/H662a9d9f5e7d473d86ec8acfc3ebe6f8M.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Sectional-Boucle-Sofa-Living-Room_1601867685729.html",
+        "productId": "1601867685729",
+        "subject": "Canapé sectionnel moderne en bouclé, ensemble de canapés d’angle de luxe en L pour le salon, la maison et la villa",
+        "wholesale": "766,36-835 € / jeu",
+        "purchase": 835,
+        "transport": 260,
+        "moq": 2
+      }
+    },
+    {
+      "id": "canape-velours-deux-places",
+      "slug": "canape-velours-deux-places",
+      "name": "Canapé Velours deux places",
+      "category": "canapes",
+      "price": 2890,
+      "rentPerDay": 0,
+      "description": "Assise profonde, structure en teck massif.",
+      "details": "Fiche publiée : Canapé d'angle en velours pour deux personnes, canapé profond avec structure en teck massif, mobilier de salon OEM.",
+      "dimensions": {
+        "largeur": 200,
+        "hauteur": 92,
+        "profondeur": 101
+      },
+      "materials": [
+        "Velours",
+        "Teck massif"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Convertible, Modulaire, Écologique, Réglable, Confortable, Installation facile, ARTICLES À MAIN, Haut-classe, Bois sculpté"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel, Appartement, Hall, Barre à la maison, Salle à manger, École, Cour, Villa, Salle de sport, Blanchisserie"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Color",
+          "value": "Optional"
+        },
+        {
+          "name": "Frame",
+          "value": "Solid Wooden Frame"
+        },
+        {
+          "name": "Product name",
+          "value": "LIiving Room Furniture"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Ensemble de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Taille",
+          "value": "2 places : 200*101*92cm"
+        },
+        {
+          "name": "Couleur",
+          "value": "Blanc, L'AUTRE"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Ha8a6c04f861444c785608325172b0449o.jpeg",
+        "https://sc04.alicdn.com/kf/H06609a3f1d294c04a3a9aca905bae1932.jpg",
+        "https://sc04.alicdn.com/kf/H10cf4bcfdf804e4dbccbf98b3b36afedb.jpg",
+        "https://sc04.alicdn.com/kf/H5494c5b1558b437e8a957b021d71a5f7T.jpeg",
+        "https://sc04.alicdn.com/kf/H25b47d44404d49c9ab7672170d0bda0af.jpeg",
+        "https://sc04.alicdn.com/kf/H65dd665d70354e62a74e858287cb9f868.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Wholesale-Small-Loveseat-Velvet-Sectional-Sofa_1601858174638.html",
+        "productId": "1601858174638",
+        "subject": "Canapé d'angle en velours pour deux personnes, canapé profond avec structure en teck massif, mobilier de salon OEM",
+        "wholesale": "766,36-835 € / pièce",
+        "purchase": 835,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-cuir-capitonne",
+      "slug": "canape-cuir-capitonne",
+      "name": "Canapé Cuir capitonné",
+      "category": "canapes",
+      "price": 2740,
+      "rentPerDay": 0,
+      "description": "Trois places en cuir véritable capitonné.",
+      "details": "Fiche publiée : Canapé capitonné 3 places en cuir véritable, mobilier de salon vendu en gros.",
+      "dimensions": {
+        "largeur": 227,
+        "hauteur": 73,
+        "profondeur": 94
+      },
+      "materials": [
+        "Cuir véritable"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Concrescence, Écologique, Durable, Modulaire, Installation facile, Confortable"
+        },
+        {
+          "name": "Matériel",
+          "value": "En cuir"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel, Appartement, Immeuble de bureaux, Autre, Hall, Villa"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Type",
+          "value": "Mobilier de salon, Meubles de salon"
+        },
+        {
+          "name": "Matériau de revêtement",
+          "value": "Cuir véritable"
+        },
+        {
+          "name": "Couleur",
+          "value": "Couleur personnalisée, Blanc, Gris"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Ensemble de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Taille",
+          "value": "3 places : 227**94*73cm, 2 places : 175*94*73cm, 1 place : 110*94*73cm"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        },
+        {
+          "name": "Gris",
+          "hex": "#8E8E8E"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H30e05cf0071f4f6abda64f8dd5277466g.jpg",
+        "https://sc04.alicdn.com/kf/H8e2652b4e30d4e2989d0aa241838f36aB.jpg",
+        "https://sc04.alicdn.com/kf/H4fd55f5446674a9c8fdb6699e9da1719T.jpg",
+        "https://sc04.alicdn.com/kf/H268e4139e17c4c3b8412ae2fa47833c6s.jpg",
+        "https://sc04.alicdn.com/kf/H1bb5ddb415bb423385f39bdab919100cr.jpg",
+        "https://sc04.alicdn.com/kf/H3cfeb5c3929a40cea7d9100ca479a7c8W.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Wholesale-Tufted-Genuine-Leather-3-Seater_1601860205298.html",
+        "productId": "1601860205298",
+        "subject": "Canapé capitonné 3 places en cuir véritable, mobilier de salon vendu en gros",
+        "wholesale": "432,55-776,70 € / pièce",
+        "purchase": 776.7,
+        "transport": 260,
+        "moq": 5
+      }
+    },
+    {
+      "id": "canape-nuage",
+      "slug": "canape-nuage",
+      "name": "Canapé Nuage",
+      "category": "canapes",
+      "price": 2250,
+      "rentPerDay": 0,
+      "description": "Modulaire, bouclé crème, assise large et profonde.",
+      "details": "Fiche publiée : Ensemble de canapé modulaire d’angle moderne Cloud, en tissu bouclé crème, à assise large et profonde, style bulle, pour salon et villa.",
+      "dimensions": {
+        "largeur": 234,
+        "hauteur": 78,
+        "profondeur": 118
+      },
+      "materials": [
+        "Bouclé",
+        "Mousse haute densité"
+      ],
+      "specs": [
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Confortable, Installation facile"
+        },
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon, Appartement, Immeuble de bureaux, Hall, Villa, Hôtel, Hôpital, École, Center commercial, Supermarché, Cour, Entrée, Barre à la maison, Salle de sport, Blanchisserie"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "NON"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, China"
+        },
+        {
+          "name": "Nom du produit",
+          "value": "Ensemble de canapés"
+        },
+        {
+          "name": "Mousse",
+          "value": "Mousse haute densité"
+        },
+        {
+          "name": "Couleur",
+          "value": "Plusieurs couleurs, Blanc, Orange, Bleu"
+        },
+        {
+          "name": "Garantie",
+          "value": "5 ans"
+        },
+        {
+          "name": "Style",
+          "value": "Canapés de salon"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Ensemble de chambre"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Moblilier maison"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles de salon"
+        },
+        {
+          "name": "Taille",
+          "value": "3 places 234*118*78cm, 4 places : 294*116*72 cm, 2 places : 218*116*72 cm, 1 PLACE : 123*116*72CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Blanc",
+          "hex": "#F4F1EA"
+        },
+        {
+          "name": "Bleu",
+          "hex": "#5B6F8C"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H2431d8f1f2c94271b4f12b9601321ce1n.jpeg",
+        "https://sc04.alicdn.com/kf/Heaebaea7ca3b482e9f3fbe106513b1a3t.jpeg",
+        "https://sc04.alicdn.com/kf/H29d1fa41b53c42f38863a64b5c4332d6m.jpg",
+        "https://sc04.alicdn.com/kf/Hd5912615975c423a964047641d94d09bW.jpg",
+        "https://sc04.alicdn.com/kf/Hea052d78b8e646ddbf155f4d011369c8I.jpg",
+        "https://sc04.alicdn.com/kf/H1fa9e377dd554dc4a52c104161ee71d34.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Evergo Furniture",
+          "storeUrl": "https://evergofurniture.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/Modern-Living-Room-Villa-Large-Deep_1601904300458.html",
+        "productId": "1601904300458",
+        "subject": "Ensemble de canapé modulaire d’angle moderne Cloud, en tissu bouclé crème, à assise large et profonde, style bulle, pour salon et villa",
+        "wholesale": "277,40-592,40 € / pièce",
+        "purchase": 592.4,
+        "transport": 260,
+        "moq": 5
+      }
+    },
   ];
 
   const categories: Category[] = [
@@ -973,6 +4296,13 @@ export function createSeed(): Database {
       tagline: "Des chambres qui respirent.",
       description: "Têtes arrondies, lin, bois clair. Des lits pensés pour le repos, pas pour l'effet.",
       image: photo("1505693416388-ac5ce068fe85"),
+    },
+    {
+      id: "canapes",
+      name: "Canapés",
+      tagline: "Le salon, autour d'une assise.",
+      description: "Canapés d'angle, deux et trois places, banquettes. Bouclé, velours et cuir.",
+      image: "https://sc04.alicdn.com/kf/H2431d8f1f2c94271b4f12b9601321ce1n.jpeg",
     },
   ];
 

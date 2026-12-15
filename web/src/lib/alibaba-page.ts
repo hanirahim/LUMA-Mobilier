@@ -10,9 +10,9 @@ const BROWSER_HEADERS = {
 };
 
 /** Shipping and carrier details stay out of the product characteristics. */
-const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time/i;
+const TRANSPORT_ATTRIBUTE = /emballage|packag|packing|courrier|livraison|delivery|shipping|exp[ée]dition|transport|logisti|\bport\b|d[ée]lai|lead time|colis|carton|volume|cbm|poids brut|gross weight/i;
 /** Purchase terms between LUMA and the supplier: kept in the atelier, not shown as characteristics. */
-const TRADE_ATTRIBUTE = /^(moq|minimum.*|conditions? de (paiement|prix)|payment terms?|price terms?|incoterms?)$/i;
+const TRADE_ATTRIBUTE = /^(moq|minimum.*|quantit[ée] minimale.*|(modalit[ée]s|conditions?) (de paiement|de prix|tarifaires)|paiement|payment( terms?)?|price terms?|incoterms?|unit[ée]s de vente|selling units?)$/i;
 /** The supplier's brand and reference stay private: they would point customers to the supplier. */
 const SUPPLIER_ATTRIBUTE = /^(marque|marque nom|nom de (la )?marque|brand( name)?|num[ée]ro de (type|mod[èe]le)|model( number)?|r[ée]f[ée]rence)$/i;
 
@@ -211,10 +211,10 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
 }
 
 /** Reads "60*60*83CM" style sizes as largeur × profondeur × hauteur. */
-function dimensionsFrom(attributes: { name: string; value: string }[]): Product["dimensions"] | undefined {
+export function dimensionsFrom(attributes: { name: string; value: string }[]): Product["dimensions"] | undefined {
   for (const attr of attributes) {
     if (!/taille|size|dimension/i.test(attr.name)) continue;
-    const match = attr.value.match(/(\d+(?:[.,]\d+)?)\s*[*x×]\s*(\d+(?:[.,]\d+)?)\s*[*x×]\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)?/i);
+    const match = attr.value.match(/(\d+(?:[.,]\d+)?)\s*[*x×]+\s*(\d+(?:[.,]\d+)?)\s*[*x×]+\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)?/i);
     if (!match) continue;
     const scale = match[4]?.toLowerCase() === "mm" ? 0.1 : 1;
     const [largeur, profondeur, hauteur] = [match[1], match[2], match[3]].map((n) => Math.round(Number(n.replace(",", ".")) * scale));

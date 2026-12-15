@@ -68,7 +68,7 @@ export function Catalogue() {
       <p className="mt-4 max-w-xl font-light text-ink/70">
         {category
           ? "Une sélection claire, pour acheter une pièce et l'installer chez vous."
-          : "Chaises, tables, tabourets et lits. Cherchez une pièce, une matière, une couleur."}
+          : "Chaises, fauteuils, tables, canapés, tabourets et lits. Cherchez une pièce, une matière, une couleur."}
       </p>
 
       <div className="mt-10 grid gap-3 md:grid-cols-2 xl:grid-cols-4">

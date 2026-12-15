@@ -272,6 +272,7 @@ function guessCategory(text: string): CategoryId | undefined {
   const value = text.toLowerCase();
   if (/tabouret|bar stool|stool/.test(value)) return "tabourets";
   if (/\blit\b|bed\b|tête de lit|headboard/.test(value)) return "lits";
+  if (/canap[ée]|sofa|banquette|couch|loveseat/.test(value)) return "canapes";
   if (/table/.test(value)) return "tables";
   if (/chaise|fauteuil|chair|armchair/.test(value)) return "chaises";
   return undefined;

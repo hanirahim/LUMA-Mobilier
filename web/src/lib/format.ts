@@ -112,6 +112,7 @@ export const categoryLabel: Record<CategoryId, string> = {
   tables: "Tables",
   tabourets: "Tabourets",
   lits: "Lits",
+  canapes: "Canapés",
 };
 
 export function cx(...parts: Array<string | false | null | undefined>) {

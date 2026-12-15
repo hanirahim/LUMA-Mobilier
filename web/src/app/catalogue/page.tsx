@@ -9,6 +9,7 @@ const descriptions: Record<CategoryId, string> = {
   tables: "Tables contemporaines françaises LUMA, pour manger, travailler et recevoir.",
   tabourets: "Tabourets contemporains LUMA, pour le comptoir, le salon et le bureau.",
   lits: "Lits contemporains français LUMA, pour des chambres calmes et confortables.",
+  canapes: "Canapés LUMA : canapés d'angle, deux et trois places et banquettes, pour le salon.",
 };
 
 export async function generateMetadata({
