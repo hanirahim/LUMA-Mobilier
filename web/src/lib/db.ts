@@ -15,9 +15,13 @@ export function storageKind() {
 
 function readFile(): Database {
   if (!fs.existsSync(file)) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
     const initial = createSeed();
-    fs.writeFileSync(file, JSON.stringify(initial, null, 2), "utf8");
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(initial, null, 2), "utf8");
+    } catch {
+      // Read-only disk (Vercel without Firebase keys): the catalogue is still shown from the seed.
+    }
     return initial;
   }
   const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Database;
