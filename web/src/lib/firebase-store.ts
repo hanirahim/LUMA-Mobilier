@@ -7,7 +7,7 @@ import type { Database, Product } from "./types";
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 const CATEGORY_ORDER = ["chaises", "tables", "canapes", "tabourets", "lits"];
 
@@ -23,6 +23,7 @@ type Tree = {
     sources?: Record<string, NonNullable<Product["source"]>>;
     removedProducts?: Record<string, true>;
     seedVersion?: number;
+    backups?: Record<string, unknown>;
     promotions?: Record<string, Database["promotions"][number]>;
     orders?: Record<string, Database["orders"][number]>;
     quotes?: Record<string, Database["quotes"][number]>;
@@ -137,7 +138,7 @@ export function toTree(db: Database, previous?: Tree): Tree {
     if (promotion.active) offers[promotion.id] = { id: promotion.id, label: promotion.label, percent: promotion.percent };
   }
   // JSON round trip drops undefined values, which Firebase refuses.
-  return JSON.parse(
+  const next: Tree = JSON.parse(
     JSON.stringify({
       catalog: {
         products,
@@ -161,6 +162,12 @@ export function toTree(db: Database, previous?: Tree): Tree {
       },
     }),
   );
+  // Keep every node this code does not manage (backups, data written by the app…).
+  return {
+    ...(previous ?? {}),
+    catalog: { ...(previous?.catalog ?? {}), ...next.catalog },
+    atelier: { ...(previous?.atelier ?? {}), ...next.atelier },
+  };
 }
 
 /** Adds the seed pieces a Firebase database has never seen, without touching edited or deleted ones. */
@@ -180,7 +187,7 @@ function withNewSeedPieces(db: Database, tree: Tree) {
 export async function readFirebase(): Promise<Database> {
   const snapshot = await rtdb().ref().get();
   const tree = (snapshot.val() ?? null) as Tree | null;
-  if (!tree?.catalog?.products) return createSeed();
+  if (!tree) return createSeed();
   return withNewSeedPieces(fromTree(tree), tree);
 }
 
@@ -191,7 +198,7 @@ export async function updateFirebase<T>(mutator: (db: Database) => T): Promise<T
     .ref()
     .transaction((current: Tree | null) => {
       // The first call may run on an empty local cache: the server rejects it and retries with the real data.
-      const tree = current?.catalog?.products ? current : null;
+      const tree = current ?? null;
       const db = tree ? withNewSeedPieces(fromTree(tree), tree) : createSeed();
       try {
         result = mutator(db);
@@ -205,4 +212,38 @@ export async function updateFirebase<T>(mutator: (db: Database) => T): Promise<T
   if (failure) throw failure;
   if (!outcome.committed) throw new Error("L'enregistrement n'a pas abouti, réessayez.");
   return result as T;
+}
+
+/** Empties the catalogue and keeps a copy of every piece under atelier/backups/<date>. */
+export async function clearFirebaseCatalog() {
+  const stamp = new Date().toISOString().replace(/[.:]/g, "-");
+  let count = 0;
+  const outcome = await rtdb()
+    .ref()
+    .transaction((current: Tree | null) => {
+      if (!current) return current;
+      const products = current.catalog?.products ?? {};
+      count = Object.keys(products).length;
+      const removed: Record<string, true> = { ...(current.atelier?.removedProducts ?? {}) };
+      for (const id of Object.keys(products)) removed[id] = true;
+      return {
+        ...current,
+        catalog: { ...current.catalog, products: {}, productOrder: [] },
+        atelier: {
+          ...current.atelier,
+          sources: {},
+          removedProducts: removed,
+          backups: {
+            ...(current.atelier?.backups ?? {}),
+            [`catalogue-${stamp}`]: {
+              products,
+              productOrder: current.catalog?.productOrder ?? [],
+              sources: current.atelier?.sources ?? {},
+            },
+          },
+        },
+      };
+    });
+  if (!outcome.committed) throw new Error("Le catalogue n'a pas pu être vidé, réessayez.");
+  return { count, backup: `atelier/backups/catalogue-${stamp}` };
 }

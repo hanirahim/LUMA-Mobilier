@@ -315,7 +315,35 @@ export function AdminProducts() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-5xl">Produits</h1>
-        <Button href="/admin/produits/nouveau">Ajouter une pièce</Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {adminData.products.length ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={async () => {
+                const answer = window.prompt(
+                  `Retirer les ${adminData.products.length} pièces du catalogue ? Une copie est gardée dans la base. Tapez VIDER pour confirmer.`,
+                );
+                if (answer?.trim().toUpperCase() !== "VIDER") return;
+                const response = await adminFetch("/api/admin/products/clear", {
+                  method: "POST",
+                  body: JSON.stringify({ confirm: "VIDER" }),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                  toast(data.error || "Le catalogue n'a pas été vidé.");
+                  return;
+                }
+                await refreshAdmin();
+                await refreshCatalog();
+                toast(`${data.count} pièces retirées. Copie : ${data.backup}`);
+              }}
+            >
+              Vider le catalogue
+            </Button>
+          ) : null}
+          <Button href="/admin/produits/nouveau">Ajouter une pièce</Button>
+        </div>
       </div>
       <div className="mt-8 overflow-auto">
         <table className="w-full min-w-[46rem] text-left text-sm">

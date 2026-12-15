@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { firebaseConfigured, readFirebase, updateFirebase } from "./firebase-store";
+import { clearFirebaseCatalog, firebaseConfigured, readFirebase, updateFirebase } from "./firebase-store";
 import { createSeed } from "./seed";
 import type { Database } from "./types";
 
@@ -51,6 +51,20 @@ export function updateDb<T>(mutator: (db: Database) => T): Promise<T> {
     () => undefined,
   );
   return run;
+}
+
+/** Removes every piece, after saving a copy (Firebase node or JSON file next to the data). */
+export async function clearCatalog() {
+  if (firebaseConfigured()) return clearFirebaseCatalog();
+  const stamp = new Date().toISOString().replace(/[.:]/g, "-");
+  const backup = path.join(process.cwd(), "data", `sauvegarde-catalogue-${stamp}.json`);
+  const count = await updateDb((db) => {
+    fs.writeFileSync(backup, JSON.stringify(db.products, null, 2), "utf8");
+    const removed = db.products.length;
+    db.products = [];
+    return removed;
+  });
+  return { count, backup: path.relative(process.cwd(), backup) };
 }
 
 export function publicCatalog(db: Database) {

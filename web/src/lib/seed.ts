@@ -4538,9 +4538,9 @@ export function createSeed(): Database {
     },
   ];
 
-  const catalog = products.filter(
-    (product) => product.source?.marketplace === "Alibaba" && product.images.every((image) => !image.includes("unsplash")),
-  );
+  // 2026-12-15 : le catalogue repart de zéro, les pièces sont ajoutées une à une depuis l'atelier.
+  // Les fiches ci-dessus ne servent plus qu'aux commandes et devis de démonstration.
+  const catalog: Product[] = [];
   const ids = new Set(catalog.map((product) => product.id));
 
   return {

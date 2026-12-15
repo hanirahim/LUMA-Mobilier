@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion } from "@/lib/commerce";
 import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
-import { publicCatalog, readDb, updateDb } from "@/lib/db";
+import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import { createSeed } from "@/lib/seed";
 import type { CategoryId, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
@@ -123,6 +123,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     if (key === "reviews") {
       const review = await updateDb((db) => placeReview(db, input));
       return json(review, 201);
+    }
+    if (key === "admin/products/clear") {
+      guardAdmin(request);
+      if (input.confirm !== "VIDER") return json({ error: "Tapez VIDER pour confirmer." }, 400);
+      return json(await clearCatalog());
     }
     if (key === "admin/products") {
       guardAdmin(request);
