@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { readDb } from "@/lib/db";
-import { scenes, universes } from "@/lib/world";
+import { collections } from "@/lib/catalog";
+import { scenes } from "@/lib/world";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://luma.exemple.fr";
@@ -27,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   return [
     ...staticPaths.map((path) => ({ url: `${base}${path || "/"}`, changeFrequency: "weekly" as const })),
-    ...universes.map((item) => ({ url: `${base}/collections/${item.id}`, changeFrequency: "weekly" as const })),
+    ...collections.map((item) => ({ url: `${base}/collections/${item.id}`, changeFrequency: "weekly" as const })),
     ...scenes.map((item) => ({ url: `${base}/ambiance/${item.slug}`, changeFrequency: "weekly" as const })),
     ...products,
   ];

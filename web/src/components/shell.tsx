@@ -9,7 +9,8 @@ import { Container } from "./ui";
 
 const links = [
   { href: "/catalogue", label: "Boutique" },
-  { href: "/collections/living", label: "Collections" },
+  { href: "/collections/bois-nature", label: "Collections" },
+  { href: "/ambiances", label: "Ambiances" },
   { href: "/univers", label: "Inspiration" },
   { href: "/pro", label: "LUMA PRO" },
 ];
@@ -125,8 +126,8 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 
 function Footer() {
   const columns = [
-    ["Boutique", [["/catalogue", "Chaises, tables, canapés, tabourets, lits"], ["/catalogue?categorie=chaises", "Chaises"], ["/catalogue?categorie=tables", "Tables"], ["/catalogue?categorie=tabourets", "Tabourets"], ["/catalogue?categorie=lits", "Lits"], ["/catalogue?categorie=canapes", "Canapés"]]],
-    ["La maison", [["/collections/living", "Collections"], ["/univers", "Inspiration"], ["/ambiances", "Ambiances"], ["/style", "Votre style"], ["/pro", "LUMA PRO"], ["/a-propos", "À propos"], ["/atelier", "L'atelier"]]],
+    ["Boutique", [["/catalogue", "Toute la boutique"], ["/catalogue?categorie=chaises", "Chaises"], ["/catalogue?categorie=fauteuils", "Fauteuils"], ["/catalogue?categorie=canapes", "Canapés"], ["/catalogue?categorie=tabourets", "Tabourets"]]],
+    ["La maison", [["/collections/bois-nature", "Collections"], ["/univers", "Inspiration"], ["/ambiances", "Ambiances"], ["/style", "Votre style"], ["/pro", "LUMA PRO"], ["/a-propos", "À propos"], ["/atelier", "L'atelier"]]],
     ["Service", [["/contact", "Contact"], ["/faq", "FAQ"], ["/livraison", "Livraison"], ["/retours", "Retours"], ["/conditions", "Conditions générales"], ["/confidentialite", "Politique de confidentialité"]]],
   ] as const;
   return (

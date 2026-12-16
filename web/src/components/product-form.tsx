@@ -7,7 +7,8 @@ import { Button, Field, Select, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, euroCents } from "@/lib/format";
 import { COST_MARGIN_RATE, COST_VAT_RATE, costBreakdown, retailFromCost } from "@/lib/pricing";
 import type { AlibabaDraft } from "@/lib/alibaba-page";
-import type { Availability, CategoryId, Product, ProductColor } from "@/lib/types";
+import { collections } from "@/lib/catalog";
+import type { Availability, CategoryId, CollectionId, Product, ProductColor } from "@/lib/types";
 
 const blank = (): Product => ({
   id: "",
@@ -136,6 +137,18 @@ export function ProductForm({ id }: { id?: string }) {
           {Object.entries(categoryLabel).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
+            </option>
+          ))}
+        </Select>
+        <Select
+          label="Collection"
+          value={form.collection ?? ""}
+          onChange={(event) => patch({ collection: (event.target.value || undefined) as CollectionId | undefined })}
+        >
+          <option value="">Automatique (selon les matières)</option>
+          {collections.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
             </option>
           ))}
         </Select>
@@ -274,7 +287,8 @@ function guessCategory(text: string): CategoryId | undefined {
   if (/\blit\b|bed\b|tête de lit|headboard/.test(value)) return "lits";
   if (/canap[ée]|sofa|banquette|couch|loveseat/.test(value)) return "canapes";
   if (/table/.test(value)) return "tables";
-  if (/chaise|fauteuil|chair|armchair/.test(value)) return "chaises";
+  if (/fauteuil|armchair|lounge chair|accent chair|recliner/.test(value)) return "fauteuils";
+  if (/chaise|chair/.test(value)) return "chaises";
   return undefined;
 }
 

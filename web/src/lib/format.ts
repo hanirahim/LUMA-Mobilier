@@ -109,6 +109,7 @@ export const reviewStatusLabel: Record<ReviewStatus, string> = {
 
 export const categoryLabel: Record<CategoryId, string> = {
   chaises: "Chaises",
+  fauteuils: "Fauteuils",
   tables: "Tables",
   tabourets: "Tabourets",
   lits: "Lits",
