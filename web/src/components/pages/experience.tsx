@@ -47,7 +47,7 @@ export function CollectionPage({ id }: { id: string }) {
         {categoriesInUse(list).map((category) => (
           <section key={category} className="mb-16">
             <h2 className="border-b border-sand pb-4 font-serif text-4xl">{categoryLabel[category]}</h2>
-            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {list
                 .filter((product) => product.category === category)
                 .map((product) => (

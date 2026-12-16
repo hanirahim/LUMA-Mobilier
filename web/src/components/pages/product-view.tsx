@@ -33,8 +33,8 @@ export function ProductView({ slug }: { slug: string }) {
       onLove={() => toggleFavorite(product.id)}
       onAdd={addToCart}
       profileEmail={profile.email}
-      related={products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3)}
-      complements={products.filter((item) => item.category !== product.category).slice(0, 3)}
+      related={products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 4)}
+      complements={products.filter((item) => item.category !== product.category && item.collection === product.collection).slice(0, 4)}
       reviews={reviews.filter((review) => review.productId === product.id)}
       toast={toast}
     />
@@ -92,29 +92,47 @@ function ProductBody({
   }
 
   return (
-    <Container className="py-10 md:py-14">
-      <p className="text-sm text-ink/50">
-        <Link href="/">Accueil</Link> / <Link href={`/catalogue?categorie=${product.category}`}>{categoryLabel[product.category]}</Link> / {product.name}
-      </p>
-      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <div>
-          <button type="button" className="block w-full text-left" onClick={() => setZoom(true)} aria-label="Agrandir la photo">
-            <Photo src={active} alt={product.name} priority className="aspect-[4/5] rounded-[1.6rem]" sizes="(min-width: 1024px) 50vw, 100vw" />
-          </button>
-          {product.images.length > 1 ? (
-            <div className="mt-3 grid grid-cols-6 gap-2">
-              {product.images.map((src, index) => (
-                <button key={`${index}-${src}`} type="button" onClick={() => setImage(index)} className={`overflow-hidden rounded-2xl ring-1 ${index === image ? "ring-ink" : "ring-transparent"}`} aria-label={`Photo ${index + 1}`}>
-                  <Photo src={src} alt="" className="aspect-square" sizes="80px" />
-                </button>
-              ))}
-            </div>
-          ) : null}
+    <Container className="py-8 pb-28 md:py-12 lg:pb-12">
+      <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-sm text-ink/50">
+        <Link href="/" className="hover:text-ink">Accueil</Link>
+        <span>/</span>
+        <Link href={`/catalogue?categorie=${product.category}`} className="hover:text-ink">{categoryLabel[product.category]}</Link>
+        <span>/</span>
+        <span className="text-ink/80">{product.name}</span>
+      </nav>
+      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <div className="min-w-0 lg:sticky lg:top-32">
+          <div className="flex flex-col-reverse gap-3 md:flex-row">
+            {product.images.length > 1 ? (
+              <div className="flex gap-2 overflow-x-auto md:w-20 md:flex-col md:overflow-visible">
+                {product.images.map((src, index) => (
+                  <button
+                    key={`${index}-${src}`}
+                    type="button"
+                    onClick={() => setImage(index)}
+                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
+                    aria-label={`Photo ${index + 1}`}
+                    aria-current={index === image}
+                  >
+                    <Photo src={src} alt="" className="aspect-square bg-white!" sizes="80px" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <button type="button" className="relative block flex-1 overflow-hidden rounded-[1.5rem] bg-white text-left ring-1 ring-ink/[0.06]" onClick={() => setZoom(true)} aria-label="Agrandir la photo">
+              <Photo src={active} alt={product.name} priority position={image === 0 ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
+              {product.popular ? <span className="absolute left-4 top-4 rounded-full bg-ivory/95 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em]">Best-seller</span> : null}
+              <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{image + 1} / {product.images.length}</span>
+            </button>
+          </div>
         </div>
         <div className="lg:pt-4">
           <div className="flex items-start justify-between gap-4">
             <Eyebrow>{categoryLabel[product.category]}</Eyebrow>
-            <button type="button" onClick={onLove} className="text-sm" aria-pressed={loved}>{loved ? "Dans vos favoris" : "Favori"}</button>
+            <button type="button" onClick={onLove} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${loved ? "border-[#b5483a] text-[#b5483a]" : "border-sand hover:border-ink"}`} aria-pressed={loved}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill={loved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>
+              {loved ? "Dans vos favoris" : "Favori"}
+            </button>
           </div>
           <h1 className="mt-3 font-serif text-5xl leading-none md:text-6xl">{product.name}</h1>
           <p className="mt-5 max-w-md text-lg font-light leading-relaxed text-ink/75">{product.description}</p>
@@ -126,7 +144,26 @@ function ProductBody({
             {product.availability === "sur_commande" ? " · Fabriquée à la demande, le délai est indiqué au devis." : ""}
           </p>
 
-          <Option label="Couleur" values={product.colors.map((item) => item.name)} value={color} onChange={setColor} />
+          <div className="mt-7">
+            <p className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">
+              Couleur <span className="ml-2 normal-case tracking-normal text-ink">{color}</span>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {product.colors.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  title={item.name}
+                  aria-label={item.name}
+                  aria-pressed={color === item.name}
+                  onClick={() => setColor(item.name)}
+                  className={`grid h-10 w-10 place-items-center rounded-full ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`}
+                >
+                  <span className="h-8 w-8 rounded-full" style={{ backgroundColor: item.hex }} />
+                </button>
+              ))}
+            </div>
+          </div>
           <Option label="Matière" values={product.materials} value={material} onChange={setMaterial} />
           <Option label="Finition" values={finishOptions.map((item) => item.name)} value={finish} onChange={setFinish} />
           <p className="mt-3 text-sm font-light text-ink/60">
@@ -139,7 +176,7 @@ function ProductBody({
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
-            <Button disabled={disabled} onClick={() => onAdd(line(), product.name)}>Ajouter au panier</Button>
+            <Button disabled={disabled} className="h-14 text-[0.95rem]" onClick={() => onAdd(line(), product.name)}>Ajouter au panier · {euro(price * quantity)}</Button>
             <Button
               variant="ghost"
               disabled={disabled}
@@ -155,6 +192,15 @@ function ProductBody({
               <Link href="/pro" className="underline-offset-4 hover:underline">Demander un devis professionnel</Link>
             </div>
           </div>
+
+          <ul className="mt-8 grid grid-cols-2 gap-3 text-xs">
+            {["Livraison offerte dès 800 €", "Retours sous 14 jours", "Garantie 2 ans", "Paiement sécurisé"].map((item) => (
+              <li key={item} className="flex items-center gap-2 rounded-2xl bg-sand/40 px-3 py-3">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-wood" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+                {item}
+              </li>
+            ))}
+          </ul>
 
           <dl className="mt-10 space-y-4 border-t border-sand pt-6 text-sm">
             {product.dimensions.largeur || product.dimensions.hauteur || product.dimensions.profondeur ? (
@@ -230,22 +276,32 @@ function ProductBody({
 
       <section className="mt-16">
         <h2 className="font-serif text-4xl">Vous pourriez aussi aimer</h2>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {related.map((item) => {
             const found = products.find((entry) => entry.id === item.id);
             return found ? <ProductCard key={found.id} product={found} /> : null;
           })}
         </div>
       </section>
-      <section className="mt-16">
-        <h2 className="font-serif text-4xl">Complétez votre intérieur</h2>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {complements.length ? <section className="mt-16">
+        <h2 className="font-serif text-4xl">Dans la même collection</h2>
+        <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {complements.map((item) => {
             const found = products.find((entry) => entry.id === item.id);
             return found ? <ProductCard key={found.id} product={found} /> : null;
           })}
         </div>
-      </section>
+      </section> : null}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sand bg-ivory/95 px-5 py-3 backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-serif text-xl leading-tight">{product.name}</p>
+            <p className="text-sm">{euro(price)}</p>
+          </div>
+          <Button disabled={disabled} className="h-11 px-5" onClick={() => onAdd(line(), product.name)}>Ajouter</Button>
+        </div>
+      </div>
 
       {zoom ? (
         <button type="button" className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-6" onClick={() => setZoom(false)} aria-label="Fermer">

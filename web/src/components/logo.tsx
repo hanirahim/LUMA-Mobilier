@@ -16,9 +16,9 @@ export function Mark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, className = "text-ink" }: { compact?: boolean; className?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5 text-ink" aria-label="LUMA, accueil">
+    <Link href="/" className={`flex items-center gap-2.5 ${className}`} aria-label="LUMA, accueil">
       <Mark className={compact ? "h-7 w-7" : "h-9 w-9"} />
       <span className={`pt-1 font-serif font-medium leading-none ${compact ? "text-xl tracking-[0.18em]" : "text-[1.65rem] tracking-[0.22em]"}`}>LUMA</span>
     </Link>
