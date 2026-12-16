@@ -1,4 +1,4 @@
-import { alibabaCall, alibabaStatus } from "./alibaba";
+import { accessTokenOf, alibabaCall, alibabaStatus } from "./alibaba";
 import { extractDetailData, fetchAlibabaPage, type ListingData } from "./alibaba-page";
 import { uid } from "./format";
 import type {
@@ -36,66 +36,82 @@ function listingUrl(source: NonNullable<Product["source"]>) {
 
 type ApiSku = {
   sku_id?: number | string;
-  image_url?: string;
-  sku_name_value_list?: { attr_name_id?: number; attr_name_desc?: string; attr_value_id?: number; attr_value_desc?: string; attr_value_image?: string }[];
-  inventory_list?: { inventory?: number }[];
-  ladder_price_list?: { price?: string | number; min_quantity?: number; max_quantity?: number }[];
+  status?: string;
+  image?: string;
+  ladder_price?: { min_quantity?: number | string; max_quantity?: number | string; price?: number | string; currency?: string }[];
+  sku_attr_list?: { attr_name_id?: number | string; attr_name_desc?: string; attr_value_id?: number | string; attr_value_desc?: string; attr_value_image?: string }[];
 };
 type ApiProduct = {
   product_id?: number | string;
-  name?: string;
-  is_can_place_order?: boolean;
-  moq_and_price?: { min_order_quantity?: number };
-  ladder_period_list?: { min_quantity?: number; max_quantity?: number; process_period?: number }[];
-  product_sku_list?: ApiSku[];
+  title?: string;
+  status?: string;
+  is_inquiry?: boolean | string;
+  min_order_quantity?: number | string;
+  skus?: ApiSku[];
 };
 
-function asList<T>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[];
-  if (value && typeof value === "object") {
-    // TOP wraps lists as { distribution_sale_product: [...] } and similar.
-    const inner = Object.values(value as Record<string, unknown>).find(Array.isArray);
-    if (inner) return inner as T[];
-  }
-  return [];
-}
+const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /**
- * With the Alibaba API keys, the listing comes from alibaba.dropshipping.product.get
- * (stock per SKU, minimum, prices, lead time), turned into the same shape as a product page.
+ * With LUMA's Alibaba account connected, the listing comes from the Open Platform
+ * (/eco/buyer/product/description and /eco/buyer/product/inventory), turned into the same shape as a product page.
  */
-async function readListingFromApi(productId: string): Promise<Listing> {
-  const data = (await alibabaCall("alibaba.dropshipping.product.get", {
-    param_distribution_sale_product_request: JSON.stringify({ product_ids: [Number(productId)] }),
-  })) as Record<string, unknown>;
-  const response = Object.values(data)[0] as Record<string, unknown> | undefined;
-  const products = asList<ApiProduct>((response?.result as Record<string, unknown> | undefined)?.value ?? response?.value ?? response?.result);
-  const product = products.find((entry) => String(entry.product_id) === productId) ?? products[0];
-  if (!product) return { kind: "gone" };
-  const skus = asList<ApiSku>(product.product_sku_list);
+async function readListingFromApi(productId: string, accessToken: string): Promise<Listing> {
+  const described = await alibabaCall("/eco/buyer/product/description", { query_req: { product_id: productId, country: "FR", currency: "USD" } }, accessToken);
+  const product = described.result?.result_data as ApiProduct | undefined;
+  if (!product || typeof product !== "object") return { kind: "unreadable", reason: "Alibaba n'a pas renvoyé la fiche." };
+  if (product.status && product.status !== "PRODUCT_ONLINE") return { kind: "gone" };
+
+  const stock = new Map<string, number>();
+  try {
+    const inventory = await alibabaCall("/eco/buyer/product/inventory", { inv_req: { product_id: productId, shipping_from: "CN" } }, accessToken);
+    for (const group of list<{ inventory_list?: unknown }>(inventory.result?.result_data)) {
+      for (const item of list<{ sku_id?: string | number; inventory_count?: string | number }>(group.inventory_list)) {
+        if (item.sku_id !== undefined) stock.set(String(item.sku_id), (stock.get(String(item.sku_id)) ?? 0) + (Number(item.inventory_count) || 0));
+      }
+    }
+  } catch {
+    // Stock unknown: the rest of the check still applies.
+  }
+
+  // Attribute and value ids are not always given: names stand in for them.
+  const attrIds = new Map<string, number>();
+  const valueIds = new Map<string, number>();
+  const idOf = (map: Map<string, number>, key: string, given?: number | string) => {
+    if (given !== undefined && given !== "" && Number.isFinite(Number(given))) return Number(given);
+    if (!map.has(key)) map.set(key, -(map.size + 1));
+    return map.get(key)!;
+  };
   const attrs = new Map<number, { id: number; name: string; values: Map<number, { id: number; name: string; usable: boolean; originImage?: string }> }>();
   const skuInfoMap: Record<string, { id: string }> = {};
   const skuInventory: Record<string, { warehouseInventoryList: { inventoryCount: number }[] }> = {};
+  const skus = list<ApiSku>(product.skus);
   for (const sku of skus) {
-    const values = asList<NonNullable<ApiSku["sku_name_value_list"]>[number]>(sku.sku_name_value_list);
-    for (const value of values) {
-      const attrId = Number(value.attr_name_id);
-      const attr = attrs.get(attrId) ?? { id: attrId, name: String(value.attr_name_desc ?? ""), values: new Map() };
-      attr.values.set(Number(value.attr_value_id), {
-        id: Number(value.attr_value_id),
-        name: String(value.attr_value_desc ?? ""),
-        usable: true,
-        ...(value.attr_value_image || sku.image_url ? { originImage: value.attr_value_image || sku.image_url } : {}),
+    const skuId = String(sku.sku_id ?? "");
+    if (!skuId) continue;
+    const usable = !sku.status || sku.status === "NORMAL";
+    const parts: string[] = [];
+    for (const value of list<NonNullable<ApiSku["sku_attr_list"]>[number]>(sku.sku_attr_list)) {
+      const attrName = String(value.attr_name_desc ?? "");
+      const valueName = String(value.attr_value_desc ?? "");
+      const attrId = idOf(attrIds, attrName, value.attr_name_id);
+      const valueId = idOf(valueIds, `${attrName}|${valueName}`, value.attr_value_id);
+      const attr = attrs.get(attrId) ?? { id: attrId, name: attrName, values: new Map() };
+      const known = attr.values.get(valueId);
+      const image = value.attr_value_image || sku.image;
+      attr.values.set(valueId, {
+        id: valueId,
+        name: valueName,
+        usable: (known?.usable ?? false) || usable,
+        ...(known?.originImage || image ? { originImage: known?.originImage || image } : {}),
       });
       attrs.set(attrId, attr);
+      parts.push(`${attrId}:${valueId};`);
     }
-    const key = values.map((value) => `${value.attr_name_id}:${value.attr_value_id};`).join("");
-    skuInfoMap[key] = { id: String(sku.sku_id) };
-    skuInventory[String(sku.sku_id)] = {
-      warehouseInventoryList: asList<{ inventory?: number }>(sku.inventory_list).map((entry) => ({ inventoryCount: Number(entry.inventory) || 0 })),
-    };
+    skuInfoMap[parts.join("")] = { id: skuId };
+    if (stock.has(skuId)) skuInventory[skuId] = { warehouseInventoryList: [{ inventoryCount: usable ? stock.get(skuId)! : 0 }] };
   }
-  const ladder = asList<NonNullable<ApiSku["ladder_price_list"]>[number]>(skus[0]?.ladder_price_list).map((step) => ({
+  const ladder = list<NonNullable<ApiSku["ladder_price"]>[number]>(skus[0]?.ladder_price).map((step) => ({
     price: Number(step.price),
     min: Number(step.min_quantity ?? 1),
     max: Number(step.max_quantity ?? -1),
@@ -103,9 +119,9 @@ async function readListingFromApi(productId: string): Promise<Listing> {
   const listing: ListingData = {
     product: {
       productId: String(product.product_id ?? productId),
-      subject: product.name || "Fiche Alibaba",
-      moq: product.moq_and_price?.min_order_quantity,
-      tradeAvailable: product.is_can_place_order !== false,
+      subject: product.title || "Fiche Alibaba",
+      moq: Number(product.min_order_quantity) || undefined,
+      tradeAvailable: !(product.is_inquiry === true || product.is_inquiry === "true"),
       sku: {
         skuAttrs: [...attrs.values()].map((attr) => ({ id: attr.id, name: attr.name, values: [...attr.values.values()] })),
         skuInfoMap,
@@ -114,28 +130,18 @@ async function readListingFromApi(productId: string): Promise<Listing> {
       price: { currencyRule: { currencyPattern: "${0}" }, productLadderPrices: ladder },
     },
     inventory: { skuInventory },
-    trade: {
-      leadTimeInfo: {
-        ladderPeriodList: asList<NonNullable<ApiProduct["ladder_period_list"]>[number]>(product.ladder_period_list).map((step) => ({
-          minQuantity: step.min_quantity,
-          maxQuantity: step.max_quantity,
-          processPeriod: step.process_period,
-        })),
-      },
-    },
   };
   return { kind: "ok", data: listing, html: "" };
 }
 
-async function readListing(source: NonNullable<Product["source"]>): Promise<Listing> {
-  const status = alibabaStatus();
-  if (status.configured && status.authorized && source.productId) {
+async function readListing(source: NonNullable<Product["source"]>, accessToken: string): Promise<Listing> {
+  if (alibabaStatus().configured && accessToken && source.productId) {
     const key = `api:${source.productId}`;
     const cached = cache.get(key);
     if (cached && Date.now() - cached.at < CACHE_MS) return cached.listing;
     let listing: Listing;
     try {
-      listing = await readListingFromApi(source.productId);
+      listing = await readListingFromApi(source.productId, accessToken);
     } catch (error) {
       // The product may simply not be open to dropshipping: fall back to reading the page.
       listing = { kind: "unreadable", reason: error instanceof Error ? error.message : "API Alibaba indisponible." };
@@ -234,7 +240,7 @@ function leadDays(data: ListingData, quantity: number) {
   return Number.isFinite(days) && days > 0 ? days : undefined;
 }
 
-async function checkLine(product: Product, color: string, quantity: number): Promise<SupplierCheckLine> {
+async function checkLine(product: Product, color: string, quantity: number, accessToken: string): Promise<SupplierCheckLine> {
   const line: SupplierCheckLine = { productId: product.id, name: product.name, color, quantity, state: "verifie", issues: [] };
   const source = product.source;
   if (!source?.url) return { ...line, state: "sans_fournisseur" };
@@ -247,7 +253,7 @@ async function checkLine(product: Product, color: string, quantity: number): Pro
     quantity,
   };
 
-  const listing = await readListing(source);
+  const listing = await readListing(source, accessToken);
   if (listing.kind === "gone") {
     return { ...line, state: "bloque", supplier, issues: [{ level: "blocking", code: "gone", message: `${product.name} n'est plus disponible.` }] };
   }
@@ -318,6 +324,7 @@ export async function checkSupplierAvailability(
   db: Database,
   items: { productId: string; quantity: number; color: string }[],
 ): Promise<SupplierCheck> {
+  const accessToken = accessTokenOf(db);
   const lines = await Promise.all(
     (items ?? []).map(async (item) => {
       const product = db.products.find((entry) => entry.id === item.productId);
@@ -333,7 +340,7 @@ export async function checkSupplierAvailability(
           issues: [{ level: "blocking", message: "Cette pièce n'existe plus." }],
         } satisfies SupplierCheckLine;
       }
-      const line = await checkLine(product, color, quantity);
+      const line = await checkLine(product, color, quantity, accessToken);
       if (line.state === "non_verifie" && strict()) {
         line.issues.unshift({ level: "blocking", message: `La disponibilité de ${product.name} n'a pas pu être confirmée. Réessayez dans quelques minutes.` });
         line.state = "bloque";
@@ -475,9 +482,9 @@ export function cleanWarehouse(input: Partial<Warehouse> | undefined): Warehouse
   };
 }
 
-/** Automatic ordering through the Alibaba API: needs the API keys, the session and ALIBABA_AUTO_ORDER=1. */
-export function autoOrderingEnabled() {
-  const status = alibabaStatus();
+/** Automatic ordering through the Alibaba API: needs the API keys, LUMA's connected account and ALIBABA_AUTO_ORDER=1. */
+export function autoOrderingEnabled(db?: Pick<Database, "settings">) {
+  const status = alibabaStatus(db);
   return status.configured && status.authorized && process.env.ALIBABA_AUTO_ORDER === "1";
 }
 
@@ -485,12 +492,15 @@ export function autoOrderingEnabled() {
  * Passes one supplier order with Alibaba's « buy now » API (Dropshipping / Trade Assurance),
  * delivered to the carrier's warehouse in China. Payment stays in the atelier, on Alibaba.
  */
-export async function passSupplierOrderWithApi(order: Order, supplierOrder: SupplierOrder, warehouse: Warehouse | undefined) {
-  if (!autoOrderingEnabled()) throw new Error("La commande automatique Alibaba n'est pas activée.");
+export async function passSupplierOrderWithApi(order: Order, supplierOrder: SupplierOrder, db: Pick<Database, "settings">) {
+  const warehouse = db.settings?.warehouse;
+  if (!autoOrderingEnabled(db)) throw new Error("La commande automatique Alibaba n'est pas activée.");
   if (!warehouse?.address) throw new Error("Renseignez l'adresse de l'entrepôt du transporteur dans l'atelier.");
   const missing = supplierOrder.lines.filter((line) => !line.alibabaProductId || !line.skuId);
   if (missing.length) throw new Error(`Variante Alibaba à préciser pour : ${missing.map((line) => line.name).join(", ")}.`);
-  const request = {
+  const data = await alibabaCall(
+    "/buynow/order/create",
+    {
     channel_refer_id: order.id,
     remark: [warehouse.mark, `LUMA ${order.id}`].filter(Boolean).join(" · "),
     product_list: supplierOrder.lines.map((line) => ({
@@ -498,7 +508,9 @@ export async function passSupplierOrderWithApi(order: Order, supplierOrder: Supp
       sku_id: line.skuId,
       quantity: String(line.quantity),
     })),
+    properties: { platform: "LUMA", orderId: order.id },
     logistics_detail: {
+      dispatch_location: "CN",
       shipment_address: {
         contact_person: warehouse.contact,
         telephone: { country: "+86", number: warehouse.phone },
@@ -510,8 +522,9 @@ export async function passSupplierOrderWithApi(order: Order, supplierOrder: Supp
         country_code: "CN",
       },
     },
-  };
-  const data = await alibabaCall("alibaba.buynow.order.create", { param_order_create_request: JSON.stringify(request) });
+    },
+    accessTokenOf(db),
+  );
   const id = JSON.stringify(data).match(/"(?:trade_id|order_id|tradeId|orderId)"\s*:\s*"?(\d+)/)?.[1];
   if (!id) throw new Error("Alibaba n'a pas renvoyé de numéro de commande.");
   return id;

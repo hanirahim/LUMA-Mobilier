@@ -1,70 +1,131 @@
 import crypto from "crypto";
+import type { AlibabaConnection, Database } from "./types";
 
-const ENDPOINT = "https://eco.taobao.com/router/rest";
+/**
+ * Alibaba.com Open Platform (openapi.alibaba.com): every API is named by its path on the
+ * REST gateway and signed with HMAC-SHA256 (path, then each parameter sorted by name, key then value).
+ * The app is identified by ALIBABA_APP_KEY / ALIBABA_APP_SECRET; the buyer account (LUMA's Alibaba
+ * account) is connected once from the atelier and its tokens are kept in the atelier's settings.
+ */
+const GATEWAY = "https://openapi-api.alibaba.com/rest";
+const AUTHORIZE_URL = "https://openapi-auth.alibaba.com/oauth/authorize";
 
-export function alibabaStatus() {
+export function alibabaKeys() {
+  return { appKey: process.env.ALIBABA_APP_KEY ?? "", appSecret: process.env.ALIBABA_APP_SECRET ?? "" };
+}
+
+/** The buyer's access token: the connection made in the atelier, else ALIBABA_ACCESS_TOKEN. */
+export function accessTokenOf(db?: Pick<Database, "settings">) {
+  const connection = db?.settings?.alibaba;
+  if (connection?.accessToken && (!connection.expiresAt || connection.expiresAt > Date.now())) return connection.accessToken;
+  return process.env.ALIBABA_ACCESS_TOKEN ?? process.env.ALIBABA_SESSION ?? "";
+}
+
+export function alibabaStatus(db?: Pick<Database, "settings">) {
+  const { appKey, appSecret } = alibabaKeys();
+  const connection = db?.settings?.alibaba;
   return {
-    configured: Boolean(process.env.ALIBABA_APP_KEY && process.env.ALIBABA_APP_SECRET),
-    authorized: Boolean(process.env.ALIBABA_SESSION),
+    configured: Boolean(appKey && appSecret),
+    authorized: Boolean(accessTokenOf(db)),
+    ...(connection?.account ? { account: connection.account } : {}),
+    ...(connection?.expiresAt ? { expiresAt: connection.expiresAt } : {}),
   };
 }
 
-function timestamp() {
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date()).replace("T", " ");
+function paramText(value: unknown) {
+  return value !== null && typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 
-function sign(params: Record<string, string>, secret: string) {
-  const base = Object.keys(params)
-    .filter((key) => key !== "sign")
-    .sort()
-    .map((key) => key + params[key])
-    .join("");
-  return crypto.createHmac("md5", secret).update(base, "utf8").digest("hex").toUpperCase();
+export function signAlibaba(path: string, params: Record<string, string>, secret: string) {
+  const base =
+    path +
+    Object.keys(params)
+      .filter((key) => key !== "sign" && params[key] !== "")
+      .sort()
+      .map((key) => key + params[key])
+      .join("");
+  return crypto.createHmac("sha256", secret).update(base, "utf8").digest("hex").toUpperCase();
 }
 
-export async function alibabaCall(method: string, fields: Record<string, string>) {
-  const appKey = process.env.ALIBABA_APP_KEY ?? "";
-  const secret = process.env.ALIBABA_APP_SECRET ?? "";
-  const session = process.env.ALIBABA_SESSION ?? "";
-  if (!appKey || !secret) {
-    throw new Error("Renseignez ALIBABA_APP_KEY et ALIBABA_APP_SECRET.");
+type Answer = {
+  code?: string | number;
+  message?: string;
+  request_id?: string;
+  result?: { result_code?: string | number; result_msg?: string; result_data?: unknown } & Record<string, unknown>;
+} & Record<string, unknown>;
+
+/** One signed call to the Alibaba.com Open Platform. Objects are sent as JSON text. */
+export async function alibabaCall(path: string, fields: Record<string, unknown>, accessToken = ""): Promise<Answer> {
+  const { appKey, appSecret } = alibabaKeys();
+  if (!appKey || !appSecret) throw new Error("Renseignez ALIBABA_APP_KEY et ALIBABA_APP_SECRET sur Vercel.");
+  const params: Record<string, string> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== "") params[key] = paramText(value);
   }
-  const params: Record<string, string> = {
-    method,
-    app_key: appKey,
-    sign_method: "hmac",
-    timestamp: timestamp(),
-    format: "json",
-    v: "2.0",
-    ...fields,
-    ...(session ? { session } : {}),
-  };
-  params.sign = sign(params, secret);
-  const response = await fetch(ENDPOINT, {
+  params.app_key = appKey;
+  params.timestamp = String(Date.now());
+  params.sign_method = "sha256";
+  if (accessToken) params.access_token = accessToken;
+  params.sign = signAlibaba(path, params, appSecret);
+  const response = await fetch(`${GATEWAY}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
     body: new URLSearchParams(params),
+    cache: "no-store",
   });
-  const data = (await response.json()) as {
-    error_response?: { msg?: string; sub_msg?: string; code?: number };
-  };
-  if (data.error_response) {
-    throw new Error(data.error_response.sub_msg || data.error_response.msg || "Alibaba a refusé l'appel.");
+  const data = (await response.json().catch(() => ({}))) as Answer;
+  if (!response.ok) throw new Error(`Alibaba a répondu ${response.status}${data.message ? ` : ${data.message}` : ""}.`);
+  if (data.code !== undefined && String(data.code) !== "0") {
+    throw new Error(`Alibaba a refusé l'appel (${data.code}${data.message ? ` : ${data.message}` : ""}).`);
+  }
+  const result = data.result;
+  if (result && result.result_code !== undefined && !["200", "00", "0"].includes(String(result.result_code))) {
+    throw new Error(`Alibaba a refusé l'appel (${result.result_code}${result.result_msg ? ` : ${result.result_msg}` : ""}).`);
   }
   return data;
 }
 
-export async function getAlibabaProduct(productId: string) {
+export async function getAlibabaProduct(productId: string, accessToken = "") {
   const id = productId.trim();
   if (!id) throw new Error("Indiquez l'identifiant produit Alibaba.");
-  return alibabaCall("alibaba.icbu.product.get", { language: "ENGLISH", product_id: id });
+  return alibabaCall("/eco/buyer/product/description", { query_req: { product_id: id, country: "FR", currency: "USD" } }, accessToken);
+}
+
+/** The page where LUMA's Alibaba account authorizes the app; Alibaba then calls back /api/alibaba/callback. */
+export function alibabaAuthorizeUrl(redirectUri: string, state: string) {
+  const { appKey } = alibabaKeys();
+  if (!appKey) throw new Error("Renseignez ALIBABA_APP_KEY sur Vercel.");
+  return `${AUTHORIZE_URL}?${new URLSearchParams({ response_type: "code", force_auth: "true", redirect_uri: redirectUri, client_id: appKey, state })}`;
+}
+
+function connectionOf(data: Record<string, unknown>, previous?: AlibabaConnection): AlibabaConnection {
+  const now = Date.now();
+  const number = (value: unknown) => (value === undefined || value === null || value === "" ? undefined : Number(value));
+  const accessToken = String(data.access_token ?? "");
+  if (!accessToken) throw new Error("Alibaba n'a pas renvoyé de jeton d'accès.");
+  const expiresIn = number(data.expires_in);
+  const refreshIn = number(data.refresh_expires_in);
+  return {
+    accessToken,
+    refreshToken: String(data.refresh_token ?? previous?.refreshToken ?? ""),
+    expiresAt: number(data.expire_time) ?? (expiresIn !== undefined ? now + expiresIn * 1000 : undefined),
+    refreshExpiresAt: number(data.refresh_token_valid_time) ?? (refreshIn ? now + refreshIn * 1000 : previous?.refreshExpiresAt),
+    account: String(data.account ?? previous?.account ?? ""),
+    connectedAt: previous?.connectedAt ?? new Date().toISOString(),
+  };
+}
+
+/** Exchanges the code Alibaba sent back for the buyer's tokens. */
+export async function createAlibabaTokens(code: string) {
+  return connectionOf(await alibabaCall("/auth/token/create", { code }));
+}
+
+/** Renews the access token a little before it ends. */
+export async function refreshAlibabaTokens(connection: AlibabaConnection) {
+  if (!connection.refreshToken) throw new Error("Pas de jeton de renouvellement : reconnectez le compte Alibaba.");
+  return connectionOf(await alibabaCall("/auth/token/refresh", { refresh_token: connection.refreshToken }), connection);
+}
+
+export function needsRefresh(connection?: AlibabaConnection) {
+  return Boolean(connection?.refreshToken && connection.expiresAt && connection.expiresAt - Date.now() < 24 * 3600 * 1000);
 }

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion, setOrderPayment, setOrderStatus, trackOrder } from "@/lib/commerce";
 import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEvent, uploadReviewPhotos } from "@/lib/mobile-services";
-import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
+import { accessTokenOf, alibabaAuthorizeUrl, alibabaStatus, createAlibabaTokens, getAlibabaProduct, needsRefresh, refreshAlibabaTokens } from "@/lib/alibaba";
+import crypto from "crypto";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import {
@@ -80,11 +81,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
     if (key === "admin") {
       guardAdmin(request);
       const db = await readDb();
-      return json({ ...db, clients: deriveClients(db) });
+      // Alibaba tokens stay on the server.
+      const settings = db.settings ? { ...db.settings } : undefined;
+      if (settings) {
+        delete settings.alibaba;
+        delete settings.alibabaState;
+      }
+      return json({ ...db, settings, clients: deriveClients(db) });
     }
+    if (key === "alibaba/callback") return alibabaCallback(request);
     if (key === "admin/alibaba") {
       guardAdmin(request);
-      return json({ ...alibabaStatus(), autoOrder: autoOrderingEnabled() });
+      const db = await readAtelierDb();
+      return json({ ...alibabaStatus(db), autoOrder: autoOrderingEnabled(db) });
     }
     return json({ error: "Introuvable." }, 404);
   } catch (error) {
@@ -118,12 +127,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     }
     if (key === "admin/alibaba") {
       guardAdmin(request);
-      const product = await getAlibabaProduct(String(input.productId ?? ""));
+      const product = await getAlibabaProduct(String(input.productId ?? ""), accessTokenOf(await readAtelierDb()));
       return json(product);
     }
     if (key === "orders/verify") {
       // The cart is checked on Alibaba before the customer pays: listing, colour, stock.
-      const check = await checkSupplierAvailability(await readDb(), Array.isArray(input.items) ? input.items : []);
+      const check = await checkSupplierAvailability(await readAtelierDb(), Array.isArray(input.items) ? input.items : []);
       if (check.lines.some((line) => line.issues.some((issue) => issue.code === "gone"))) await updateDb((db) => withdrawGoneProducts(db, check));
       return json(publicCheck(check));
     }
@@ -133,7 +142,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
         return json({ error: "LUMA n'accepte pas le numéro complet de la carte." }, 400);
       }
       // Every order is checked again on Alibaba at the moment it is placed (the site and the app).
-      const check = await checkSupplierAvailability(await readDb(), Array.isArray(input.items) ? input.items : []);
+      const check = await checkSupplierAvailability(await readAtelierDb(), Array.isArray(input.items) ? input.items : []);
       if (!check.ok) {
         await updateDb((db) => withdrawGoneProducts(db, check));
         return json({ error: blockingMessage(check), check: publicCheck(check) }, 409);
@@ -145,6 +154,22 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
         return placed;
       });
       return json(publicOrder(order), 201);
+    }
+    if (key === "admin/alibaba/connect") {
+      guardAdmin(request);
+      // The redirect address must be the one declared in the app on openapi.alibaba.com.
+      const state = crypto.randomBytes(16).toString("hex");
+      await updateDb((db) => {
+        db.settings = { ...(db.settings ?? {}), alibabaState: state };
+      });
+      return json({ url: alibabaAuthorizeUrl(`${request.nextUrl.origin}/api/alibaba/callback`, state) });
+    }
+    if (key === "admin/alibaba/disconnect") {
+      guardAdmin(request);
+      await updateDb((db) => {
+        if (db.settings) delete db.settings.alibaba;
+      });
+      return json({ ok: true });
     }
     if (key === "admin/settings") {
       guardAdmin(request);
@@ -281,7 +306,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
     });
     if (path[1] === "orders" && (input.status || moved)) await notifyOrderStatus(updated as Order);
     // Once the customer has paid, the supplier orders are passed automatically when the Alibaba API is on.
-    if (path[1] === "orders" && paid && autoOrderingEnabled()) return json(await passSupplierOrders(id));
+    if (path[1] === "orders" && paid && autoOrderingEnabled(await readDb())) return json(await passSupplierOrders(id));
     return json(updated);
   } catch (error) {
     return fail(error);
@@ -300,7 +325,7 @@ async function stripeWebhook(request: NextRequest) {
         event.type === "checkout.session.async_payment_succeeded";
       const failed = event.type === "checkout.session.async_payment_failed";
       if (paid || failed) await updateDb((db) => setOrderPayment(db, orderId, paid ? "payee" : "echouee", session.id));
-      if (paid && autoOrderingEnabled()) {
+      if (paid && autoOrderingEnabled(await readDb())) {
         try {
           await passSupplierOrders(orderId);
         } catch {
@@ -343,19 +368,54 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   }
 }
 
+/** Alibaba sends LUMA's account back here after « Autoriser »: the code becomes the account's tokens. */
+async function alibabaCallback(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get("code") ?? "";
+  const state = request.nextUrl.searchParams.get("state") ?? "";
+  const back = (result: string) => NextResponse.redirect(new URL(`/admin?alibaba=${result}`, request.nextUrl.origin));
+  try {
+    const db = await readDb();
+    if (!code || !state || state !== db.settings?.alibabaState) return back("refuse");
+    const connection = await createAlibabaTokens(code);
+    await updateDb((next) => {
+      next.settings = { ...(next.settings ?? {}), alibaba: connection };
+      delete next.settings.alibabaState;
+    });
+    return back("connecte");
+  } catch {
+    return back("erreur");
+  }
+}
+
+/** The database, with LUMA's Alibaba access token renewed when it is about to end. */
+async function readAtelierDb() {
+  const db = await readDb();
+  const connection = db.settings?.alibaba;
+  if (!connection || !needsRefresh(connection)) return db;
+  try {
+    const renewed = await refreshAlibabaTokens(connection);
+    await updateDb((next) => {
+      next.settings = { ...(next.settings ?? {}), alibaba: renewed };
+    });
+    return { ...db, settings: { ...db.settings, alibaba: renewed } };
+  } catch {
+    return db;
+  }
+}
+
 /**
  * Passes the supplier orders still « à commander » of a customer's order with the Alibaba API.
  * Each failure is noted on its supplier order, which stays for the atelier to pass by hand.
  */
 async function passSupplierOrders(orderId: string, onlyId?: string) {
-  const db = await readDb();
+  const db = await readAtelierDb();
   const order = db.orders.find((entry) => entry.id === orderId);
   if (!order) throw new Error("Introuvable.");
   const pending = (order.supplierOrders ?? []).filter((entry) => entry.status === "a_commander" && (!onlyId || entry.id === onlyId));
   const results = new Map<string, { alibabaOrderId?: string; error?: string }>();
   for (const supplierOrder of pending) {
     try {
-      results.set(supplierOrder.id, { alibabaOrderId: await passSupplierOrderWithApi(order, supplierOrder, db.settings?.warehouse) });
+      results.set(supplierOrder.id, { alibabaOrderId: await passSupplierOrderWithApi(order, supplierOrder, db) });
     } catch (error) {
       results.set(supplierOrder.id, { error: error instanceof Error ? error.message : "Échec de la commande Alibaba." });
     }

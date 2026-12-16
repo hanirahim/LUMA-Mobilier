@@ -222,8 +222,21 @@ export type Warehouse = {
   mark: string;
 };
 
+/** LUMA's Alibaba buyer account, connected from the atelier (tokens of the Alibaba.com Open Platform). */
+export type AlibabaConnection = {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt?: number;
+  refreshExpiresAt?: number;
+  account: string;
+  connectedAt: string;
+};
+
 export type AtelierSettings = {
   warehouse?: Warehouse;
+  alibaba?: AlibabaConnection;
+  /** One-time value that ties Alibaba's callback to the connection started in the atelier. */
+  alibabaState?: string;
 };
 
 export type RentalStatus = "confirmee" | "en_cours" | "terminee" | "annulee";
