@@ -419,6 +419,8 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     slug,
     name,
     category: input.category,
+    ...(input.collection && ["bois-nature", "douceur-couleur", "reception"].includes(input.collection) ? { collection: input.collection } : {}),
+    ...(typeof input.coverPosition === "string" && /^\d{1,3}% \d{1,3}%$/.test(input.coverPosition) ? { coverPosition: input.coverPosition } : {}),
     price: sellingPrice,
     rentPerDay,
     description: text(input.description, 400),

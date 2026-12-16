@@ -13,7 +13,7 @@ export type Product = {
   name: string;
   category: CategoryId;
   /** Style collection, set by the atelier on the site (bois-nature, douceur-couleur, reception). */
-  collection?: string;
+  collection?: "bois-nature" | "douceur-couleur" | "reception";
   price: number;
   rentPerDay: number;
   description: string;

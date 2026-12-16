@@ -1,4 +1,7 @@
-export type CategoryId = "chaises" | "tables" | "tabourets" | "lits" | "canapes";
+export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "canapes";
+
+/** Shop collections: a style that groups pieces across categories. */
+export type CollectionId = "bois-nature" | "douceur-couleur" | "reception";
 
 export type Availability = "en_stock" | "sur_commande" | "indisponible";
 
@@ -12,6 +15,9 @@ export type Product = {
   slug: string;
   name: string;
   category: CategoryId;
+  collection?: CollectionId;
+  /** CSS object-position of the cover photo, to frame out a supplier mark in a corner. */
+  coverPosition?: string;
   price: number;
   rentPerDay: number;
   description: string;

@@ -4,14 +4,15 @@ import { useState } from "react";
 import { Photo, ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Select, TextArea } from "@/components/ui";
-import { euro } from "@/lib/format";
-import { inUniverse, scenes, serviceFaq, stories, styles, stylesOf, universes } from "@/lib/world";
+import { categoriesInUse, collectionOf, collections } from "@/lib/catalog";
+import { categoryLabel, euro } from "@/lib/format";
+import { sceneImage, scenes, serviceFaq, stories, styles, stylesOf } from "@/lib/world";
 import type { StyleId } from "@/lib/world";
 
 export function CollectionPage({ id }: { id: string }) {
-  const universe = universes.find((item) => item.id === id);
+  const collection = collections.find((item) => item.id === id);
   const { products } = useStore();
-  if (!universe) {
+  if (!collection) {
     return (
       <Container className="py-24">
         <h1 className="font-serif text-5xl">Cette collection n’existe pas.</h1>
@@ -19,29 +20,49 @@ export function CollectionPage({ id }: { id: string }) {
       </Container>
     );
   }
-  const list = products.filter((product) => inUniverse(product, universe.id));
+  const list = products.filter((product) => collectionOf(product) === collection.id);
+  const hero = list.find((product) => product.images[1])?.images[1] ?? list[0]?.images[0];
   return (
     <>
       <section className="grid lg:grid-cols-2">
         <div className="flex flex-col justify-end px-6 py-16 md:px-12">
           <Eyebrow>Collection</Eyebrow>
-          <h1 className="mt-3 font-serif text-5xl md:text-7xl">{universe.name}</h1>
-          <p className="mt-4 max-w-md text-lg font-light leading-relaxed text-ink/70">{universe.line}</p>
+          <h1 className="mt-3 font-serif text-5xl md:text-7xl">{collection.name}</h1>
+          <p className="mt-4 max-w-md text-lg font-light leading-relaxed text-ink/70">{collection.description}</p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {collections.map((item) => (
+              <a
+                key={item.id}
+                href={`/collections/${item.id}`}
+                className={`rounded-full border px-4 py-1.5 text-sm ${item.id === collection.id ? "border-ink bg-ink text-ivory" : "border-sand hover:border-wood"}`}
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
         </div>
-        <Photo src={universe.image} alt={universe.name} className="min-h-[22rem]" sizes="(min-width: 1024px) 50vw, 100vw" />
+        {hero ? <Photo src={hero} alt={collection.name} className="min-h-[22rem]" priority sizes="(min-width: 1024px) 50vw, 100vw" /> : null}
       </section>
       <Container className="py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((product, index) => (
-            <ProductCard key={product.id} product={product} eager={index < 3} />
-          ))}
-        </div>
+        {categoriesInUse(list).map((category) => (
+          <section key={category} className="mb-16">
+            <h2 className="border-b border-sand pb-4 font-serif text-4xl">{categoryLabel[category]}</h2>
+            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {list
+                .filter((product) => product.category === category)
+                .map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+            </div>
+          </section>
+        ))}
       </Container>
     </>
   );
 }
 
 export function AmbiancesPage() {
+  const { products } = useStore();
   return (
     <Container className="py-12 md:py-16">
       <Eyebrow>Inspiration</Eyebrow>
@@ -50,7 +71,7 @@ export function AmbiancesPage() {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {scenes.map((scene) => (
           <a key={scene.slug} href={`/ambiance/${scene.slug}`} className="group">
-            <Photo src={scene.image} alt={scene.title} className="aspect-[16/10] rounded-[1.4rem]" sizes="(min-width: 768px) 45vw, 100vw" />
+            <Photo src={sceneImage(scene, products)} alt={scene.title} className="aspect-[16/10] rounded-[1.4rem]" sizes="(min-width: 768px) 45vw, 100vw" />
             <h2 className="mt-4 font-serif text-3xl">{scene.title}</h2>
             <p className="mt-1 font-light text-ink/65">{scene.line}</p>
           </a>
@@ -77,7 +98,7 @@ export function AmbiancePage({ slug }: { slug: string }) {
 
   return (
     <Container className="py-12 md:py-16">
-      <Photo src={scene.image} alt={scene.title} className="aspect-[16/8] rounded-[1.6rem]" sizes="100vw" />
+      <Photo src={sceneImage(scene, products)} alt={scene.title} className="aspect-[16/8] rounded-[1.6rem]" sizes="100vw" />
       <h1 className="mt-8 font-serif text-5xl md:text-6xl">{scene.title}</h1>
       <p className="mt-3 max-w-xl font-light text-lg text-ink/70">{scene.line}</p>
       <ul className="mt-8 space-y-3">

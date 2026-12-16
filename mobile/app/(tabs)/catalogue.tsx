@@ -5,15 +5,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, ProductCard, sans, Screen, serif } from "@/components/ui";
 import { availabilityLabel, categoryLabel, collectionLabel, fold } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import type { Availability, Product } from "@/lib/types";
+import type { Availability, CategoryId, Product } from "@/lib/types";
+
+const shopOrder: CategoryId[] = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
 
 const prices = [
   ["", "Tous les prix"],
-  ["0-200", "Moins de 200 €"],
-  ["200-500", "200 à 500 €"],
+  ["0-300", "Moins de 300 €"],
+  ["300-500", "300 à 500 €"],
   ["500-1000", "500 à 1 000 €"],
-  ["1000-2000", "1 000 à 2 000 €"],
-  ["2000+", "Plus de 2 000 €"],
+  ["1000+", "1 000 € et plus"],
 ] as const;
 
 const sorts = [
@@ -42,13 +43,18 @@ export default function Catalogue() {
 
   const set = (key: keyof Filters) => (value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
+  // Only the departments that hold pieces, in shop order, with their count.
   const categoryOptions = useMemo<[string, string][]>(() => {
-    const present = new Set(products.map((product) => product.category));
-    const named = categories.filter((category) => present.has(category.id)).map((category) => [category.id, category.name] as [string, string]);
-    const rest = [...present]
-      .filter((id) => !named.some(([known]) => known === id))
-      .map((id) => [id, categoryLabel[id] ?? id] as [string, string]);
-    return [["", "Toutes"], ...named, ...rest];
+    const present = [...new Set(products.map((product) => product.category))].sort(
+      (a, b) => shopOrder.indexOf(a) - shopOrder.indexOf(b),
+    );
+    return [
+      ["", "Tout"],
+      ...present.map((id) => {
+        const name = categories.find((category) => category.id === id)?.name ?? categoryLabel[id] ?? id;
+        return [id, `${name} (${products.filter((product) => product.category === id).length})`] as [string, string];
+      }),
+    ];
   }, [categories, products]);
   const colorsList = useMemo(() => unique(products.flatMap((product) => product.colors.map((item) => item.name))), [products]);
   const materials = useMemo(() => unique(products.flatMap((product) => product.materials)), [products]);
@@ -68,7 +74,7 @@ export default function Catalogue() {
   return (
     <Screen>
       <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 22, gap: 14 }}>
-        <Text style={{ fontFamily: serif, fontSize: 46 }}>Catalogue</Text>
+        <Text style={{ fontFamily: serif, fontSize: 46 }}>{filters.category ? categoryLabel[filters.category as CategoryId] ?? "Boutique" : "Boutique"}</Text>
         <TextInput
           value={q}
           onChangeText={setQ}
@@ -183,7 +189,11 @@ function matches(product: Product, words: string[], filters: Filters) {
   if (filters.color && !product.colors.some((item) => item.name === filters.color)) return false;
   if (filters.material && !product.materials.includes(filters.material)) return false;
   if (filters.availability && product.availability !== (filters.availability as Availability)) return false;
-  const [min, max] = filters.price === "2000+" ? [2000, Infinity] : filters.price ? filters.price.split("-").map(Number) : [0, Infinity];
+  const [min, max] = filters.price.endsWith("+")
+    ? [Number(filters.price.slice(0, -1)), Infinity]
+    : filters.price
+      ? filters.price.split("-").map(Number)
+      : [0, Infinity];
   if (product.price < min || product.price >= max) return false;
   return true;
 }
