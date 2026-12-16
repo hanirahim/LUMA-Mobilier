@@ -34,7 +34,115 @@ function listingUrl(source: NonNullable<Product["source"]>) {
   return source.productId ? `https://french.alibaba.com/product-detail/x_${source.productId}.html` : source.url;
 }
 
+type ApiSku = {
+  sku_id?: number | string;
+  image_url?: string;
+  sku_name_value_list?: { attr_name_id?: number; attr_name_desc?: string; attr_value_id?: number; attr_value_desc?: string; attr_value_image?: string }[];
+  inventory_list?: { inventory?: number }[];
+  ladder_price_list?: { price?: string | number; min_quantity?: number; max_quantity?: number }[];
+};
+type ApiProduct = {
+  product_id?: number | string;
+  name?: string;
+  is_can_place_order?: boolean;
+  moq_and_price?: { min_order_quantity?: number };
+  ladder_period_list?: { min_quantity?: number; max_quantity?: number; process_period?: number }[];
+  product_sku_list?: ApiSku[];
+};
+
+function asList<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === "object") {
+    // TOP wraps lists as { distribution_sale_product: [...] } and similar.
+    const inner = Object.values(value as Record<string, unknown>).find(Array.isArray);
+    if (inner) return inner as T[];
+  }
+  return [];
+}
+
+/**
+ * With the Alibaba API keys, the listing comes from alibaba.dropshipping.product.get
+ * (stock per SKU, minimum, prices, lead time), turned into the same shape as a product page.
+ */
+async function readListingFromApi(productId: string): Promise<Listing> {
+  const data = (await alibabaCall("alibaba.dropshipping.product.get", {
+    param_distribution_sale_product_request: JSON.stringify({ product_ids: [Number(productId)] }),
+  })) as Record<string, unknown>;
+  const response = Object.values(data)[0] as Record<string, unknown> | undefined;
+  const products = asList<ApiProduct>((response?.result as Record<string, unknown> | undefined)?.value ?? response?.value ?? response?.result);
+  const product = products.find((entry) => String(entry.product_id) === productId) ?? products[0];
+  if (!product) return { kind: "gone" };
+  const skus = asList<ApiSku>(product.product_sku_list);
+  const attrs = new Map<number, { id: number; name: string; values: Map<number, { id: number; name: string; usable: boolean; originImage?: string }> }>();
+  const skuInfoMap: Record<string, { id: string }> = {};
+  const skuInventory: Record<string, { warehouseInventoryList: { inventoryCount: number }[] }> = {};
+  for (const sku of skus) {
+    const values = asList<NonNullable<ApiSku["sku_name_value_list"]>[number]>(sku.sku_name_value_list);
+    for (const value of values) {
+      const attrId = Number(value.attr_name_id);
+      const attr = attrs.get(attrId) ?? { id: attrId, name: String(value.attr_name_desc ?? ""), values: new Map() };
+      attr.values.set(Number(value.attr_value_id), {
+        id: Number(value.attr_value_id),
+        name: String(value.attr_value_desc ?? ""),
+        usable: true,
+        ...(value.attr_value_image || sku.image_url ? { originImage: value.attr_value_image || sku.image_url } : {}),
+      });
+      attrs.set(attrId, attr);
+    }
+    const key = values.map((value) => `${value.attr_name_id}:${value.attr_value_id};`).join("");
+    skuInfoMap[key] = { id: String(sku.sku_id) };
+    skuInventory[String(sku.sku_id)] = {
+      warehouseInventoryList: asList<{ inventory?: number }>(sku.inventory_list).map((entry) => ({ inventoryCount: Number(entry.inventory) || 0 })),
+    };
+  }
+  const ladder = asList<NonNullable<ApiSku["ladder_price_list"]>[number]>(skus[0]?.ladder_price_list).map((step) => ({
+    price: Number(step.price),
+    min: Number(step.min_quantity ?? 1),
+    max: Number(step.max_quantity ?? -1),
+  }));
+  const listing: ListingData = {
+    product: {
+      productId: String(product.product_id ?? productId),
+      subject: product.name || "Fiche Alibaba",
+      moq: product.moq_and_price?.min_order_quantity,
+      tradeAvailable: product.is_can_place_order !== false,
+      sku: {
+        skuAttrs: [...attrs.values()].map((attr) => ({ id: attr.id, name: attr.name, values: [...attr.values.values()] })),
+        skuInfoMap,
+      },
+      // The API gives prices in US dollars: they are kept out of the cost comparison.
+      price: { currencyRule: { currencyPattern: "${0}" }, productLadderPrices: ladder },
+    },
+    inventory: { skuInventory },
+    trade: {
+      leadTimeInfo: {
+        ladderPeriodList: asList<NonNullable<ApiProduct["ladder_period_list"]>[number]>(product.ladder_period_list).map((step) => ({
+          minQuantity: step.min_quantity,
+          maxQuantity: step.max_quantity,
+          processPeriod: step.process_period,
+        })),
+      },
+    },
+  };
+  return { kind: "ok", data: listing, html: "" };
+}
+
 async function readListing(source: NonNullable<Product["source"]>): Promise<Listing> {
+  const status = alibabaStatus();
+  if (status.configured && status.authorized && source.productId) {
+    const key = `api:${source.productId}`;
+    const cached = cache.get(key);
+    if (cached && Date.now() - cached.at < CACHE_MS) return cached.listing;
+    let listing: Listing;
+    try {
+      listing = await readListingFromApi(source.productId);
+    } catch (error) {
+      // The product may simply not be open to dropshipping: fall back to reading the page.
+      listing = { kind: "unreadable", reason: error instanceof Error ? error.message : "API Alibaba indisponible." };
+    }
+    cache.set(key, { at: Date.now(), listing });
+    if (listing.kind !== "unreadable") return listing;
+  }
   const url = listingUrl(source);
   const cached = cache.get(url);
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.listing;
