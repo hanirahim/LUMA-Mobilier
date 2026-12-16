@@ -259,30 +259,64 @@ export function AdminHome() {
 }
 
 function AlibabaLink() {
-  const { adminFetch } = useStore();
-  const [status, setStatus] = useState<{ configured: boolean; authorized: boolean } | null>(null);
+  const { adminFetch, toast } = useStore();
+  const [status, setStatus] = useState<{ configured: boolean; authorized: boolean; account?: string; autoOrder?: boolean } | null>(null);
   const [productId, setProductId] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin));
+  const [returned] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("alibaba") ?? ""));
 
   useEffect(() => {
     void adminFetch("/api/admin/alibaba")
       .then((response) => response.json())
-      .then((data) => setStatus({ configured: Boolean(data.configured), authorized: Boolean(data.authorized) }));
+      .then((data) => setStatus({ configured: Boolean(data.configured), authorized: Boolean(data.authorized), account: data.account, autoOrder: Boolean(data.autoOrder) }));
   }, [adminFetch]);
+
+  async function connect() {
+    const response = await adminFetch("/api/admin/alibaba/connect", { method: "POST", body: "{}" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.url) window.location.href = data.url;
+    else toast(data.error || "La connexion à Alibaba n’a pas pu démarrer.");
+  }
 
   return (
     <section className="mt-10 rounded-[1.2rem] border border-sand bg-white p-5">
       <h2 className="font-serif text-3xl">Alibaba</h2>
+      {returned ? (
+        <p className={`mt-2 text-sm ${returned === "connecte" ? "text-ink" : "text-red-700"}`}>
+          {returned === "connecte" ? "Compte Alibaba connecté." : "La connexion du compte Alibaba n’a pas abouti, réessayez."}
+        </p>
+      ) : null}
       <p className="mt-2 text-sm font-light text-ink/65">
         {status == null
           ? "Vérification de la connexion…"
-          : status.configured
-            ? status.authorized
-              ? "L'application est connectée et autorisée."
-              : "La clé est en place. Il manque ALIBABA_SESSION pour les fiches qui exigent une autorisation."
-            : "Ajoutez ALIBABA_APP_KEY et ALIBABA_APP_SECRET dans web/.env.local, puis redémarrez le site. Les clés se créent sur openapi.alibaba.com."}
+          : !status.configured
+            ? "Ajoutez ALIBABA_APP_KEY et ALIBABA_APP_SECRET dans Vercel (projet web, Environment Variables), puis redéployez. Les clés se trouvent dans votre application sur openapi.alibaba.com."
+            : status.authorized
+              ? `Compte Alibaba connecté${status.account ? ` (${status.account})` : ""} : stock et variantes vérifiés par l’API avant chaque commande. Commande automatique ${status.autoOrder ? "activée" : "désactivée (ALIBABA_AUTO_ORDER=1 pour l’activer)"}.`
+              : "Les clés sont en place. Connectez maintenant le compte Alibaba de LUMA pour autoriser l’application."}
       </p>
+      {status?.configured ? (
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <Button type="button" variant={status.authorized ? "ghost" : undefined} onClick={() => void connect()}>
+            {status.authorized ? "Reconnecter le compte Alibaba" : "Connecter le compte Alibaba"}
+          </Button>
+          {status.authorized ? (
+            <button
+              type="button"
+              className="underline"
+              onClick={async () => {
+                await adminFetch("/api/admin/alibaba/disconnect", { method: "POST", body: "{}" });
+                setStatus({ ...status, authorized: false, account: undefined });
+              }}
+            >
+              Déconnecter
+            </button>
+          ) : null}
+          <span className="text-xs text-ink/50">Adresse de retour à déclarer dans l’application Alibaba : {origin}/api/alibaba/callback</span>
+        </div>
+      ) : null}
       <form
         className="mt-4 flex flex-wrap items-end gap-3"
         onSubmit={async (event) => {
@@ -295,7 +329,7 @@ function AlibabaLink() {
           });
           const data = await response.json();
           setPending(false);
-          const subject = data.alibaba_icbu_product_get_response?.product?.subject;
+          const subject = data.result?.result_data?.title;
           setMessage(response.ok ? subject || "Fiche reçue." : data.error || "L'appel a échoué.");
         }}
       >
