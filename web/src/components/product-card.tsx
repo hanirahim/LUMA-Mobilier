@@ -14,7 +14,9 @@ export function Photo({
   className,
   priority = false,
   sizes = "100vw",
+  position,
 }: {
+  position?: string;
   src: string;
   alt: string;
   className?: string;
@@ -29,6 +31,7 @@ export function Photo({
         fill
         priority={priority}
         sizes={sizes}
+        style={position ? { objectPosition: position } : undefined}
         className="object-cover transition duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
     </div>
@@ -50,6 +53,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             src={product.images[0]}
             alt={product.name}
             className="aspect-[4/5] bg-white!"
+            position={product.coverPosition}
             priority={eager}
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
           />

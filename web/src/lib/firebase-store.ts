@@ -190,7 +190,7 @@ function withNewSeedPieces(db: Database, tree: Tree) {
     all = all.map((product) => {
       const fresh = seeded.get(product.id);
       if (!fresh || !catalogueLayout[product.id]) return product;
-      return { ...product, category: fresh.category, collection: fresh.collection, images: fresh.images };
+      return { ...product, category: fresh.category, collection: fresh.collection, images: fresh.images, ...(fresh.coverPosition ? { coverPosition: fresh.coverPosition } : {}) };
     });
     const rank = new Map(seed.products.map((product, index) => [product.id, index]));
     all.sort((a, b) => (rank.get(a.id) ?? 999) - (rank.get(b.id) ?? 999));

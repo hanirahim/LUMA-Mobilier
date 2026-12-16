@@ -16,6 +16,8 @@ export type Product = {
   name: string;
   category: CategoryId;
   collection?: CollectionId;
+  /** CSS object-position of the cover photo, to frame out a supplier mark in a corner. */
+  coverPosition?: string;
   price: number;
   rentPerDay: number;
   description: string;

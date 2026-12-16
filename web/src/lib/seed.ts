@@ -7025,14 +7025,14 @@ export function createSeed(): Database {
  * and a cover photo on a plain background (index in its Alibaba gallery).
  * `drop` removes supplier pictures with text on them.
  */
-export const catalogueLayout: Record<string, { category: CategoryId; collection: CollectionId; cover?: number; drop?: number[] }> = {
+export const catalogueLayout: Record<string, { category: CategoryId; collection: CollectionId; cover?: number; drop?: number[]; coverPosition?: string }> = {
   "fauteuil-repas-noyer": { category: "chaises", collection: "douceur-couleur", cover: 1 },
   "chaise-cannage-lin": { category: "chaises", collection: "bois-nature" },
   "chaise-nordique-frene": { category: "chaises", collection: "bois-nature" },
   "chaise-arrondie-moutarde": { category: "chaises", collection: "douceur-couleur", cover: 2 },
-  "chaise-bistrot-croisee": { category: "chaises", collection: "reception", cover: 2 },
-  "chaise-rotin-retro": { category: "chaises", collection: "reception", cover: 2 },
-  "chaise-louis-campagne": { category: "chaises", collection: "reception", cover: 1 },
+  "chaise-bistrot-croisee": { category: "chaises", collection: "reception", cover: 2, coverPosition: "85% 50%" },
+  "chaise-rotin-retro": { category: "chaises", collection: "reception", cover: 2, coverPosition: "85% 50%" },
+  "chaise-louis-campagne": { category: "chaises", collection: "reception", cover: 1, coverPosition: "85% 50%" },
   "chaise-galbee-doree": { category: "chaises", collection: "reception", cover: 5 },
   "fauteuil-agneau": { category: "fauteuils", collection: "douceur-couleur", cover: 1, drop: [4, 5] },
   "fauteuil-lounge-bois": { category: "fauteuils", collection: "bois-nature", cover: 5 },
@@ -7058,7 +7058,7 @@ function arrange(products: Product[]): Product[] {
       const kept = product.images.filter((_, index) => !layout.drop?.includes(index));
       const cover = product.images[layout.cover ?? 0];
       const images = cover && kept.includes(cover) ? [cover, ...kept.filter((image) => image !== cover)] : kept;
-      return { ...product, category: layout.category, collection: layout.collection, images };
+      return { ...product, category: layout.category, collection: layout.collection, images, ...(layout.coverPosition ? { coverPosition: layout.coverPosition } : {}) };
     })
     .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }
