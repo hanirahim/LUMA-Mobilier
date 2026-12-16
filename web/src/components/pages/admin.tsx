@@ -23,6 +23,7 @@ import type { Availability, OrderStatus, QuoteStatus, ReviewStatus } from "@/lib
 const nav = [
   ["Tableau de bord", "/admin"],
   ["Produits", "/admin/produits"],
+  ["Liens produits", "/admin/liens"],
   ["Catégories", "/admin/categories"],
   ["Stocks", "/admin/stocks"],
   ["Commandes", "/admin/commandes"],
@@ -782,4 +783,113 @@ function useStatus(resource: string) {
     });
     await refreshAdmin();
   };
+}
+
+/** Every piece with its page on the site and its Alibaba listing, to check or reorder quickly. */
+export function AdminLinks() {
+  const { adminData, toast } = useStore();
+  const [query, setQuery] = useState("");
+  if (!adminData) return null;
+  // The list is only shown in the browser, once the atelier is open.
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const rows = adminData.products
+    .filter((product) => `${product.name} ${product.source?.supplier?.name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .map((product) => ({
+      product,
+      site: `${origin}/produit/${product.slug}`,
+      alibaba: product.source?.url ?? "",
+    }));
+  const csv = [
+    ["Pièce", "Catégorie", "Prix", "Fournisseur", "Lien du site", "Lien Alibaba"],
+    ...rows.map(({ product, site, alibaba }) => [product.name, categoryLabel[product.category], String(product.price), product.source?.supplier?.name ?? "", site, alibaba]),
+  ]
+    .map((line) => line.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(";"))
+    .join("\n");
+
+  async function copy(text: string, message: string) {
+    await navigator.clipboard.writeText(text);
+    toast(message);
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-5xl">Liens produits</h1>
+          <p className="mt-2 text-sm text-ink/60">
+            {rows.length} pièce{rows.length > 1 ? "s" : ""}, avec la page du site et la fiche Alibaba. Cette liste reste dans l’atelier, les clients ne la voient pas.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+              const link = document.createElement("a");
+              link.href = URL.createObjectURL(blob);
+              link.download = "luma-liens-produits.csv";
+              link.click();
+              URL.revokeObjectURL(link.href);
+            }}
+          >
+            Télécharger (Excel)
+          </Button>
+          <Button type="button" onClick={() => void copy(rows.map(({ product, site, alibaba }) => `${product.name}\n${site}\n${alibaba || "Pas de lien Alibaba"}`).join("\n\n"), "La liste est copiée.")}>
+            Copier toute la liste
+          </Button>
+        </div>
+      </div>
+      <input
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Chercher une pièce ou un fournisseur…"
+        className="mt-6 h-11 w-full max-w-md rounded-full border border-sand bg-white px-5 text-sm outline-none focus:border-wood"
+      />
+      <div className="mt-6 overflow-auto">
+        <table className="w-full min-w-[52rem] text-left text-sm">
+          <thead className="text-xs uppercase tracking-[0.14em] text-ink/45">
+            <tr>
+              <th className="py-3 font-normal">Pièce</th>
+              <th className="font-normal">Fournisseur</th>
+              <th className="font-normal">Lien du site</th>
+              <th className="font-normal">Lien Alibaba</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ product, site, alibaba }) => (
+              <tr key={product.id} className="border-t border-sand align-middle">
+                <td className="py-3 pr-4">
+                  <div className="flex items-center gap-3">
+                    {product.images[0] ? <img src={product.images[0]} alt="" className="h-12 w-12 rounded-lg bg-white object-cover" /> : null}
+                    <div>
+                      <p className="font-medium">{product.name}</p>
+                      <p className="text-xs text-ink/50">{categoryLabel[product.category]} · {euro(product.price)}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="pr-4 text-ink/70">{product.source?.supplier?.name ?? "—"}</td>
+                <td className="pr-4">
+                  <div className="flex items-center gap-3">
+                    <a href={site} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">Ouvrir</a>
+                    <button type="button" className="text-ink/50 hover:text-ink" onClick={() => void copy(site, "Lien du site copié.")}>Copier</button>
+                  </div>
+                </td>
+                <td>
+                  {alibaba ? (
+                    <div className="flex items-center gap-3">
+                      <a href={alibaba} target="_blank" rel="noreferrer noopener" className="text-[#c4581c] underline-offset-4 hover:underline">Ouvrir sur Alibaba</a>
+                      <button type="button" className="text-ink/50 hover:text-ink" onClick={() => void copy(alibaba, "Lien Alibaba copié.")}>Copier</button>
+                    </div>
+                  ) : (
+                    <span className="text-ink/35">Pas de lien</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
