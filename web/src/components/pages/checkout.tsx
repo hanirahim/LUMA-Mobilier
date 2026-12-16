@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/components/store";
 import { Button, Container, Field, Notice, TextArea } from "@/components/ui";
 import { euro, uid } from "@/lib/format";
 import { configuredPrice, purchaseShipping, shippingFor } from "@/lib/pricing";
 import type { Address, Order, Profile } from "@/lib/types";
+
+type AvailabilityCheck = {
+  ok: boolean;
+  lines: { productId: string; color: string; available: boolean; verified: boolean; leadDays?: number; messages: string[] }[];
+};
 
 const steps = ["Panier", "Informations", "Adresse", "Livraison", "Paiement", "Confirmation"];
 
@@ -93,6 +98,39 @@ function CheckoutFlow() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<Order | null>(null);
+  const [checked, setChecked] = useState<{ key: string; data: AvailabilityCheck | null }>({ key: "", data: null });
+  const cartKey = purchases.map((line) => `${line.productId}|${line.color}|${line.quantity}`).join(",");
+
+  // Each piece is checked with the maker before the customer goes further: still made, colour available, enough stock.
+  useEffect(() => {
+    if (!cartKey) return;
+    let cancelled = false;
+    fetch("/api/orders/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: cartKey.split(",").map((entry) => {
+          const [productId, color, quantity] = entry.split("|");
+          return { productId, color, quantity: Number(quantity) };
+        }),
+      }),
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: AvailabilityCheck | null) => {
+        if (!cancelled) setChecked({ key: cartKey, data });
+      })
+      .catch(() => {
+        if (!cancelled) setChecked({ key: cartKey, data: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cartKey]);
+
+  const checking = Boolean(cartKey) && checked.key !== cartKey;
+  const check = checking ? null : checked.data;
+  const lineCheck = (productId: string, color: string) => check?.lines.find((entry) => entry.productId === productId && entry.color === color);
+  const blocked = Boolean(check && !check.ok);
 
   const subtotal = purchases.reduce((sum, line) => {
     const product = products.find((item) => item.id === line.productId);
@@ -178,6 +216,10 @@ function CheckoutFlow() {
         }),
       });
       const data = await response.json();
+      if (response.status === 409 && data.check) {
+        setChecked({ key: cartKey, data: data.check });
+        setStep(0);
+      }
       if (!response.ok) throw new Error(data.error || "La commande n'a pas abouti.");
       clearCart(purchases.map((line) => line.lineId));
       saveProfile(customer);
@@ -211,11 +253,21 @@ function CheckoutFlow() {
                 const product = products.find((item) => item.id === line.productId);
                 if (!product) return null;
                 const unit = configuredPrice(product.price, product.materials, line.material, line.finish);
+                const status = lineCheck(line.productId, line.color);
                 return (
-                  <p key={line.lineId} className="flex justify-between gap-4 border-b border-sand pb-3 text-sm">
-                    <span>{product.name} × {line.quantity}</span>
-                    <span>{euro(unit * line.quantity)}</span>
-                  </p>
+                  <div key={line.lineId} className="border-b border-sand pb-3 text-sm">
+                    <p className="flex justify-between gap-4">
+                      <span>{product.name} · {line.color} × {line.quantity}</span>
+                      <span>{euro(unit * line.quantity)}</span>
+                    </p>
+                    {checking && !status ? (
+                      <p className="mt-1 text-xs text-ink/50">Vérification de la disponibilité…</p>
+                    ) : status && !status.available ? (
+                      <p className="mt-1 text-xs text-red-700">{status.messages.join(" ")} Retirez-la du panier ou choisissez un autre coloris.</p>
+                    ) : status?.verified ? (
+                      <p className="mt-1 text-xs text-ink/55">Disponibilité vérifiée{status.leadDays ? ` · fabrication environ ${status.leadDays} jours` : ""}</p>
+                    ) : null}
+                  </div>
                 );
               })}
               <Button href="/panier" variant="quiet">Revenir au panier</Button>
@@ -313,7 +365,12 @@ function CheckoutFlow() {
             {step < 4 ? (
               <Button
                 type="button"
+                disabled={step === 0 && (checking || blocked)}
                 onClick={() => {
+                  if (step === 0 && blocked) {
+                    setError("Une pièce de votre panier n'est plus disponible.");
+                    return;
+                  }
                   if (step === 1 && (!customer.firstName || !customer.email.includes("@"))) {
                     setError("Indiquez un prénom et un e-mail.");
                     return;

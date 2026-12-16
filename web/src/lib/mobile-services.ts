@@ -143,5 +143,7 @@ export async function notifyOrderStatus(order: Order) {
 export function publicOrder(order: Order) {
   const copy = { ...order };
   delete copy.pushToken;
+  delete copy.supplierCheck;
+  delete copy.supplierOrders;
   return copy;
 }

@@ -140,6 +140,90 @@ export type Order = {
   tracking?: string;
   /** Expo push token of the phone that placed the order (never sent back to clients). */
   pushToken?: string;
+  /** Check of each line against its Alibaba listing, made just before the order was accepted (atelier only). */
+  supplierCheck?: SupplierCheck;
+  /** Orders to pass to the suppliers so the customer's order can be fulfilled (atelier only). */
+  supplierOrders?: SupplierOrder[];
+};
+
+/** blocking: the customer cannot order this line. warning: the order goes through, the atelier must look. */
+export type SupplierCheckIssue = { level: "blocking" | "warning"; message: string; code?: "gone" };
+
+export type SupplierCheckLine = {
+  productId: string;
+  name: string;
+  color: string;
+  quantity: number;
+  /** verifie: the listing was read and the line can be ordered; bloque: it cannot; non_verifie: the listing could not be read. */
+  state: "verifie" | "bloque" | "non_verifie" | "sans_fournisseur";
+  issues: SupplierCheckIssue[];
+  /** What to order at the supplier: listing, variant, quantity (at least the supplier's minimum). */
+  supplier?: {
+    name: string;
+    storeUrl?: string;
+    url: string;
+    productId?: string;
+    skuId?: string;
+    variant?: string;
+    variantImage?: string;
+    quantity: number;
+    moq?: number;
+    unitCost?: number;
+    stock?: number;
+    leadDays?: number;
+    /** The supplier sells it with « Commander maintenant » (Alibaba Trade Assurance) rather than on request. */
+    buyNow?: boolean;
+  };
+};
+
+export type SupplierCheck = {
+  checkedAt: string;
+  ok: boolean;
+  lines: SupplierCheckLine[];
+};
+
+export type SupplierOrderStatus = "a_commander" | "commandee" | "payee" | "expediee" | "recue_entrepot" | "probleme" | "annulee";
+
+export type SupplierOrder = {
+  id: string;
+  supplier: string;
+  storeUrl?: string;
+  status: SupplierOrderStatus;
+  lines: {
+    productId: string;
+    name: string;
+    color: string;
+    url: string;
+    alibabaProductId?: string;
+    skuId?: string;
+    variant?: string;
+    variantImage?: string;
+    quantity: number;
+    unitCost?: number;
+  }[];
+  /** Alibaba order number, once the order is passed. */
+  alibabaOrderId?: string;
+  /** Tracking from the supplier to the carrier's warehouse in China. */
+  tracking?: string;
+  note?: string;
+  history: { status: SupplierOrderStatus; at: string; note?: string }[];
+};
+
+/** Where suppliers deliver: the carrier's warehouse in China. Set in the atelier. */
+export type Warehouse = {
+  contact: string;
+  phone: string;
+  address: string;
+  city: string;
+  province: string;
+  zip: string;
+  country: string;
+  /** Mark or code the carrier asks for on each parcel (customer number, shipping mark). */
+  mark: string;
+};
+
+export type AtelierSettings = {
+  warehouse?: Warehouse;
 };
 
 export type RentalStatus = "confirmee" | "en_cours" | "terminee" | "annulee";
@@ -263,6 +347,7 @@ export type Database = {
   quotes: Quote[];
   newsletter: string[];
   contacts: { id: string; name: string; email: string; message: string; createdAt: string }[];
+  settings?: AtelierSettings;
 };
 
 export type AccountSnapshot = {

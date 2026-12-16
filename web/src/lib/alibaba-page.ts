@@ -63,12 +63,20 @@ type DetailProduct = {
   productBasicProperties?: { attrName?: string; attrValue?: string }[];
   productKeyIndustryProperties?: { attrName?: string; attrValue?: string }[];
   productOtherProperties?: { attrName?: string; attrValue?: string }[];
-  sku?: { skuAttrs?: { name?: string; values?: { name?: string }[] }[] };
+  tradeAvailable?: boolean;
+  sku?: {
+    skuAttrs?: {
+      id?: number;
+      name?: string;
+      values?: { id?: number; name?: string; usable?: boolean; fileName?: string; largeImage?: string; originImage?: string }[];
+    }[];
+    skuInfoMap?: Record<string, { id?: number | string }>;
+  };
   price?: {
     formatLadderPrice?: string;
     unit?: string;
     currencyRule?: { currencyPattern?: string };
-    productLadderPrices?: { price?: number; min?: number }[];
+    productLadderPrices?: { price?: number; min?: number; max?: number }[];
   };
 };
 
@@ -100,14 +108,35 @@ export function checkAlibabaUrl(raw: string) {
   return url.toString();
 }
 
+/**
+ * Alibaba answers data-centre servers (Vercel) with a captcha. ALIBABA_FETCH_PROXY can name a
+ * scraping service that fetches the page for us, with {url} where the listing's address goes,
+ * e.g. https://api.scraperapi.com/?api_key=KEY&country_code=fr&url={url}
+ */
+function throughProxy(url: string) {
+  const template = process.env.ALIBABA_FETCH_PROXY ?? "";
+  return template.includes("{url}") ? template.replace("{url}", encodeURIComponent(url)) : url;
+}
+
 export async function fetchAlibabaPage(url: string) {
-  const response = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow", cache: "no-store" });
+  const response = await fetch(throughProxy(url), { headers: BROWSER_HEADERS, redirect: "follow", cache: "no-store" });
   if (!response.ok) throw new Error(`Alibaba a répondu ${response.status}.`);
   return response.text();
 }
 
+/** What a product page says about stock, minimum and whether it can be bought online. */
+export type ListingData = {
+  product?: DetailProduct;
+  inventory?: {
+    skuInventory?: Record<string, { warehouseInventoryList?: { inventoryCount?: number }[] }>;
+  };
+  trade?: {
+    leadTimeInfo?: { ladderPeriodList?: { minQuantity?: number; maxQuantity?: number; processPeriod?: number }[] };
+  };
+};
+
 /** Reads the JSON object assigned to `window.detailData` in a product page. */
-function extractDetailData(html: string): { globalData?: { product?: DetailProduct } } | null {
+export function extractDetailData(html: string): { globalData?: ListingData } | null {
   const marker = /window\.detailData\s*=\s*\{/.exec(html);
   if (!marker) return null;
   const start = marker.index + marker[0].length - 1;

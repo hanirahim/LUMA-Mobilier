@@ -18,7 +18,7 @@ import {
   quoteStatusLabel,
   reviewStatusLabel,
 } from "@/lib/format";
-import type { Availability, OrderStatus, QuoteStatus, ReviewStatus } from "@/lib/types";
+import type { Availability, Order, OrderStatus, QuoteStatus, ReviewStatus, SupplierOrder, SupplierOrderStatus, Warehouse } from "@/lib/types";
 
 const nav = [
   ["Tableau de bord", "/admin"],
@@ -551,6 +551,7 @@ export function AdminOrders() {
   if (!data) return null;
   return (
     <RecordList title="Commandes">
+      <WarehouseForm value={data.settings?.warehouse} />
       {data.orders.map((order) => (
         <article key={order.id} className="rounded-[1.2rem] border border-sand p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -567,6 +568,7 @@ export function AdminOrders() {
             {order.pushToken ? " · notifications activées sur le téléphone du client" : ""}
           </p>
           <TrackingField orderId={order.id} value={order.tracking ?? ""} />
+          <SupplierPanel order={order} />
         </article>
       ))}
     </RecordList>
@@ -738,6 +740,235 @@ export function AdminPromotions() {
         ))}
       </ul>
     </div>
+  );
+}
+
+const supplierStatusLabel: Record<SupplierOrderStatus, string> = {
+  a_commander: "À commander",
+  commandee: "Commandée sur Alibaba",
+  payee: "Payée au fournisseur",
+  expediee: "Expédiée par le fournisseur",
+  recue_entrepot: "Reçue à l’entrepôt (Chine)",
+  probleme: "Problème",
+  annulee: "Annulée",
+};
+
+const checkStateLabel = {
+  verifie: "Vérifiée sur Alibaba",
+  bloque: "Indisponible",
+  non_verifie: "Non vérifiée",
+  sans_fournisseur: "Stock LUMA",
+} as const;
+
+/**
+ * Supplier side of a customer's order: the check made on Alibaba before the order was accepted,
+ * then one supplier order per supplier to pass on Alibaba and follow up to the carrier's warehouse.
+ */
+function SupplierPanel({ order }: { order: Order }) {
+  const { adminFetch, refreshAdmin, toast } = useStore();
+  const [busy, setBusy] = useState("");
+  const check = order.supplierCheck;
+  const suppliers = order.supplierOrders ?? [];
+  if (!check && !suppliers.length) {
+    return (
+      <div className="mt-4 rounded-2xl bg-sand/30 p-4 text-sm">
+        <p className="text-ink/60">Commande passée avant la vérification Alibaba.</p>
+        <button type="button" className="mt-2 underline" disabled={Boolean(busy)} onClick={() => void recheck()}>
+          {busy === "check" ? "Vérification…" : "Vérifier sur Alibaba et préparer les commandes fournisseur"}
+        </button>
+      </div>
+    );
+  }
+
+  async function call(path: string, init: RequestInit, label: string) {
+    setBusy(label);
+    try {
+      const response = await adminFetch(path, init);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "L’action n’a pas abouti.");
+      await refreshAdmin();
+      return data;
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "L’action n’a pas abouti.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function recheck() {
+    await call(`/api/admin/orders/${order.id}/supplier-check`, { method: "POST", body: "{}" }, "check");
+  }
+
+  const paid = order.payment?.status === "payee";
+  return (
+    <div className="mt-4 space-y-3 rounded-2xl bg-sand/30 p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium">Fournisseurs</p>
+        <div className="flex flex-wrap gap-3 text-xs">
+          {!paid ? (
+            <button type="button" className="underline" disabled={Boolean(busy)} onClick={() => void call(`/api/admin/orders/${order.id}`, { method: "PATCH", body: JSON.stringify({ paymentReceived: true }) }, "pay")}>
+              Paiement du client reçu
+            </button>
+          ) : (
+            <span className="text-ink/55">Client payé</span>
+          )}
+          <button type="button" className="underline" disabled={Boolean(busy)} onClick={() => void recheck()}>
+            {busy === "check" ? "Vérification…" : "Revérifier sur Alibaba"}
+          </button>
+        </div>
+      </div>
+      {check ? (
+        <ul className="space-y-1">
+          {check.lines.map((line) => (
+            <li key={`${line.productId}-${line.color}`}>
+              <span className={line.state === "bloque" ? "text-red-700" : line.state === "non_verifie" ? "text-wood" : ""}>
+                {checkStateLabel[line.state]}
+              </span>
+              {" · "}
+              {line.name} ({line.color}) × {line.quantity}
+              {line.supplier?.stock !== undefined ? ` · stock fournisseur ${line.supplier.stock >= 999999 ? "illimité" : line.supplier.stock}` : ""}
+              {line.supplier?.leadDays ? ` · ${line.supplier.leadDays} j de fabrication` : ""}
+              {line.issues.map((issue) => (
+                <span key={issue.message} className={`block text-xs ${issue.level === "blocking" ? "text-red-700" : "text-ink/60"}`}>• {issue.message}</span>
+              ))}
+            </li>
+          ))}
+          <li className="text-xs text-ink/45">Vérifiée le {formatDateTime(check.checkedAt)}</li>
+        </ul>
+      ) : null}
+      {suppliers.map((supplierOrder) => (
+        <SupplierOrderCard key={supplierOrder.id} order={order} supplierOrder={supplierOrder} busy={busy} call={call} />
+      ))}
+    </div>
+  );
+}
+
+function SupplierOrderCard({
+  order,
+  supplierOrder,
+  busy,
+  call,
+}: {
+  order: Order;
+  supplierOrder: SupplierOrder;
+  busy: string;
+  call: (path: string, init: RequestInit, label: string) => Promise<unknown>;
+}) {
+  const { adminData } = useStore();
+  const [alibabaOrderId, setAlibabaOrderId] = useState(supplierOrder.alibabaOrderId ?? "");
+  const [tracking, setTracking] = useState(supplierOrder.tracking ?? "");
+  const cost = supplierOrder.lines.reduce((sum, line) => sum + (line.unitCost ?? 0) * line.quantity, 0);
+  const patch = (fields: Record<string, string>, label: string) =>
+    call(`/api/admin/orders/${order.id}`, { method: "PATCH", body: JSON.stringify({ supplierOrder: { id: supplierOrder.id, ...fields } }) }, label);
+  const warehouse = adminData?.settings?.warehouse;
+  return (
+    <div className="rounded-xl border border-sand bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p>
+          <span className="font-medium">{supplierOrder.supplier}</span>
+          {supplierOrder.storeUrl ? (
+            <a href={supplierOrder.storeUrl} target="_blank" rel="noreferrer" className="ml-2 text-xs underline">boutique</a>
+          ) : null}
+          {cost ? <span className="ml-2 text-xs text-ink/55">≈ {euroCents(cost)} hors transport</span> : null}
+        </p>
+        <select
+          value={supplierOrder.status}
+          disabled={Boolean(busy)}
+          onChange={(event) => void patch({ status: event.target.value }, supplierOrder.id)}
+          className="h-9 rounded-full border border-sand bg-white px-3 text-xs"
+        >
+          {Object.entries(supplierStatusLabel).map(([id, label]) => (
+            <option key={id} value={id}>{label}</option>
+          ))}
+        </select>
+      </div>
+      <ol className="mt-2 space-y-2">
+        {supplierOrder.lines.map((line) => (
+          <li key={`${line.productId}-${line.color}`} className="flex gap-3">
+            {line.variantImage ? <img src={line.variantImage} alt="" className="h-12 w-12 rounded object-cover" /> : null}
+            <span>
+              <a href={line.url} target="_blank" rel="noreferrer" className="underline">{line.name}</a> · {line.color}
+              <span className="block text-xs text-ink/60">
+                Variante Alibaba : {line.variant ?? "à choisir"}{line.skuId ? ` (SKU ${line.skuId})` : ""} · quantité {line.quantity}
+                {line.unitCost ? ` · ${euroCents(line.unitCost)} / pièce` : ""}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {supplierOrder.status === "a_commander" ? (
+        <p className="mt-2 text-xs text-ink/60">
+          À faire : ouvrir chaque fiche, choisir la variante et la quantité, livrer à {warehouse?.address ? `l’entrepôt du transporteur (${warehouse.city})` : "l’entrepôt du transporteur (adresse à renseigner plus haut)"}
+          {warehouse?.mark ? `, marque colis « ${warehouse.mark} · ${order.id} »` : `, référence ${order.id}`}, puis saisir le n° de commande Alibaba.
+        </p>
+      ) : null}
+      {supplierOrder.note ? <p className="mt-2 text-xs text-wood">{supplierOrder.note}</p> : null}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <input value={alibabaOrderId} onChange={(event) => setAlibabaOrderId(event.target.value)} placeholder="N° de commande Alibaba" className="h-9 rounded-full border border-sand px-3" />
+        <input value={tracking} onChange={(event) => setTracking(event.target.value)} placeholder="Suivi vers l’entrepôt" className="h-9 rounded-full border border-sand px-3" />
+        <button type="button" className="underline" disabled={Boolean(busy)} onClick={() => void patch({ alibabaOrderId, tracking }, supplierOrder.id)}>
+          Enregistrer
+        </button>
+        {supplierOrder.status === "a_commander" ? (
+          <button
+            type="button"
+            className="underline"
+            disabled={Boolean(busy)}
+            onClick={() => void call(`/api/admin/orders/${order.id}/supplier-order`, { method: "POST", body: JSON.stringify({ supplierOrderId: supplierOrder.id }) }, supplierOrder.id)}
+          >
+            Commander via l’API Alibaba
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** The carrier's warehouse in China, where every supplier delivers. */
+function WarehouseForm({ value }: { value?: Warehouse }) {
+  const { adminFetch, refreshAdmin, toast } = useStore();
+  const empty: Warehouse = { contact: "", phone: "", address: "", city: "", province: "", zip: "", country: "China", mark: "" };
+  const [form, setForm] = useState<Warehouse>(value ?? empty);
+  const [open, setOpen] = useState(!value?.address);
+  const fields: [keyof Warehouse, string][] = [
+    ["contact", "Contact"],
+    ["phone", "Téléphone"],
+    ["address", "Adresse"],
+    ["city", "Ville"],
+    ["province", "Province"],
+    ["zip", "Code postal"],
+    ["country", "Pays"],
+    ["mark", "Marque colis / code client"],
+  ];
+  return (
+    <section className="rounded-[1.2rem] border border-sand p-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p>
+          <span className="font-medium">Entrepôt du transporteur en Chine</span>
+          <span className="ml-2 text-ink/55">{value?.address ? `${value.address}, ${value.city}` : "adresse à renseigner"}</span>
+        </p>
+        <button type="button" className="underline" onClick={() => setOpen((current) => !current)}>{open ? "Fermer" : "Modifier"}</button>
+      </div>
+      {open ? (
+        <form
+          className="mt-4 grid gap-3 sm:grid-cols-2"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const response = await adminFetch("/api/admin/settings", { method: "POST", body: JSON.stringify({ warehouse: form }) });
+            if (!response.ok) toast("L’adresse n’a pas été enregistrée.");
+            else {
+              await refreshAdmin();
+              setOpen(false);
+            }
+          }}
+        >
+          {fields.map(([key, label]) => (
+            <Field key={key} label={label} value={form[key]} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} />
+          ))}
+          <Button type="submit" className="sm:col-span-2">Enregistrer l’entrepôt</Button>
+        </form>
+      ) : null}
+    </section>
   );
 }
 
