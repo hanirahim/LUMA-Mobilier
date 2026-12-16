@@ -25,6 +25,7 @@ const nav = [
   ["Produits", "/admin/produits"],
   ["Liens produits", "/admin/liens"],
   ["Catégories", "/admin/categories"],
+  ["Prix et frais", "/admin/prix"],
   ["Stocks", "/admin/stocks"],
   ["Commandes", "/admin/commandes"],
   ["Devis", "/admin/devis"],
@@ -92,7 +93,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
           </Link>
         </nav>
       </aside>
-      <div className="px-5 py-8 md:px-10">
+      <div className="min-w-0 px-5 py-8 md:px-10">
         {adminData ? children : <p className="font-serif text-3xl">Ouverture de l’atelier…</p>}
       </div>
     </div>
