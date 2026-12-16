@@ -249,6 +249,8 @@ export function publicCheck(check: SupplierCheck) {
       productId: line.productId,
       color: line.color,
       available: line.state !== "bloque",
+      /** false when the maker's listing could not be read just now (the atelier confirms by hand). */
+      verified: line.state === "verifie" || line.state === "sans_fournisseur",
       ...(line.supplier?.leadDays ? { leadDays: line.supplier.leadDays } : {}),
       messages: line.issues.filter((issue) => issue.level === "blocking").map((issue) => issue.message),
     })),

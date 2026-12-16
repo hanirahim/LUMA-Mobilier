@@ -9,7 +9,7 @@ import type { Address, Order, Profile } from "@/lib/types";
 
 type AvailabilityCheck = {
   ok: boolean;
-  lines: { productId: string; color: string; available: boolean; leadDays?: number; messages: string[] }[];
+  lines: { productId: string; color: string; available: boolean; verified: boolean; leadDays?: number; messages: string[] }[];
 };
 
 const steps = ["Panier", "Informations", "Adresse", "Livraison", "Paiement", "Confirmation"];
@@ -264,7 +264,7 @@ function CheckoutFlow() {
                       <p className="mt-1 text-xs text-ink/50">Vérification de la disponibilité…</p>
                     ) : status && !status.available ? (
                       <p className="mt-1 text-xs text-red-700">{status.messages.join(" ")} Retirez-la du panier ou choisissez un autre coloris.</p>
-                    ) : status ? (
+                    ) : status?.verified ? (
                       <p className="mt-1 text-xs text-ink/55">Disponibilité vérifiée{status.leadDays ? ` · fabrication environ ${status.leadDays} jours` : ""}</p>
                     ) : null}
                   </div>
