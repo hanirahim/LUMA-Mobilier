@@ -7145,7 +7145,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "fauteuil-inclinable-velours": {
     category: "fauteuils",
     collection: "douceur-couleur",
-    fix: { name: "Fauteuil Lecture", description: "Accoudoirs en bois massif et tissu au choix : bouclé, pied-de-poule ou rayé, pour le coin lecture.", colors: [{ name: "Crème", hex: "#EFE6D6" }, { name: "Gris", hex: "#9A9A96" }, { name: "Noir et blanc", hex: "#3A3A3A" }], materials: ["Bois massif", "Tissu"] },
+    fix: { name: "Fauteuil Lecture", description: "Accoudoirs en bois et tissu au choix : bouclé, pied-de-poule ou rayé, pour le coin lecture.", colors: [{ name: "Crème", hex: "#EFE6D6" }, { name: "Gris", hex: "#9A9A96" }, { name: "Noir et blanc", hex: "#3A3A3A" }], materials: ["Bois", "Tissu"] },
     photos: [
       "https://sc04.alicdn.com/kf/Hdb103319ffb7440cac655074dca5ddc6A.jpg",
       "https://sc04.alicdn.com/kf/Hc05f3b3d234345d3959b8f2de711a4f2l.jpg",
@@ -7177,7 +7177,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-cannage-chene": {
     category: "canapes",
     collection: "bois-nature",
-    fix: { colors: [{ name: "Crème", hex: "#EFE6D6" }] },
+    fix: { description: "Structure en bois, joues en cannage et coussins moelleux : le canapé trois places aux matières naturelles.", colors: [{ name: "Crème", hex: "#EFE6D6" }], materials: ["Bois", "Rotin", "Tissu"] },
     photos: [
       "https://sc04.alicdn.com/kf/H3085fee3861d4114a05f53b6829fa6f2C.jpg",
       "https://sc04.alicdn.com/kf/Hbea85dd6d8924781a754ca9048a98d880.jpg",
