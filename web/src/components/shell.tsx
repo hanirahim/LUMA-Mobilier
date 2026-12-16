@@ -13,6 +13,9 @@ const departments = [
   { href: "/catalogue?categorie=fauteuils", label: "Fauteuils" },
   { href: "/catalogue?categorie=canapes", label: "Canapés" },
   { href: "/catalogue?categorie=tabourets", label: "Tabourets" },
+  { href: "/catalogue?categorie=tables", label: "Tables" },
+  { href: "/catalogue?categorie=lits", label: "Lits" },
+  { href: "/catalogue?categorie=matelas", label: "Matelas" },
 ];
 
 const links = [
@@ -120,7 +123,7 @@ function Header() {
       <div className={cx("border-b transition duration-300", scrolled ? "border-sand bg-ivory/95 shadow-[0_8px_30px_-20px_rgba(23,23,23,0.35)] backdrop-blur-md" : "border-transparent bg-ivory")}>
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-5 md:h-20 md:px-8">
           <Logo />
-          <nav aria-label="Navigation principale" className="hidden items-center gap-7 text-[0.92rem] lg:flex">
+          <nav aria-label="Navigation principale" className="hidden items-center gap-4 whitespace-nowrap text-[0.88rem] lg:flex xl:gap-6 xl:text-[0.92rem]">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="group relative py-2 text-ink/75 transition hover:text-ink">
                 {link.label}
