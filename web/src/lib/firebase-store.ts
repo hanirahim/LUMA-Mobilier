@@ -7,9 +7,9 @@ import type { Database, Product } from "./types";
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 /** From this version on, seed pieces follow `catalogueLayout` (department, collection, cover photo). */
-const LAYOUT_VERSION = 8;
+const LAYOUT_VERSION = 9;
 
 const CATEGORY_ORDER = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
 
