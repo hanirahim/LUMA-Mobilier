@@ -125,7 +125,7 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 
 function Footer() {
   const columns = [
-    ["Boutique", [["/catalogue", "Chaises, tables, tabourets, lits"], ["/catalogue?categorie=chaises", "Chaises"], ["/catalogue?categorie=tables", "Tables"], ["/catalogue?categorie=tabourets", "Tabourets"], ["/catalogue?categorie=lits", "Lits"]]],
+    ["Boutique", [["/catalogue", "Chaises, tables, canapés, tabourets, lits"], ["/catalogue?categorie=chaises", "Chaises"], ["/catalogue?categorie=tables", "Tables"], ["/catalogue?categorie=tabourets", "Tabourets"], ["/catalogue?categorie=lits", "Lits"], ["/catalogue?categorie=canapes", "Canapés"]]],
     ["La maison", [["/collections/living", "Collections"], ["/univers", "Inspiration"], ["/ambiances", "Ambiances"], ["/style", "Votre style"], ["/pro", "LUMA PRO"], ["/a-propos", "À propos"], ["/atelier", "L'atelier"]]],
     ["Service", [["/contact", "Contact"], ["/faq", "FAQ"], ["/livraison", "Livraison"], ["/retours", "Retours"], ["/conditions", "Conditions générales"], ["/confidentialite", "Politique de confidentialité"]]],
   ] as const;

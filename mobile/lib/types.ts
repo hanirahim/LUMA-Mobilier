@@ -1,4 +1,4 @@
-export type CategoryId = "chaises" | "tables" | "tabourets" | "lits";
+export type CategoryId = "chaises" | "tables" | "tabourets" | "lits" | "canapes";
 
 export type Availability = "en_stock" | "sur_commande" | "indisponible";
 
@@ -22,6 +22,8 @@ export type Product = {
     profondeur: number;
   };
   materials: string[];
+  /** Characteristics from the Alibaba listing (no shipping details, no supplier brand or reference). */
+  specs?: { name: string; value: string }[];
   colors: ProductColor[];
   images: string[];
   availability: Availability;

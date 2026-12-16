@@ -106,8 +106,19 @@ export const categoryLabel: Record<CategoryId, string> = {
   tables: "Tables",
   tabourets: "Tabourets",
   lits: "Lits",
+  canapes: "Canapés",
 };
 
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
+}
+
+/** "L 52 × H 75 × P 43 cm", leaving out the sizes the supplier does not give. */
+export function dimensionsLabel(dimensions: { largeur: number; hauteur: number; profondeur: number }) {
+  const parts = [
+    dimensions.largeur ? `L ${dimensions.largeur}` : "",
+    dimensions.hauteur ? `H ${dimensions.hauteur}` : "",
+    dimensions.profondeur ? `P ${dimensions.profondeur}` : "",
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(" × ")} cm` : "";
 }

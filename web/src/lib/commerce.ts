@@ -386,6 +386,10 @@ export function saveProduct(db: Database, input: Product, id?: string) {
   if (!images.length) throw new Error("Ajoutez au moins une photo.");
 
   const materials = (input.materials ?? []).map((material) => text(material, 40)).filter(Boolean);
+  const specs = (input.specs ?? [])
+    .map((spec) => ({ name: text(spec?.name, 80), value: text(spec?.value, 240) }))
+    .filter((spec) => spec.name && spec.value)
+    .slice(0, 60);
   const stock = Math.max(0, Math.round(Number(input.stock) || 0));
   let slug = slugify(text(input.slug, 80) || name);
   const currentId = id || uid("prd");
@@ -411,6 +415,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
       profondeur: Math.max(0, Math.round(Number(input.dimensions?.profondeur) || 0)),
     },
     materials,
+    ...(specs.length ? { specs } : {}),
     colors,
     images,
     availability: input.availability,

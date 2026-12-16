@@ -41,7 +41,7 @@ export const styles: { id: StyleId; label: string }[] = [
 export function universesOf(product: Product): UniverseId[] {
   const list: UniverseId[] = [];
   if (product.category === "lits") list.push("comfort");
-  else if (product.category === "tabourets" || /fauteuil|basse|console/i.test(product.name)) list.push("living");
+  else if (product.category === "tabourets" || product.category === "canapes" || /fauteuil|basse|console/i.test(product.name)) list.push("living");
   else list.push("dining");
   if (product.popular) list.push("event");
   return list;
@@ -151,6 +151,6 @@ export function ratingOf(reviews: { rating: number }[]) {
 
 export function categoryUniverse(category: CategoryId): UniverseId {
   if (category === "lits") return "comfort";
-  if (category === "tabourets") return "living";
+  if (category === "tabourets" || category === "canapes") return "living";
   return "dining";
 }

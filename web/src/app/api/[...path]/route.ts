@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion } from "@/lib/commerce";
 import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
-import { publicCatalog, readDb, updateDb } from "@/lib/db";
+import { importAlibabaProduct } from "@/lib/alibaba-page";
+import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import { createSeed } from "@/lib/seed";
 import type { CategoryId, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
@@ -51,15 +52,15 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
   const { path = [] } = await context.params;
   const key = path.join("/");
   try {
-    if (key === "catalog") return json(publicCatalog(readDb()));
+    if (key === "catalog") return json(publicCatalog(await readDb()));
     if (key === "account") {
       const email = request.nextUrl.searchParams.get("email") ?? "";
       if (!email.includes("@")) return json({ orders: [], rentals: [], reservations: [], quotes: [] });
-      return json(accountFor(readDb(), email));
+      return json(accountFor(await readDb(), email));
     }
     if (key === "admin") {
       guardAdmin(request);
-      const db = readDb();
+      const db = await readDb();
       return json({ ...db, clients: deriveClients(db) });
     }
     if (key === "admin/alibaba") {
@@ -79,6 +80,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
   try {
     if (key === "admin/login") {
       return json({ ok: ADMIN_KEY !== "" && input.password === ADMIN_KEY });
+    }
+    if (key === "admin/alibaba/import") {
+      guardAdmin(request);
+      const html = typeof input.html === "string" ? input.html : undefined;
+      return json(await importAlibabaProduct(String(input.url ?? ""), html));
     }
     if (key === "admin/alibaba") {
       guardAdmin(request);
@@ -117,6 +123,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     if (key === "reviews") {
       const review = await updateDb((db) => placeReview(db, input));
       return json(review, 201);
+    }
+    if (key === "admin/products/clear") {
+      guardAdmin(request);
+      if (input.confirm !== "VIDER") return json({ error: "Tapez VIDER pour confirmer." }, 400);
+      return json(await clearCatalog());
     }
     if (key === "admin/products") {
       guardAdmin(request);

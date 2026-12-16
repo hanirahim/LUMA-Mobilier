@@ -6,6 +6,7 @@ import { useStore } from "@/components/store";
 import { Button, Field, Select, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, euroCents } from "@/lib/format";
 import { COST_MARGIN_RATE, COST_VAT_RATE, costBreakdown, retailFromCost } from "@/lib/pricing";
+import type { AlibabaDraft } from "@/lib/alibaba-page";
 import type { Availability, CategoryId, Product, ProductColor } from "@/lib/types";
 
 const blank = (): Product => ({
@@ -33,6 +34,7 @@ export function ProductForm({ id }: { id?: string }) {
   const router = useRouter();
   const [form, setForm] = useState<Product>(existing ? { ...existing, colors: [...existing.colors], images: [...existing.images] } : blank());
   const [materials, setMaterials] = useState(existing?.materials.join(", ") ?? "");
+  const [specs, setSpecs] = useState(specsToText(existing?.specs));
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -70,6 +72,29 @@ export function ProductForm({ id }: { id?: string }) {
     });
   }
 
+  function applyDraft(draft: AlibabaDraft) {
+    setForm((current) => {
+      const source = { ...current.source, ...draft.source, supplier: current.source?.supplier, transport: current.source?.transport };
+      const purchase = Number(source.purchase);
+      const transport = Number(source.transport);
+      return {
+        ...current,
+        name: current.name || draft.name,
+        category: current.id ? current.category : (guessCategory(draft.source.subject ?? draft.name) ?? current.category),
+        details: current.details.trim() ? current.details : draft.details,
+        images: draft.images.length ? draft.images : current.images,
+        price: Number.isFinite(purchase) && Number.isFinite(transport) ? retailFromCost(purchase, transport) : current.price,
+        dimensions:
+          draft.dimensions && !(current.dimensions.largeur || current.dimensions.hauteur || current.dimensions.profondeur)
+            ? draft.dimensions
+            : current.dimensions,
+        source,
+      };
+    });
+    if (draft.materials.length && !materials.trim()) setMaterials(draft.materials.join(", "));
+    if (draft.specs.length) setSpecs(specsToText(draft.specs));
+  }
+
   function setColor(index: number, partial: Partial<ProductColor>) {
     patch({ colors: form.colors.map((color, i) => (i === index ? { ...color, ...partial } : color)) });
   }
@@ -81,6 +106,7 @@ export function ProductForm({ id }: { id?: string }) {
     const payload: Product = {
       ...form,
       materials: materials.split(",").map((item) => item.trim()).filter(Boolean),
+      specs: textToSpecs(specs),
       images: form.images.map((image) => image.trim()).filter(Boolean),
       colors: form.colors.filter((color) => color.name.trim()),
     };
@@ -103,6 +129,7 @@ export function ProductForm({ id }: { id?: string }) {
   return (
     <form onSubmit={save} className="grid max-w-3xl gap-4">
       <h1 className="font-serif text-5xl">{id ? "Modifier la pièce" : "Nouvelle pièce"}</h1>
+      <AlibabaImport initialUrl={form.source?.url ?? ""} onDraft={applyDraft} />
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Nom" value={form.name} onChange={(event) => patch({ name: event.target.value })} required />
         <Select label="Catégorie" value={form.category} onChange={(event) => patch({ category: event.target.value as CategoryId })}>
@@ -146,6 +173,13 @@ export function ProductForm({ id }: { id?: string }) {
         <Field label="Profondeur (cm)" type="number" value={form.dimensions.profondeur} onChange={(event) => patch({ dimensions: { ...form.dimensions, profondeur: Number(event.target.value) } })} />
       </div>
       <Field label="Matières, séparées par des virgules" value={materials} onChange={(event) => setMaterials(event.target.value)} />
+      <TextArea
+        label="Caractéristiques, une par ligne (Nom : valeur)"
+        className="[&_textarea]:min-h-48"
+        value={specs}
+        onChange={(event) => setSpecs(event.target.value)}
+        placeholder={"Matériau : Velours\nStyle : Moderne"}
+      />
       <fieldset>
         <legend className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Couleurs</legend>
         <div className="mt-3 space-y-2">
@@ -218,4 +252,84 @@ export function ProductForm({ id }: { id?: string }) {
     next.splice(target, 0, item);
     patch({ images: next });
   }
+}
+
+function specsToText(specs?: Product["specs"]) {
+  return (specs ?? []).map((spec) => `${spec.name} : ${spec.value}`).join("\n");
+}
+
+function textToSpecs(raw: string): NonNullable<Product["specs"]> {
+  return raw
+    .split("\n")
+    .map((line) => {
+      const at = line.indexOf(":");
+      return at < 0 ? { name: "", value: "" } : { name: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
+    })
+    .filter((spec) => spec.name && spec.value);
+}
+
+function guessCategory(text: string): CategoryId | undefined {
+  const value = text.toLowerCase();
+  if (/tabouret|bar stool|stool/.test(value)) return "tabourets";
+  if (/\blit\b|bed\b|tête de lit|headboard/.test(value)) return "lits";
+  if (/canap[ée]|sofa|banquette|couch|loveseat/.test(value)) return "canapes";
+  if (/table/.test(value)) return "tables";
+  if (/chaise|fauteuil|chair|armchair/.test(value)) return "chaises";
+  return undefined;
+}
+
+function AlibabaImport({ initialUrl, onDraft }: { initialUrl: string; onDraft: (draft: AlibabaDraft) => void }) {
+  const { adminFetch } = useStore();
+  const [url, setUrl] = useState(initialUrl);
+  const [html, setHtml] = useState("");
+  const [showPaste, setShowPaste] = useState(false);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function run() {
+    setPending(true);
+    setMessage("");
+    const response = await adminFetch("/api/admin/alibaba/import", {
+      method: "POST",
+      body: JSON.stringify({ url, ...(html.trim() ? { html } : {}) }),
+    });
+    const data = await response.json();
+    setPending(false);
+    if (!response.ok) {
+      setMessage(data.error || "La fiche n'a pas pu être lue.");
+      if (/code source/.test(String(data.error))) setShowPaste(true);
+      return;
+    }
+    const draft = data as AlibabaDraft;
+    onDraft(draft);
+    setHtml("");
+    setShowPaste(false);
+    setMessage(`Fiche importée : ${draft.images.length} photo(s). Vérifiez le nom, le prix d'achat et le transport, puis enregistrez.`);
+  }
+
+  return (
+    <section className="rounded-[1.2rem] border border-sand bg-white p-5">
+      <h2 className="font-serif text-2xl">Importer depuis Alibaba</h2>
+      <p className="mt-1 text-sm font-light text-ink/65">Collez le lien d’une fiche produit : le titre, les photos, les caractéristiques et le prix fournisseur remplissent le formulaire.</p>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <Field label="Lien de la fiche" className="min-w-0 flex-1" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://www.alibaba.com/product-detail/…" />
+        <Button type="button" disabled={pending || !url.trim()} onClick={() => void run()}>
+          {pending ? "Lecture…" : "Importer"}
+        </Button>
+      </div>
+      {showPaste ? (
+        <TextArea
+          label="Code source de la page (Ctrl+U dans le navigateur, puis tout copier)"
+          className="mt-3"
+          value={html}
+          onChange={(event) => setHtml(event.target.value)}
+        />
+      ) : (
+        <button type="button" className="mt-2 text-xs text-ink/50 underline" onClick={() => setShowPaste(true)}>
+          Alibaba bloque la lecture ? Coller le code source de la page
+        </button>
+      )}
+      {message ? <p className="mt-3 text-sm text-wood">{message}</p> : null}
+    </section>
+  );
 }
