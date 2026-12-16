@@ -108,6 +108,7 @@ export const categoryLabel: Record<CategoryId, string> = {
   tables: "Tables",
   tabourets: "Tabourets",
   lits: "Lits",
+  matelas: "Matelas",
   canapes: "Canapés",
 };
 

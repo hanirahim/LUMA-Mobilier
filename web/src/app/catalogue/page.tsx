@@ -9,7 +9,8 @@ const descriptions: Record<CategoryId, string> = {
   fauteuils: "Fauteuils LUMA bouclés, en velours ou en bois, pour le salon et le coin lecture.",
   tables: "Tables contemporaines françaises LUMA, pour manger, travailler et recevoir.",
   tabourets: "Tabourets contemporains LUMA, pour le comptoir, le salon et le bureau.",
-  lits: "Lits contemporains français LUMA, pour des chambres calmes et confortables.",
+  lits: "Lits et chevets LUMA, en bois massif ou tapissés, pour des chambres calmes et confortables.",
+  matelas: "Matelas LUMA à ressorts ensachés, en latex ou à mémoire de forme.",
   canapes: "Canapés LUMA : canapés d'angle, deux et trois places et banquettes, pour le salon.",
 };
 
@@ -24,7 +25,7 @@ export async function generateMetadata({
     title: category ? categoryLabel[category] : "Mobilier contemporain français",
     description: category
       ? descriptions[category]
-      : "Chaises, fauteuils, canapés et tabourets. Mobilier LUMA pour la maison et les projets professionnels.",
+      : "Chaises, fauteuils, canapés, tabourets, tables, lits et matelas. Mobilier LUMA pour la maison et les projets professionnels.",
   };
 }
 

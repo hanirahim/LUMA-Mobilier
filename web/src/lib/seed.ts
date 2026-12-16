@@ -1,4 +1,5 @@
 import type { Address, Category, CategoryId, CollectionId, Database, Order, Product, Profile, Quote, Rental, Reservation, Review } from "./types";
+import { homePieces } from "./seed-maison";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1800&q=80`;
@@ -4305,6 +4306,13 @@ export function createSeed(): Database {
       image: photo("1505693416388-ac5ce068fe85"),
     },
     {
+      id: "matelas",
+      name: "Matelas",
+      tagline: "Le confort de la nuit.",
+      description: "Ressorts ensachés, latex et mémoire de forme, du une place au king size.",
+      image: "https://sc04.alicdn.com/kf/H086fafc3e3914439affcd66735dae24cZ.jpg",
+    },
+    {
       id: "canapes",
       name: "Canapés",
       tagline: "Le salon, autour d'une assise.",
@@ -6995,7 +7003,7 @@ export function createSeed(): Database {
       }
     }
   ];
-  const catalog: Product[] = arrange([...trendChairs, ...trendSofas]);
+  const catalog: Product[] = arrange([...trendChairs, ...trendSofas, ...homePieces]);
   const ids = new Set(catalog.map((product) => product.id));
 
   return {
@@ -7256,6 +7264,6 @@ export function withLayout(product: Product): Product {
 
 /** Applies the layout to the seed pieces, and sorts them by department. */
 function arrange(products: Product[]): Product[] {
-  const order = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
+  const order = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits", "matelas"];
   return products.map(withLayout).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }

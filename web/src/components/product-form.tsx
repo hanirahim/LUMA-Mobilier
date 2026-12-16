@@ -284,6 +284,7 @@ function textToSpecs(raw: string): NonNullable<Product["specs"]> {
 function guessCategory(text: string): CategoryId | undefined {
   const value = text.toLowerCase();
   if (/tabouret|bar stool|stool/.test(value)) return "tabourets";
+  if (/matelas|mattress/.test(value)) return "matelas";
   if (/\blit\b|bed\b|tête de lit|headboard/.test(value)) return "lits";
   if (/canap[ée]|sofa|banquette|couch|loveseat/.test(value)) return "canapes";
   if (/table/.test(value)) return "tables";
