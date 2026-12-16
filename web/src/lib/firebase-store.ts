@@ -34,6 +34,7 @@ type Tree = {
     reviews?: Record<string, Database["reviews"][number]>;
     contacts?: Record<string, Database["contacts"][number]>;
     newsletter?: string[] | Record<string, string>;
+    settings?: Database["settings"];
   };
 };
 
@@ -88,6 +89,26 @@ function withItems<T extends { items: unknown }>(entry: T): T {
   return { ...entry, items: list(entry.items) };
 }
 
+/** Orders keep nested lists (supplier check, supplier orders) that Firebase may store as objects. */
+function readOrder(entry: Database["orders"][number]): Database["orders"][number] {
+  const order = withItems(entry);
+  if (order.statusHistory) order.statusHistory = list(order.statusHistory);
+  if (order.supplierCheck) {
+    order.supplierCheck = {
+      ...order.supplierCheck,
+      lines: list<NonNullable<typeof order.supplierCheck>["lines"][number]>(order.supplierCheck.lines).map((line) => ({ ...line, issues: list(line.issues) })),
+    };
+  }
+  if (order.supplierOrders) {
+    order.supplierOrders = list<NonNullable<typeof order.supplierOrders>[number]>(order.supplierOrders).map((supplierOrder) => ({
+      ...supplierOrder,
+      lines: list(supplierOrder.lines),
+      history: list(supplierOrder.history),
+    }));
+  }
+  return order;
+}
+
 function readProduct(raw: Omit<Product, "source">, source?: Product["source"]): Product {
   return {
     ...raw,
@@ -113,12 +134,13 @@ export function fromTree(tree: Tree): Database {
     ),
     reviews: newestFirst(list(atelier.reviews)),
     promotions: list(atelier.promotions),
-    orders: newestFirst(list<Database["orders"][number]>(atelier.orders).map(withItems)),
+    orders: newestFirst(list<Database["orders"][number]>(atelier.orders).map(readOrder)),
     rentals: newestFirst(list<Database["rentals"][number]>(atelier.rentals).map(withItems)),
     reservations: newestFirst(list(atelier.reservations)),
     quotes: newestFirst(list<Database["quotes"][number]>(atelier.quotes).map(withItems)),
     newsletter: list(atelier.newsletter),
     contacts: newestFirst(list(atelier.contacts)),
+    ...(atelier.settings ? { settings: atelier.settings } : {}),
   };
 }
 
@@ -161,6 +183,7 @@ export function toTree(db: Database, previous?: Tree): Tree {
         reviews: byId(db.reviews),
         contacts: byId(db.contacts),
         newsletter: db.newsletter,
+        ...(db.settings ? { settings: db.settings } : {}),
       },
     }),
   );

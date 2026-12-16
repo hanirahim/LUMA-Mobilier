@@ -4,6 +4,19 @@ import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEve
 import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
+import {
+  autoOrderingEnabled,
+  blockingMessage,
+  buildSupplierOrders,
+  checkSupplierAvailability,
+  cleanWarehouse,
+  passSupplierOrderWithApi,
+  publicCheck,
+  refreshSupplierOrders,
+  syncCustomerStatus,
+  updateSupplierOrder,
+  withdrawGoneProducts,
+} from "@/lib/supplier";
 import { createSeed } from "@/lib/seed";
 import type { CategoryId, Order, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
@@ -71,7 +84,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
     }
     if (key === "admin/alibaba") {
       guardAdmin(request);
-      return json(alibabaStatus());
+      return json({ ...alibabaStatus(), autoOrder: autoOrderingEnabled() });
     }
     return json({ error: "Introuvable." }, 404);
   } catch (error) {
@@ -108,13 +121,57 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       const product = await getAlibabaProduct(String(input.productId ?? ""));
       return json(product);
     }
+    if (key === "orders/verify") {
+      // The cart is checked on Alibaba before the customer pays: listing, colour, stock.
+      const check = await checkSupplierAvailability(await readDb(), Array.isArray(input.items) ? input.items : []);
+      if (check.lines.some((line) => line.issues.some((issue) => issue.code === "gone"))) await updateDb((db) => withdrawGoneProducts(db, check));
+      return json(publicCheck(check));
+    }
     if (key === "orders") {
       const forbidden = ["cardNumber", "number", "pan", "cvc", "cvv", "expiry", "card"];
       if (forbidden.some((field) => field in input)) {
         return json({ error: "LUMA n'accepte pas le numéro complet de la carte." }, 400);
       }
-      const order = await updateDb((db) => placePurchase(db, input));
+      // Every order is checked again on Alibaba at the moment it is placed (the site and the app).
+      const check = await checkSupplierAvailability(await readDb(), Array.isArray(input.items) ? input.items : []);
+      if (!check.ok) {
+        await updateDb((db) => withdrawGoneProducts(db, check));
+        return json({ error: blockingMessage(check), check: publicCheck(check) }, 409);
+      }
+      const order = await updateDb((db) => {
+        const placed = placePurchase(db, input);
+        placed.supplierCheck = check;
+        placed.supplierOrders = buildSupplierOrders(check);
+        return placed;
+      });
       return json(publicOrder(order), 201);
+    }
+    if (key === "admin/settings") {
+      guardAdmin(request);
+      const settings = await updateDb((db) => {
+        db.settings = { ...(db.settings ?? {}), ...(input.warehouse ? { warehouse: cleanWarehouse(input.warehouse) } : {}) };
+        return db.settings;
+      });
+      return json(settings);
+    }
+    if (path[0] === "admin" && path[1] === "orders" && path.length === 4 && path[3] === "supplier-check") {
+      guardAdmin(request);
+      const db = await readDb();
+      const current = db.orders.find((entry) => entry.id === path[2]);
+      if (!current) return json({ error: "Introuvable." }, 404);
+      const check = await checkSupplierAvailability(db, current.items);
+      const order = await updateDb((next) => {
+        const target = next.orders.find((entry) => entry.id === path[2]);
+        if (!target) throw new Error("Introuvable.");
+        refreshSupplierOrders(target, check);
+        withdrawGoneProducts(next, check);
+        return target;
+      });
+      return json(order);
+    }
+    if (path[0] === "admin" && path[1] === "orders" && path.length === 4 && path[3] === "supplier-order") {
+      guardAdmin(request);
+      return json(await passSupplierOrders(path[2], typeof input.supplierOrderId === "string" ? input.supplierOrderId : undefined));
     }
     if (key === "rentals" || key === "reservations") {
       return json({ error: "LUMA vend uniquement du mobilier neuf." }, 400);
@@ -186,6 +243,8 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
     guardAdmin(request);
     if (path[0] !== "admin" || path.length < 3) return json({ error: "Introuvable." }, 404);
     const [, resource, id] = path;
+    let moved = false;
+    let paid = false;
     const updated = await updateDb((db) => {
       if (resource === "products") {
         const current = db.products.find((product) => product.id === id);
@@ -200,7 +259,19 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
         if (typeof input.image === "string" && input.image.startsWith("http")) category.image = input.image.slice(0, 400);
         return category;
       }
-      if (resource === "orders") return setOrderStatus(db, id, input, orderStatuses);
+      if (resource === "orders") {
+        const order = db.orders.find((entry) => entry.id === id);
+        if (!order) throw new Error("Introuvable.");
+        if (input.supplierOrder && typeof input.supplierOrder === "object") {
+          if (updateSupplierOrder(order, input.supplierOrder)) moved = true;
+        }
+        if (input.paymentReceived === true && order.payment?.status !== "payee") {
+          order.payment = { status: "payee", paidAt: new Date().toISOString(), ...(order.payment?.sessionId ? { sessionId: order.payment.sessionId } : {}) };
+          paid = true;
+        }
+        if (input.status !== undefined || typeof input.tracking === "string") return setOrderStatus(db, id, input, orderStatuses);
+        return order;
+      }
       if (resource === "rentals") return setStatus(db.rentals, id, input.status, rentalStatuses);
       if (resource === "reservations") return setStatus(db.reservations, id, input.status, reservationStatuses);
       if (resource === "quotes") return setStatus(db.quotes, id, input.status, quoteStatuses);
@@ -208,7 +279,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
       if (resource === "promotions") return savePromotion(db, input, id);
       throw new Error("Introuvable.");
     });
-    if (path[1] === "orders" && input.status) await notifyOrderStatus(updated as Order);
+    if (path[1] === "orders" && (input.status || moved)) await notifyOrderStatus(updated as Order);
+    // Once the customer has paid, the supplier orders are passed automatically when the Alibaba API is on.
+    if (path[1] === "orders" && paid && autoOrderingEnabled()) return json(await passSupplierOrders(id));
     return json(updated);
   } catch (error) {
     return fail(error);
@@ -227,6 +300,13 @@ async function stripeWebhook(request: NextRequest) {
         event.type === "checkout.session.async_payment_succeeded";
       const failed = event.type === "checkout.session.async_payment_failed";
       if (paid || failed) await updateDb((db) => setOrderPayment(db, orderId, paid ? "payee" : "echouee", session.id));
+      if (paid && autoOrderingEnabled()) {
+        try {
+          await passSupplierOrders(orderId);
+        } catch {
+          // The atelier sees the supplier orders still « à commander » with the error noted on them.
+        }
+      }
     }
     return json({ received: true });
   } catch (error) {
@@ -261,6 +341,46 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   } catch (error) {
     return fail(error);
   }
+}
+
+/**
+ * Passes the supplier orders still « à commander » of a customer's order with the Alibaba API.
+ * Each failure is noted on its supplier order, which stays for the atelier to pass by hand.
+ */
+async function passSupplierOrders(orderId: string, onlyId?: string) {
+  const db = await readDb();
+  const order = db.orders.find((entry) => entry.id === orderId);
+  if (!order) throw new Error("Introuvable.");
+  const pending = (order.supplierOrders ?? []).filter((entry) => entry.status === "a_commander" && (!onlyId || entry.id === onlyId));
+  const results = new Map<string, { alibabaOrderId?: string; error?: string }>();
+  for (const supplierOrder of pending) {
+    try {
+      results.set(supplierOrder.id, { alibabaOrderId: await passSupplierOrderWithApi(order, supplierOrder, db.settings?.warehouse) });
+    } catch (error) {
+      results.set(supplierOrder.id, { error: error instanceof Error ? error.message : "Échec de la commande Alibaba." });
+    }
+  }
+  let moved = false;
+  const updated = await updateDb((next) => {
+    const target = next.orders.find((entry) => entry.id === orderId);
+    if (!target) throw new Error("Introuvable.");
+    for (const supplierOrder of target.supplierOrders ?? []) {
+      const result = results.get(supplierOrder.id);
+      if (!result) continue;
+      const at = new Date().toISOString();
+      if (result.alibabaOrderId) {
+        supplierOrder.alibabaOrderId = result.alibabaOrderId;
+        supplierOrder.status = "commandee";
+        supplierOrder.history = [...(supplierOrder.history ?? []), { status: "commandee", at, note: "Passée par l'API Alibaba, à payer sur Alibaba." }];
+      } else {
+        supplierOrder.note = `Commande automatique impossible : ${result.error}`;
+      }
+    }
+    moved = syncCustomerStatus(target);
+    return target;
+  });
+  if (moved) await notifyOrderStatus(updated);
+  return updated;
 }
 
 function setStatus<T extends { id: string; status: string }>(

@@ -63,12 +63,20 @@ type DetailProduct = {
   productBasicProperties?: { attrName?: string; attrValue?: string }[];
   productKeyIndustryProperties?: { attrName?: string; attrValue?: string }[];
   productOtherProperties?: { attrName?: string; attrValue?: string }[];
-  sku?: { skuAttrs?: { name?: string; values?: { name?: string }[] }[] };
+  tradeAvailable?: boolean;
+  sku?: {
+    skuAttrs?: {
+      id?: number;
+      name?: string;
+      values?: { id?: number; name?: string; usable?: boolean; fileName?: string; largeImage?: string; originImage?: string }[];
+    }[];
+    skuInfoMap?: Record<string, { id?: number | string }>;
+  };
   price?: {
     formatLadderPrice?: string;
     unit?: string;
     currencyRule?: { currencyPattern?: string };
-    productLadderPrices?: { price?: number; min?: number }[];
+    productLadderPrices?: { price?: number; min?: number; max?: number }[];
   };
 };
 
@@ -106,8 +114,19 @@ export async function fetchAlibabaPage(url: string) {
   return response.text();
 }
 
+/** What a product page says about stock, minimum and whether it can be bought online. */
+export type ListingData = {
+  product?: DetailProduct;
+  inventory?: {
+    skuInventory?: Record<string, { warehouseInventoryList?: { inventoryCount?: number }[] }>;
+  };
+  trade?: {
+    leadTimeInfo?: { ladderPeriodList?: { minQuantity?: number; maxQuantity?: number; processPeriod?: number }[] };
+  };
+};
+
 /** Reads the JSON object assigned to `window.detailData` in a product page. */
-function extractDetailData(html: string): { globalData?: { product?: DetailProduct } } | null {
+export function extractDetailData(html: string): { globalData?: ListingData } | null {
   const marker = /window\.detailData\s*=\s*\{/.exec(html);
   if (!marker) return null;
   const start = marker.index + marker[0].length - 1;
