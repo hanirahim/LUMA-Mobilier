@@ -9,13 +9,16 @@ Tant qu'une clé manque, l'app cache le bouton concerné : rien ne casse.
 | Favoris et alertes (baisse de prix, retour en stock) | Prêt | Rien |
 | Suivi de commande dans l'app | Prêt | Rien (l'atelier change le statut et le numéro de suivi dans /admin/commandes) |
 | Avis clients | Prêt | Rien (l'atelier publie les avis dans /admin/avis) |
-| Photos dans les avis | En attente | Un stockage Vercel Blob (gratuit) |
+| Photos dans les avis | Prêt | Stockage Vercel Blob « luma-avis-photos » créé le 16/12/2026 |
 | Paiement en ligne | En attente | Un compte Stripe |
 | Notifications de commande (push) | En attente | Un compte Expo (gratuit) et une app compilée |
 | Voir la pièce chez soi (réalité augmentée) | En attente | Un modèle 3D par pièce |
 | App Store et Google Play | En attente | Comptes Apple Developer et Google Play |
 
 ## 1. Photos dans les avis (Vercel Blob)
+
+Fait le 16/12/2026 : le stockage « luma-avis-photos » (public, Paris) est relié au projet « web »,
+et `BLOB_READ_WRITE_TOKEN` est en place. Pour le refaire sur un autre projet :
 
 1. Vercel, projet « web », onglet **Storage**, **Create Database**, choisir **Blob**, accès public, région Paris (cdg1).
 2. Le connecter au projet pour Production et Preview. Vercel ajoute la variable `BLOB_READ_WRITE_TOKEN`.
