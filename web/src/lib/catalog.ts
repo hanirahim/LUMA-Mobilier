@@ -1,7 +1,7 @@
 import type { CategoryId, CollectionId, Product, ProductColor } from "./types";
 
 /** Order in which the shop shows its departments. */
-export const categoryOrder: CategoryId[] = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
+export const categoryOrder: CategoryId[] = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits", "matelas"];
 
 export const categoryIntro: Record<CategoryId, string> = {
   chaises: "Pour la table du quotidien comme pour les grands repas.",
@@ -10,6 +10,7 @@ export const categoryIntro: Record<CategoryId, string> = {
   tabourets: "Pour l'îlot, le comptoir ou le bar.",
   tables: "Le cœur de la pièce.",
   lits: "Des chambres qui respirent.",
+  matelas: "Ressorts ensachés, latex, mémoire de forme : le confort de la nuit.",
 };
 
 export type Collection = {

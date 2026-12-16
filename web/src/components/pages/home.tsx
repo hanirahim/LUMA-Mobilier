@@ -42,7 +42,7 @@ export function HomePage() {
         <Photo src={heroImage} alt="Fauteuil LUMA bouclé dans un salon lumineux" priority className="absolute! inset-0 -z-10" sizes="100vw" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/75 via-ink/40 to-ink/5" />
         <Container className="flex min-h-[calc(100svh-7.25rem)] flex-col justify-end py-14 text-ivory md:py-20">
-          <p className="rise text-[0.72rem] uppercase tracking-[0.32em] text-gold">Chaises · Fauteuils · Canapés · Tabourets</p>
+          <p className="rise text-[0.72rem] uppercase tracking-[0.32em] text-gold">Chaises · Fauteuils · Canapés · Tables · Lits</p>
           <h1 className="rise mt-5 max-w-3xl font-serif text-[3.4rem] leading-[0.92] [animation-delay:80ms] md:text-[5.5rem]">
             Le mobilier qui vous ressemble.
           </h1>

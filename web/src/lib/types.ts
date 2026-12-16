@@ -1,4 +1,4 @@
-export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "canapes";
+export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "matelas" | "canapes";
 
 /** Shop collections: a style that groups pieces across categories. */
 export type CollectionId = "bois-nature" | "douceur-couleur" | "reception";

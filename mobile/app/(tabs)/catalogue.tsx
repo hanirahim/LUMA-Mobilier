@@ -7,7 +7,7 @@ import { availabilityLabel, categoryLabel, collectionLabel, fold } from "@/lib/f
 import { useStore } from "@/lib/store";
 import type { Availability, CategoryId, Product } from "@/lib/types";
 
-const shopOrder: CategoryId[] = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
+const shopOrder: CategoryId[] = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits", "matelas"];
 
 const prices = [
   ["", "Tous les prix"],

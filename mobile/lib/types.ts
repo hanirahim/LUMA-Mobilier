@@ -1,4 +1,4 @@
-export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "canapes";
+export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "matelas" | "canapes";
 
 export type Availability = "en_stock" | "sur_commande" | "indisponible";
 
