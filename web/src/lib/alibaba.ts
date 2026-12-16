@@ -107,6 +107,56 @@ export async function getAlibabaProduct(productId: string, accessToken = "") {
   return alibabaCall("/eco/buyer/product/description", { query_req: { product_id: id, country: "FR", currency: "USD" } }, accessToken);
 }
 
+export type AlibabaSearchHit = { productId: string; title: string; price: string; url: string; image: string; images: string[] };
+
+/** Keyword search on Alibaba.com (/eco/buyer/product/search), one page of at most 50 products. */
+export async function searchAlibabaProducts(
+  options: { keyword: string; page?: number; size?: number; shipToCountry?: string; currency?: string; language?: string },
+  accessToken = "",
+) {
+  const keyword = options.keyword.trim();
+  if (!keyword) throw new Error("Indiquez un mot-clé.");
+  const size = Math.min(50, Math.max(1, Math.round(options.size || 20)));
+  const index = Math.max(1, Math.round(options.page || 1));
+  const answer = await alibabaCall(
+    "/eco/buyer/product/search",
+    {
+      param0: {
+        keyword,
+        size,
+        index,
+        shipToCountry: options.shipToCountry ?? "FR",
+        currency: options.currency ?? "USD",
+        language: options.language ?? "en",
+      },
+    },
+    accessToken,
+  );
+  const result = (answer.result ?? {}) as { code?: string; message?: string; data?: Record<string, unknown> };
+  if (result.code !== undefined && String(result.code) !== "200") {
+    throw new Error(`Alibaba a refusé la recherche (${result.code}${result.message ? ` : ${result.message}` : ""}).`);
+  }
+  const data = (result.data ?? {}) as {
+    pagination?: { current?: string; page_count?: string; page_size?: string; total_product_count?: string };
+    products?: { product_id?: number | string; title?: string; price?: string; permalink?: string; image?: { main_image?: string; multi_image?: string[] } }[];
+  };
+  const products: AlibabaSearchHit[] = (data.products ?? []).map((product) => ({
+    productId: String(product.product_id ?? ""),
+    title: String(product.title ?? ""),
+    price: String(product.price ?? ""),
+    url: String(product.permalink ?? (product.product_id ? `https://www.alibaba.com/product-detail/x_${product.product_id}.html` : "")),
+    image: String(product.image?.main_image ?? ""),
+    images: product.image?.multi_image ?? [],
+  }));
+  return {
+    keyword,
+    page: Number(data.pagination?.current ?? index),
+    pageCount: Number(data.pagination?.page_count ?? 0),
+    total: Number(data.pagination?.total_product_count ?? products.length),
+    products,
+  };
+}
+
 /** The page where LUMA's Alibaba account authorizes the app; Alibaba then calls back /api/alibaba/callback. */
 export function alibabaAuthorizeUrl(redirectUri: string, state: string) {
   const { appKey } = alibabaKeys();
