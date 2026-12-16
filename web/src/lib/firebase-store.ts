@@ -1,15 +1,15 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getDatabase, type Database as FirebaseDatabase } from "firebase-admin/database";
-import { catalogueLayout, createSeed } from "./seed";
+import { createSeed, withLayout } from "./seed";
 import type { Database, Product } from "./types";
 
 /**
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 /** From this version on, seed pieces follow `catalogueLayout` (department, collection, cover photo). */
-const LAYOUT_VERSION = 6;
+const LAYOUT_VERSION = 7;
 
 const CATEGORY_ORDER = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
 
@@ -185,13 +185,8 @@ function withNewSeedPieces(db: Database, tree: Tree) {
   const categories = seed.categories.filter((category) => !db.categories.some((item) => item.id === category.id));
   let all = [...added, ...products];
   if ((tree.atelier?.seedVersion ?? 0) < LAYOUT_VERSION) {
-    // One-time reorganisation of the shop: pieces already stored take the seed's department, collection and photo order.
-    const seeded = new Map(seed.products.map((product) => [product.id, product]));
-    all = all.map((product) => {
-      const fresh = seeded.get(product.id);
-      if (!fresh || !catalogueLayout[product.id]) return product;
-      return { ...product, category: fresh.category, collection: fresh.collection, images: fresh.images, ...(fresh.coverPosition ? { coverPosition: fresh.coverPosition } : {}) };
-    });
+    // One-time reorganisation of the shop: pieces already stored take the layout of the seed (department, collection, photos, fixes).
+    all = all.map(withLayout);
     const rank = new Map(seed.products.map((product, index) => [product.id, index]));
     all.sort((a, b) => (rank.get(a.id) ?? 999) - (rank.get(b.id) ?? 999));
   }

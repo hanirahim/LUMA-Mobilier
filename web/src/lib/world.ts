@@ -33,7 +33,7 @@ export const scenes: {
     title: "Salle à manger cannage",
     room: "Salle à manger",
     line: "Quatre chaises en cannage et deux fauteuils en bout de table.",
-    cover: { id: "chaise-cannage-lin", image: 5 },
+    cover: { id: "chaise-cannage-lin", image: 4 },
     items: [
       { id: "chaise-cannage-lin", quantity: 4 },
       { id: "fauteuil-repas-noyer", quantity: 2 },

@@ -7021,44 +7021,227 @@ export function createSeed(): Database {
 }
 
 /**
- * How the shop is organised: each seed piece gets its department, its collection
- * and a cover photo on a plain background (index in its Alibaba gallery).
- * `drop` removes supplier pictures with text on them.
+ * How the shop is organised: each seed piece gets its department, its collection and its photos.
+ * `photos` keeps only the pictures of the piece itself (first = cover): no other model, no other
+ * colour that is not sold, no supplier logo. `fix` corrects a name or colours that did not match the photos.
  */
-export const catalogueLayout: Record<string, { category: CategoryId; collection: CollectionId; cover?: number; drop?: number[]; coverPosition?: string }> = {
-  "fauteuil-repas-noyer": { category: "chaises", collection: "douceur-couleur", cover: 1 },
-  "chaise-cannage-lin": { category: "chaises", collection: "bois-nature" },
-  "chaise-nordique-frene": { category: "chaises", collection: "bois-nature" },
-  "chaise-arrondie-moutarde": { category: "chaises", collection: "douceur-couleur", cover: 2 },
-  "chaise-bistrot-croisee": { category: "chaises", collection: "reception", cover: 2, coverPosition: "85% 50%" },
-  "chaise-rotin-retro": { category: "chaises", collection: "reception", cover: 2, coverPosition: "85% 50%" },
-  "chaise-louis-campagne": { category: "chaises", collection: "reception", cover: 1, coverPosition: "85% 50%" },
-  "chaise-galbee-doree": { category: "chaises", collection: "reception", cover: 5 },
-  "fauteuil-agneau": { category: "fauteuils", collection: "douceur-couleur", cover: 1, drop: [4, 5] },
-  "fauteuil-lounge-bois": { category: "fauteuils", collection: "bois-nature", cover: 5 },
-  "fauteuil-inclinable-velours": { category: "fauteuils", collection: "douceur-couleur", cover: 3 },
-  "tabouret-cuir-italien": { category: "tabourets", collection: "douceur-couleur", cover: 2 },
-  "tabouret-vintage-bois": { category: "tabourets", collection: "bois-nature", cover: 4 },
-  "canape-cannage-chene": { category: "canapes", collection: "bois-nature", cover: 1 },
-  "canape-jardin-corde": { category: "canapes", collection: "bois-nature", cover: 4 },
-  "canape-angle-gris": { category: "canapes", collection: "douceur-couleur", cover: 2 },
-  "canape-modulable-pouf": { category: "canapes", collection: "douceur-couleur" },
-  "canape-meridienne-bleu": { category: "canapes", collection: "douceur-couleur" },
-  "canape-courbe-vert": { category: "canapes", collection: "reception" },
-  "canape-courbe-terracotta": { category: "canapes", collection: "reception" },
+type Layout = {
+  category: CategoryId;
+  collection: CollectionId;
+  coverPosition?: string;
+  fix?: Partial<Pick<Product, "name" | "description" | "colors" | "materials">>;
+  photos: string[];
 };
+
+export const catalogueLayout: Record<string, Layout> = {
+  "fauteuil-repas-noyer": {
+    category: "chaises",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hda284404bba843e0ab1ffa93f82b9ab5J.jpg",
+      "https://sc04.alicdn.com/kf/H657a2067e3aa4f95bc2a6aad25dce3ca3.jpg",
+      "https://sc04.alicdn.com/kf/Hfd300dbdc7a04d5b832ca88aec2c3f5fY.jpg",
+      "https://sc04.alicdn.com/kf/Hf900d2450b0549468e42f5c47b6408e5f.jpg",
+      "https://sc04.alicdn.com/kf/H6f8cac883aa840f6b5b42aaa1f090fc4d.jpg",
+    ],
+  },
+  "chaise-cannage-lin": {
+    category: "chaises",
+    collection: "bois-nature",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hb112cf2339854b36abf9f3cd196b0b175.jpg",
+      "https://sc04.alicdn.com/kf/Hb9aebae5fa654954af603bef9f3a2e48a.jpg",
+      "https://sc04.alicdn.com/kf/Hff22aff89e7f4ae8a8e278d1235de8b9P.jpg",
+      "https://sc04.alicdn.com/kf/H8a92cad6d8c741d5b6738840b3229b6fo.jpg",
+      "https://sc04.alicdn.com/kf/Hffaccf240d134b4598ce26e63a6fa51cu.jpg",
+    ],
+  },
+  "chaise-nordique-frene": {
+    category: "chaises",
+    collection: "bois-nature",
+    photos: [
+      "https://sc04.alicdn.com/kf/H247503f082264a809bf3ac5e606e218f6.png",
+      "https://sc04.alicdn.com/kf/Hb24173eb60974229a21b96637930941aX.jpg",
+      "https://sc04.alicdn.com/kf/Hd62d73e4700f4a179f3fe55acaa995d9f.png",
+    ],
+  },
+  "chaise-arrondie-moutarde": {
+    category: "chaises",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hdffe05086f9a447993e812922b31aaack.png",
+      "https://sc04.alicdn.com/kf/H922396c58cfa4fc880d5e51d9d190eaeh.png",
+      "https://sc04.alicdn.com/kf/Hefef627a2054410f85f7003f8ac9d06ae.png",
+    ],
+  },
+  "chaise-bistrot-croisee": {
+    category: "chaises",
+    collection: "reception",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hace6149add834d8a81635adb90529d798.jpeg",
+      "https://sc04.alicdn.com/kf/Hd4245a2c305140e3a7719d02994f3324F.png",
+    ],
+  },
+  "chaise-rotin-retro": {
+    category: "chaises",
+    collection: "reception",
+    photos: [
+      "https://sc04.alicdn.com/kf/H573747851e0a490c9debd09d28f56653e.jpg",
+      "https://sc04.alicdn.com/kf/H42091c6879c140e9884d7a58b65eeb43f.jpg",
+      "https://sc04.alicdn.com/kf/H535688f44b4a4922a83bb6bb7a90031cX.jpg",
+    ],
+  },
+  "chaise-louis-campagne": {
+    category: "chaises",
+    collection: "reception",
+    fix: { description: "Dossier en rotin tressé, assise rembourrée et bois massif : le charme d’une chaise de campagne française." },
+    photos: [
+      "https://sc04.alicdn.com/kf/Ha6beaf28917c4198b8ced0690c150d66I.jpg",
+      "https://sc04.alicdn.com/kf/Hf506588fb1f54b0195fde5a5e1c954efg.jpeg",
+      "https://sc04.alicdn.com/kf/H10ece7bd1e0b4d3e84c0af98e503e264o.jpg",
+    ],
+  },
+  "chaise-galbee-doree": {
+    category: "chaises",
+    collection: "reception",
+    photos: [
+      "https://sc04.alicdn.com/kf/H1966e43552764d9eae7c3d161fe0431bV.jpg",
+      "https://sc04.alicdn.com/kf/H807cbd9e212348c19c9e7350a148e6e0V.jpg",
+      "https://sc04.alicdn.com/kf/Hbbadfdf3a0e842e3b4ba2b9ea08a5ba6k.jpg",
+      "https://sc04.alicdn.com/kf/H79457b5f388848cb80e01e5235e01578r.jpg",
+      "https://sc04.alicdn.com/kf/H9d587ca63e0c4c278caf68fcbb613988J.jpg",
+    ],
+  },
+  "fauteuil-agneau": {
+    category: "fauteuils",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hd37055ba91e742048c21bb1f745091ccu.jpg",
+      "https://sc04.alicdn.com/kf/H68bfd4aa66a1419cabe2cc3018ad7e6cD.jpg",
+      "https://sc04.alicdn.com/kf/H743002a5042e49dea2581960172f7823v.jpg",
+      "https://sc04.alicdn.com/kf/H335e860751c2413abb951ccf9ba30a203.jpg",
+    ],
+  },
+  "fauteuil-lounge-bois": {
+    category: "fauteuils",
+    collection: "bois-nature",
+    photos: [
+      "https://sc04.alicdn.com/kf/H2fbf3a335861473fb4318817f2ba3ab7c.jpg",
+      "https://sc04.alicdn.com/kf/H3d6da27d5525434087beb05d36601d8az.jpg",
+      "https://sc04.alicdn.com/kf/H6b7a992176b4430cb4932f1a743514cf7.jpg",
+      "https://sc04.alicdn.com/kf/H590c3538e3884c03a1d95b022858704cd.jpg",
+      "https://sc04.alicdn.com/kf/H434d4bd104374c4ea37033551a6b7cd9u.jpg",
+      "https://sc04.alicdn.com/kf/Hcb05343b661f4d3abb8048d7baff95ac8.jpg",
+    ],
+  },
+  "fauteuil-inclinable-velours": {
+    category: "fauteuils",
+    collection: "douceur-couleur",
+    fix: { name: "Fauteuil Lecture", description: "Accoudoirs en bois massif et tissu au choix : bouclé, pied-de-poule ou rayé, pour le coin lecture.", colors: [{ name: "Crème", hex: "#EFE6D6" }, { name: "Gris", hex: "#9A9A96" }, { name: "Noir et blanc", hex: "#3A3A3A" }], materials: ["Bois massif", "Tissu"] },
+    photos: [
+      "https://sc04.alicdn.com/kf/Hdb103319ffb7440cac655074dca5ddc6A.jpg",
+      "https://sc04.alicdn.com/kf/Hc05f3b3d234345d3959b8f2de711a4f2l.jpg",
+      "https://sc04.alicdn.com/kf/Hb3b2e2dd131f4a2ba4fe91d5eeec9ea7B.jpg",
+      "https://sc04.alicdn.com/kf/H4d07d19924c54d148f4570ba6933aa7bs.jpg",
+    ],
+  },
+  "tabouret-cuir-italien": {
+    category: "tabourets",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hc20b3508a1964aa8adfd8f180d8dda4bd.jpg",
+      "https://sc04.alicdn.com/kf/H06ae6c4b1f1f46d5b235bc7f09dae86dx.jpg",
+      "https://sc04.alicdn.com/kf/Hdfdc5db60f0f438698acb38d98178d5a3.jpg",
+      "https://sc04.alicdn.com/kf/H4c6d2f692dc84928a99a75d1d3a3b78bx.jpg",
+    ],
+  },
+  "tabouret-vintage-bois": {
+    category: "tabourets",
+    collection: "douceur-couleur",
+    fix: { name: "Tabouret Bouclé noir", description: "Assise et dossier en bouclé noir sur un piétement fin : le tabouret de bar sculptural.", colors: [{ name: "Noir", hex: "#1F1F1F" }], materials: ["Bois massif", "Tissu bouclé"] },
+    photos: [
+      "https://sc04.alicdn.com/kf/H04c684b277c44dd28e23f0ad7ee63b08g.jpg",
+      "https://sc04.alicdn.com/kf/H033ad621af384612b23e036f75e74ee3x.jpg",
+      "https://sc04.alicdn.com/kf/Hb0951d15acf34b77b70246095be02b1fe.jpg",
+    ],
+  },
+  "canape-cannage-chene": {
+    category: "canapes",
+    collection: "bois-nature",
+    photos: [
+      "https://sc04.alicdn.com/kf/H3085fee3861d4114a05f53b6829fa6f2C.jpg",
+      "https://sc04.alicdn.com/kf/Hbea85dd6d8924781a754ca9048a98d880.jpg",
+    ],
+  },
+  "canape-jardin-corde": {
+    category: "canapes",
+    collection: "bois-nature",
+    photos: [
+      "https://sc04.alicdn.com/kf/H26cfcbc07748452e99cc6a5ec9017f1cE.jpg",
+      "https://sc04.alicdn.com/kf/Hef0c11c48eb549a28a25b4aa2f29cee1J.jpg",
+    ],
+  },
+  "canape-angle-gris": {
+    category: "canapes",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/HTB1.fRhpqmWBuNjy1Xaq6xCbXXaL.jpg",
+      "https://sc04.alicdn.com/kf/HTB1CTDzg_dYBeNkSmLyq6xfnVXal.jpg",
+      "https://sc04.alicdn.com/kf/HTB1Cj03pCtYBeNjSspaq6yOOFXal.jpg",
+    ],
+  },
+  "canape-modulable-pouf": {
+    category: "canapes",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hac5f77f9ba9e4fdd81b97af9d9689b8cQ.png",
+      "https://sc04.alicdn.com/kf/Hce78b9a03c97467fbe6df53ebecc8ab0j.png",
+      "https://sc04.alicdn.com/kf/H6b1d65b8b05043a3baf0bb70ea05b1f0G.png",
+    ],
+  },
+  "canape-meridienne-bleu": {
+    category: "canapes",
+    collection: "douceur-couleur",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hb55ae468cf2b4cf0ab6ce9eb17c29b01G.png",
+      "https://sc04.alicdn.com/kf/H8ecac838a07b479b8819f42c5535e004N.png",
+      "https://sc04.alicdn.com/kf/Hcf9ed97665e844eb8c545730715d2049I.png",
+    ],
+  },
+  "canape-courbe-vert": {
+    category: "canapes",
+    collection: "reception",
+    coverPosition: "80% 50%",
+    photos: [
+      "https://sc04.alicdn.com/kf/H753591b5d0b34641aef83625b51c4658F.jpg",
+    ],
+  },
+  "canape-courbe-terracotta": {
+    category: "canapes",
+    collection: "reception",
+    coverPosition: "80% 50%",
+    photos: [
+      "https://sc04.alicdn.com/kf/Hd2ae0744e48a4ea5b3ab315c38ab3810o.jpg",
+    ],
+  },
+};
+
+/** Applies the layout to a piece (seed or already stored). */
+export function withLayout(product: Product): Product {
+  const layout = catalogueLayout[product.id];
+  if (!layout) return product;
+  return {
+    ...product,
+    ...layout.fix,
+    category: layout.category,
+    collection: layout.collection,
+    images: layout.photos,
+    ...(layout.coverPosition ? { coverPosition: layout.coverPosition } : {}),
+  };
+}
 
 /** Applies the layout to the seed pieces, and sorts them by department. */
 function arrange(products: Product[]): Product[] {
   const order = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
-  return products
-    .map((product) => {
-      const layout = catalogueLayout[product.id];
-      if (!layout) return product;
-      const kept = product.images.filter((_, index) => !layout.drop?.includes(index));
-      const cover = product.images[layout.cover ?? 0];
-      const images = cover && kept.includes(cover) ? [cover, ...kept.filter((image) => image !== cover)] : kept;
-      return { ...product, category: layout.category, collection: layout.collection, images, ...(layout.coverPosition ? { coverPosition: layout.coverPosition } : {}) };
-    })
-    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  return products.map(withLayout).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }
