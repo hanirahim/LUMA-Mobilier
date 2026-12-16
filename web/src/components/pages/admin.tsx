@@ -339,7 +339,79 @@ function AlibabaLink() {
         </Button>
       </form>
       {message ? <p className="mt-3 text-sm text-wood">{message}</p> : null}
+      {status?.authorized ? <AlibabaSearch /> : null}
     </section>
+  );
+}
+
+type SearchHit = { productId: string; title: string; price: string; url: string; image: string };
+
+/** Keyword search with the Alibaba API: shows the products to pick from, nothing is added to the catalogue. */
+function AlibabaSearch() {
+  const { adminFetch } = useStore();
+  const [keyword, setKeyword] = useState("");
+  const [page, setPage] = useState(1);
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [summary, setSummary] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function search(nextPage: number) {
+    setPending(true);
+    setSummary("");
+    const response = await adminFetch("/api/admin/alibaba/search", {
+      method: "POST",
+      body: JSON.stringify({ keyword, page: nextPage, size: 30 }),
+    });
+    const data = await response.json().catch(() => ({}));
+    setPending(false);
+    if (!response.ok) {
+      setHits([]);
+      setSummary(data.error || "La recherche a échoué.");
+      return;
+    }
+    setPage(nextPage);
+    setHits(data.products ?? []);
+    setSummary(`${data.total ?? 0} résultats, page ${data.page ?? nextPage} sur ${data.pageCount || 1}`);
+  }
+
+  return (
+    <div className="mt-6 border-t border-ink/10 pt-4">
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void search(1);
+        }}
+      >
+        <Field label="Rechercher sur Alibaba" value={keyword} onChange={(event) => setKeyword(event.target.value)} className="min-w-64" />
+        <Button type="submit" disabled={pending || !keyword.trim()}>
+          {pending ? "Recherche…" : "Rechercher"}
+        </Button>
+        {hits.length ? (
+          <Button type="button" variant="ghost" disabled={pending} onClick={() => void search(page + 1)}>
+            Page suivante
+          </Button>
+        ) : null}
+      </form>
+      {summary ? <p className="mt-3 text-sm text-ink/60">{summary}</p> : null}
+      {hits.length ? (
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {hits.map((hit) => (
+            <li key={hit.productId} className="flex gap-3 rounded border border-ink/10 p-2 text-sm">
+              {hit.image ? <img src={hit.image} alt="" className="h-16 w-16 flex-none rounded object-cover" /> : null}
+              <div className="min-w-0">
+                <a href={hit.url} target="_blank" rel="noreferrer" className="line-clamp-2 underline">
+                  {hit.title}
+                </a>
+                <p className="text-ink/60">
+                  {hit.price ? `${hit.price} $` : "Prix non indiqué"} · n° {hit.productId}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 

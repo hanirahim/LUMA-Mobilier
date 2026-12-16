@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion, setOrderPayment, setOrderStatus, trackOrder } from "@/lib/commerce";
 import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEvent, uploadReviewPhotos } from "@/lib/mobile-services";
-import { accessTokenOf, alibabaAuthorizeUrl, alibabaStatus, createAlibabaTokens, getAlibabaProduct, needsRefresh, refreshAlibabaTokens } from "@/lib/alibaba";
+import { accessTokenOf, alibabaAuthorizeUrl, alibabaStatus, createAlibabaTokens, getAlibabaProduct, needsRefresh, searchAlibabaProducts, refreshAlibabaTokens } from "@/lib/alibaba";
 import crypto from "crypto";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
@@ -129,6 +129,21 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       guardAdmin(request);
       const product = await getAlibabaProduct(String(input.productId ?? ""), accessTokenOf(await readAtelierDb()));
       return json(product);
+    }
+    if (key === "admin/alibaba/search") {
+      guardAdmin(request);
+      const found = await searchAlibabaProducts(
+        {
+          keyword: String(input.keyword ?? ""),
+          page: Number(input.page ?? 1),
+          size: Number(input.size ?? 20),
+          ...(typeof input.shipToCountry === "string" ? { shipToCountry: input.shipToCountry } : {}),
+          ...(typeof input.currency === "string" ? { currency: input.currency } : {}),
+          ...(typeof input.language === "string" ? { language: input.language } : {}),
+        },
+        accessTokenOf(await readAtelierDb()),
+      );
+      return json(found);
     }
     if (key === "orders/verify") {
       // The cart is checked on Alibaba before the customer pays: listing, colour, stock.
