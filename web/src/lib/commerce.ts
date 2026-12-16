@@ -386,7 +386,10 @@ export function saveProduct(db: Database, input: Product, id?: string) {
   if (!categories.has(input.category)) throw new Error("Choisissez une catégorie.");
 
   const colors = (input.colors ?? [])
-    .map((color) => ({ name: text(color.name, 40), hex: text(color.hex, 20) || "#E7DED1" }))
+    .map((color) => {
+      const image = text(color.image, 400);
+      return { name: text(color.name, 40), hex: text(color.hex, 20) || "#E7DED1", ...(image ? { image } : {}) };
+    })
     .filter((color) => color.name);
   if (!colors.length) throw new Error("Ajoutez au moins une couleur.");
 

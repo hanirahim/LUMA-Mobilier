@@ -67,13 +67,16 @@ function ProductBody({
   const [image, setImage] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
+  const [showColor, setShowColor] = useState(false);
+  const colorImage = product.colors.find((item) => item.name === color)?.image;
   const material = product.materials[0] ?? "";
   const [quantity, setQuantity] = useState(1);
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const price = configuredPrice(product.price);
   const rating = ratingOf(reviews);
-  const active = product.images[image] ?? product.images[0];
+  const viewingColor = showColor && Boolean(colorImage);
+  const active = viewingColor && colorImage ? colorImage : (product.images[image] ?? product.images[0]);
   const disabled = product.availability === "indisponible";
 
   function line() {
@@ -108,10 +111,13 @@ function ProductBody({
                   <button
                     key={`${index}-${src}`}
                     type="button"
-                    onClick={() => setImage(index)}
-                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
+                    onClick={() => {
+                      setImage(index);
+                      setShowColor(false);
+                    }}
+                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image && !viewingColor ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
                     aria-label={`Photo ${index + 1}`}
-                    aria-current={index === image}
+                    aria-current={index === image && !viewingColor}
                   >
                     <Photo src={src} alt="" className="aspect-square bg-white!" sizes="80px" />
                   </button>
@@ -119,9 +125,9 @@ function ProductBody({
               </div>
             ) : null}
             <button type="button" className="relative block flex-1 overflow-hidden rounded-[1.5rem] bg-white text-left ring-1 ring-ink/[0.06]" onClick={() => setZoom(true)} aria-label="Agrandir la photo">
-              <Photo src={active} alt={product.name} priority position={image === 0 ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
+              <Photo src={active} alt={product.name} priority position={image === 0 && !viewingColor ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
               {product.popular ? <span className="absolute left-4 top-4 rounded-full bg-ivory/95 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em]">Best-seller</span> : null}
-              <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{image + 1} / {product.images.length}</span>
+              <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{viewingColor ? color : `${image + 1} / ${product.images.length}`}</span>
             </button>
           </div>
         </div>
@@ -155,10 +161,21 @@ function ProductBody({
                   title={item.name}
                   aria-label={item.name}
                   aria-pressed={color === item.name}
-                  onClick={() => setColor(item.name)}
-                  className={`grid h-10 w-10 place-items-center rounded-full ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`}
+                  onClick={() => {
+                    setColor(item.name);
+                    setShowColor(Boolean(item.image));
+                  }}
+                  className={
+                    item.image
+                      ? `h-16 w-16 overflow-hidden rounded-xl bg-white ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`
+                      : `grid h-10 w-10 place-items-center rounded-full ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`
+                  }
                 >
-                  <span className="h-8 w-8 rounded-full" style={{ backgroundColor: item.hex }} />
+                  {item.image ? (
+                    <Photo src={item.image} alt="" className="aspect-square bg-white!" sizes="64px" />
+                  ) : (
+                    <span className="h-8 w-8 rounded-full" style={{ backgroundColor: item.hex }} />
+                  )}
                 </button>
               ))}
             </div>

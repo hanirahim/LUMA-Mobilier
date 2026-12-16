@@ -8,6 +8,8 @@ export type Availability = "en_stock" | "sur_commande" | "indisponible";
 export type ProductColor = {
   name: string;
   hex: string;
+  /** Photo of this colour, from the supplier's listing: shown as the swatch and in the gallery when chosen. */
+  image?: string;
 };
 
 export type Product = {

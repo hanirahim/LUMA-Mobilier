@@ -7037,6 +7037,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "fauteuil-repas-noyer": {
     category: "chaises",
     collection: "douceur-couleur",
+    fix: { colors: [{ name: "Cognac", hex: "#9A6A48", image: "https://sc04.alicdn.com/kf/H685472e13e104b54ab9871871305535bX.jpg" }, { name: "Taupe", hex: "#A89886", image: "https://sc04.alicdn.com/kf/Hb6b171a19ba44ae68fa74c520e80af34K.jpg" }, { name: "Noir", hex: "#2A2A2A", image: "https://sc04.alicdn.com/kf/Ha8277641e9b2403186621beb71ea6e6bp.jpg" }, { name: "Gris anthracite", hex: "#55575A", image: "https://sc04.alicdn.com/kf/H95e5afc7731f4ac1aed82c6d426ddbd5b.jpg" }], materials: ["Bois massif", "Similicuir"] },
     photos: [
       "https://sc04.alicdn.com/kf/Hda284404bba843e0ab1ffa93f82b9ab5J.jpg",
       "https://sc04.alicdn.com/kf/H657a2067e3aa4f95bc2a6aad25dce3ca3.jpg",
@@ -7048,6 +7049,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-cannage-lin": {
     category: "chaises",
     collection: "bois-nature",
+    fix: { colors: [{ name: "Noyer", hex: "#5A3B28", image: "https://sc04.alicdn.com/kf/H042f05da17204fd2942532fe9a5921a9t.jpg" }, { name: "Chêne naturel", hex: "#C39A63", image: "https://sc04.alicdn.com/kf/H8e87d50bebd64f79bdb3e2dd94133395i.jpg" }, { name: "Noir", hex: "#222222", image: "https://sc04.alicdn.com/kf/Hb6cb2e0719614194b05fd1a5e4136d79n.jpg" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Hb112cf2339854b36abf9f3cd196b0b175.jpg",
       "https://sc04.alicdn.com/kf/Hb9aebae5fa654954af603bef9f3a2e48a.jpg",
@@ -7059,6 +7061,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-nordique-frene": {
     category: "chaises",
     collection: "bois-nature",
+    fix: { colors: [{ name: "Frêne naturel", hex: "#C8A27A" }, { name: "Noyer", hex: "#6B4A33" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H247503f082264a809bf3ac5e606e218f6.png",
       "https://sc04.alicdn.com/kf/Hb24173eb60974229a21b96637930941aX.jpg",
@@ -7077,6 +7080,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-bistrot-croisee": {
     category: "chaises",
     collection: "reception",
+    fix: { colors: [{ name: "Bois naturel", hex: "#B98A5E" }, { name: "Blanc", hex: "#F4F2EE" }, { name: "Noir", hex: "#1F1F1F" }, { name: "Doré", hex: "#C8A45C" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Hace6149add834d8a81635adb90529d798.jpeg",
       "https://sc04.alicdn.com/kf/Hd4245a2c305140e3a7719d02994f3324F.png",
@@ -7085,6 +7089,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-rotin-retro": {
     category: "chaises",
     collection: "reception",
+    fix: { colors: [{ name: "Bois naturel", hex: "#B98A5E" }, { name: "Blanc", hex: "#F4F2EE" }, { name: "Noir", hex: "#1F1F1F" }, { name: "Doré", hex: "#C8A45C" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H573747851e0a490c9debd09d28f56653e.jpg",
       "https://sc04.alicdn.com/kf/H42091c6879c140e9884d7a58b65eeb43f.jpg",
@@ -7094,7 +7099,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-louis-campagne": {
     category: "chaises",
     collection: "reception",
-    fix: { description: "Dossier en rotin tressé, assise rembourrée et bois massif : le charme d’une chaise de campagne française." },
+    fix: { description: "Dossier en rotin tressé, assise rembourrée et bois massif : le charme d’une chaise de campagne française.", colors: [{ name: "Bois naturel", hex: "#B98A5E" }, { name: "Blanc", hex: "#F4F2EE" }, { name: "Noir", hex: "#1F1F1F" }, { name: "Doré", hex: "#C8A45C" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Ha6beaf28917c4198b8ced0690c150d66I.jpg",
       "https://sc04.alicdn.com/kf/Hf506588fb1f54b0195fde5a5e1c954efg.jpeg",
@@ -7104,6 +7109,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "chaise-galbee-doree": {
     category: "chaises",
     collection: "reception",
+    fix: { colors: [{ name: "Gris anthracite", hex: "#6B6D70", image: "https://sc04.alicdn.com/kf/H0fe5b182f0874ee8a323a2ca475a4859v.jpg" }, { name: "Crème et orange", hex: "#E9E2D6", image: "https://sc04.alicdn.com/kf/Hbd10163bfb8045f9ac9f46f0c9e59a30Q.jpg" }, { name: "Gris clair", hex: "#B9BBBD", image: "https://sc04.alicdn.com/kf/Hb92201bd542447ed8a8bc512dfad21dbv.jpg" }, { name: "Crème", hex: "#EEE8DE", image: "https://sc04.alicdn.com/kf/H398e959dd59d4c229c27a5a985c6890bg.jpg" }, { name: "Caramel", hex: "#B07A4E", image: "https://sc04.alicdn.com/kf/Hdc4efaca75e94ce79f3bbe6a43ee75caL.jpg" }, { name: "Taupe et marron", hex: "#8E6A55", image: "https://sc04.alicdn.com/kf/H87f6a498fe224a7384d9614ecdb8f6810.jpg" }, { name: "Rose poudré", hex: "#D8BFB2", image: "https://sc04.alicdn.com/kf/H0e2cdb0764d3449aa1546bc07ed8c0a1r.jpg" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H1966e43552764d9eae7c3d161fe0431bV.jpg",
       "https://sc04.alicdn.com/kf/H807cbd9e212348c19c9e7350a148e6e0V.jpg",
@@ -7115,6 +7121,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "fauteuil-agneau": {
     category: "fauteuils",
     collection: "douceur-couleur",
+    fix: { colors: [{ name: "Blanc cassé", hex: "#F0EBE1", image: "https://sc04.alicdn.com/kf/H0a873f07c6444dc48194d5f749e0fc79S.jpg" }, { name: "Noir", hex: "#2B2B2B", image: "https://sc04.alicdn.com/kf/Ha0d22550576a45968cd2c6651d10e82bK.jpg" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Hd37055ba91e742048c21bb1f745091ccu.jpg",
       "https://sc04.alicdn.com/kf/H68bfd4aa66a1419cabe2cc3018ad7e6cD.jpg",
@@ -7125,6 +7132,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "fauteuil-lounge-bois": {
     category: "fauteuils",
     collection: "bois-nature",
+    fix: { colors: [{ name: "Vert kaki", hex: "#5F6B45", image: "https://sc04.alicdn.com/kf/H84dfb6ac7a3c425580c442786b295c78Y.jpg" }, { name: "Ardoise", hex: "#5A6068", image: "https://sc04.alicdn.com/kf/H8cf84f81aa304ad78a8b5b75802857087.jpg" }, { name: "Marron", hex: "#6B4A33", image: "https://sc04.alicdn.com/kf/H81bc1744a46f4dcca9ffe961deadd205I.jpg" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H2fbf3a335861473fb4318817f2ba3ab7c.jpg",
       "https://sc04.alicdn.com/kf/H3d6da27d5525434087beb05d36601d8az.jpg",
@@ -7148,6 +7156,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "tabouret-cuir-italien": {
     category: "tabourets",
     collection: "douceur-couleur",
+    fix: { colors: [{ name: "Taupe", hex: "#A39684", image: "https://sc04.alicdn.com/kf/Hf6c4d389c6044b7798f0a3f9994cb47eO.jpg" }, { name: "Gris perle", hex: "#CFCBC4", image: "https://sc04.alicdn.com/kf/Hc51d0a9e94ea4ff3a6909bfa1edce437c.jpg" }, { name: "Gris", hex: "#8D9093", image: "https://sc04.alicdn.com/kf/H9f97e823d29b42f19f8e8a5f25110ae1r.jpg" }, { name: "Noir", hex: "#2E2E30", image: "https://sc04.alicdn.com/kf/H52ad0e387d5349f38089b7df755d35d02.jpg" }, { name: "Orange", hex: "#D9772F", image: "https://sc04.alicdn.com/kf/H0b2272528bbc4168abb487b913f678046.jpg" }, { name: "Bleu", hex: "#3F4F8C", image: "https://sc04.alicdn.com/kf/H5d554c9fc59048bc82983bd27e997dceW.jpg" }, { name: "Vert sauge", hex: "#A7B08A", image: "https://sc04.alicdn.com/kf/Hbd295f82626f46a094a04cfcac0654b7e.jpg" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Hc20b3508a1964aa8adfd8f180d8dda4bd.jpg",
       "https://sc04.alicdn.com/kf/H06ae6c4b1f1f46d5b235bc7f09dae86dx.jpg",
@@ -7158,7 +7167,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "tabouret-vintage-bois": {
     category: "tabourets",
     collection: "douceur-couleur",
-    fix: { name: "Tabouret Bouclé noir", description: "Assise et dossier en bouclé noir sur un piétement fin : le tabouret de bar sculptural.", colors: [{ name: "Noir", hex: "#1F1F1F" }], materials: ["Bois massif", "Tissu bouclé"] },
+    fix: { name: "Tabouret Jacquard", description: "Assise et dossier en tissu jacquard à motifs sur un piétement en bois massif noir ou noyer : le tabouret de bar sculptural.", colors: [{ name: "Jacquard noir, cadre noir", hex: "#2E2E2E", image: "https://sc04.alicdn.com/kf/He9ce2b48ddcd467cb8f7aae7773395144.jpg" }, { name: "Jacquard pin, cadre noir", hex: "#6B6440", image: "https://sc04.alicdn.com/kf/H5709f80475b04aed9c835651097e8eedR.jpg" }, { name: "Jacquard tigre, cadre noir", hex: "#7A5A2E", image: "https://sc04.alicdn.com/kf/H8a59986cb900400b8295e5816c31c309v.jpg" }, { name: "Jacquard noir, cadre noyer", hex: "#3A2E28", image: "https://sc04.alicdn.com/kf/H4811d50e086c434d902c4bd8fe1a7c78u.jpg" }, { name: "Jacquard pin, cadre noyer", hex: "#6B5A3A", image: "https://sc04.alicdn.com/kf/Ha41ae0320d764c46b4a0cac57eab1d67b.jpg" }, { name: "Jacquard érable, cadre noyer", hex: "#CFC6B3", image: "https://sc04.alicdn.com/kf/H07ec245e9ab24bf28e8d32b4341f0202e.jpg" }, { name: "Jacquard tigre, cadre noyer", hex: "#8A6A3E", image: "https://sc04.alicdn.com/kf/Hf743aba3b4544478a6e23b517b1772eel.jpg" }], materials: ["Bois massif", "Tissu jacquard"] },
     photos: [
       "https://sc04.alicdn.com/kf/H04c684b277c44dd28e23f0ad7ee63b08g.jpg",
       "https://sc04.alicdn.com/kf/H033ad621af384612b23e036f75e74ee3x.jpg",
@@ -7168,6 +7177,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-cannage-chene": {
     category: "canapes",
     collection: "bois-nature",
+    fix: { colors: [{ name: "Crème", hex: "#EFE6D6" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H3085fee3861d4114a05f53b6829fa6f2C.jpg",
       "https://sc04.alicdn.com/kf/Hbea85dd6d8924781a754ca9048a98d880.jpg",
@@ -7176,6 +7186,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-jardin-corde": {
     category: "canapes",
     collection: "bois-nature",
+    fix: { description: "Rotin tressé et coussins épais, pour la terrasse ou le balcon.", colors: [{ name: "Rotin naturel, coussins écrus", hex: "#C8A97A" }, { name: "Rotin brun, coussins gris", hex: "#5B4636" }] },
     photos: [
       "https://sc04.alicdn.com/kf/H26cfcbc07748452e99cc6a5ec9017f1cE.jpg",
       "https://sc04.alicdn.com/kf/Hef0c11c48eb549a28a25b4aa2f29cee1J.jpg",
@@ -7202,6 +7213,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-meridienne-bleu": {
     category: "canapes",
     collection: "douceur-couleur",
+    fix: { colors: [{ name: "Bleu canard", hex: "#1E8A8A" }, { name: "Bleu ciel", hex: "#8FB4C9" }, { name: "Gris", hex: "#6E7073" }] },
     photos: [
       "https://sc04.alicdn.com/kf/Hb55ae468cf2b4cf0ab6ce9eb17c29b01G.png",
       "https://sc04.alicdn.com/kf/H8ecac838a07b479b8819f42c5535e004N.png",
@@ -7211,6 +7223,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-courbe-vert": {
     category: "canapes",
     collection: "reception",
+    fix: { description: "Velours vert, dossier tout en courbes et pieds en acier inoxydable : la pièce forte du salon.", colors: [{ name: "Vert émeraude", hex: "#1F6B52" }, { name: "Rose poudré", hex: "#D9B2A9" }, { name: "Blanc", hex: "#F4F2EE" }] },
     coverPosition: "80% 50%",
     photos: [
       "https://sc04.alicdn.com/kf/H753591b5d0b34641aef83625b51c4658F.jpg",
@@ -7219,6 +7232,7 @@ export const catalogueLayout: Record<string, Layout> = {
   "canape-courbe-terracotta": {
     category: "canapes",
     collection: "reception",
+    fix: { colors: [{ name: "Terracotta", hex: "#B5652E" }, { name: "Jaune moutarde", hex: "#D1A43C" }, { name: "Blanc", hex: "#F4F2EE" }] },
     coverPosition: "80% 50%",
     photos: [
       "https://sc04.alicdn.com/kf/Hd2ae0744e48a4ea5b3ab315c38ab3810o.jpg",
