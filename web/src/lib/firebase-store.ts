@@ -7,7 +7,7 @@ import type { Database, Product } from "./types";
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 const CATEGORY_ORDER = ["chaises", "tables", "canapes", "tabourets", "lits"];
 

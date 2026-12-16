@@ -322,7 +322,7 @@ export function AdminProducts() {
               variant="ghost"
               onClick={async () => {
                 const answer = window.prompt(
-                  "Retirer toutes les pièces du catalogue, sauf la sélection de chaises tendance ? Une copie est gardée dans la base. Tapez VIDER pour confirmer.",
+                  "Retirer toutes les pièces du catalogue, sauf la sélection de chaises et canapés tendance ? Une copie est gardée dans la base. Tapez VIDER pour confirmer.",
                 );
                 if (answer?.trim().toUpperCase() !== "VIDER") return;
                 const response = await adminFetch("/api/admin/products/clear", {

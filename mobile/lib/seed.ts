@@ -965,6 +965,13 @@ export function createSeed(): Database {
       image: photo("1503602642458-232111445657"),
     },
     {
+      id: "canapes",
+      name: "Canapés",
+      tagline: "Le salon, autour d'une assise.",
+      description: "Canapés d'angle, deux et trois places, courbes en velours et cannage.",
+      image: "https://sc04.alicdn.com/kf/H753591b5d0b34641aef83625b51c4658F.jpg",
+    },
+    {
       id: "lits",
       name: "Lits",
       tagline: "Des chambres qui respirent.",
@@ -2895,7 +2902,765 @@ export function createSeed(): Database {
       }
     }
   ];
-  const catalog: Product[] = trendChairs;
+  // 2026-12-16 : canapés tendance (courbes en velours, cannage, angle profond, modulable, extérieur tressé),
+  // chez les mêmes trois fournisseurs.
+  const trendSofas: Product[] = [
+    {
+      "id": "canape-cannage-chene",
+      "slug": "canape-cannage-chene",
+      "name": "Canapé Cannage",
+      "category": "canapes",
+      "price": 1940,
+      "rentPerDay": 0,
+      "description": "Bois massif, joues en cannage et coussins moelleux : le canapé trois places aux matières naturelles.",
+      "details": "Fiche publiée : Canapé moderne haut de gamme en tissu rembourré avec dossier en bois pour salon et hôtel.",
+      "dimensions": {
+        "largeur": 200,
+        "hauteur": 64,
+        "profondeur": 100
+      },
+      "materials": [
+        "Bois massif",
+        "Rotin",
+        "Tissu"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Bois"
+        },
+        {
+          "name": "Application",
+          "value": "Appartement, Chambre, Hall, Hôtel, Salon, Villa"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Confortable, Durable, Écologique"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixe"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Chine"
+        },
+        {
+          "name": "Rembourrage",
+          "value": "Mousse"
+        },
+        {
+          "name": "Revêtement",
+          "value": "Tissu"
+        },
+        {
+          "name": "Dossier",
+          "value": "Coussins"
+        },
+        {
+          "name": "Matériau des pieds",
+          "value": "Fer"
+        },
+        {
+          "name": "Style de bras",
+          "value": "Droit"
+        },
+        {
+          "name": "Taille",
+          "value": "200*100*64CM, 94*94*64CM, 92* 100*64CM, 95*90*37CM, 100*100*64CM, 292* 100*64CM"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        },
+        {
+          "name": "Noyer",
+          "hex": "#6B4A33"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hab3427d78b6f460ab97443890984f7b7j.jpg",
+        "https://sc04.alicdn.com/kf/H3085fee3861d4114a05f53b6829fa6f2C.jpg",
+        "https://sc04.alicdn.com/kf/Hbea85dd6d8924781a754ca9048a98d880.jpg",
+        "https://sc04.alicdn.com/kf/H7e6ffb7daba7497aae7cd7487be3c4a0i.jpg",
+        "https://sc04.alicdn.com/kf/Hed23cdd94d224e61968896172b33028d3.jpg",
+        "https://sc04.alicdn.com/kf/H31b4f9eb0c02402cb0925e7104ee10e8U.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1602037575103.html",
+        "productId": "1602037575103",
+        "subject": "Canapé moderne haut de gamme en tissu rembourré avec dossier en bois pour salon et hôtel",
+        "wholesale": "410,10-473,20 € / pièce",
+        "purchase": 473.2,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-jardin-corde",
+      "slug": "canape-jardin-corde",
+      "name": "Canapé de jardin Tressé",
+      "category": "canapes",
+      "price": 1410,
+      "rentPerDay": 0,
+      "description": "Assise tressée façon corde et coussins épais, pour la terrasse ou le balcon.",
+      "details": "Fiche publiée : Canapé d'extérieur en rotin, chaise de jardin, canapé en rotin pour deux ou trois personnes, canapé en rotin tressé pour balcon, combinaison de canapés en rotin.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Rotin tressé",
+        "Métal",
+        "Tissu d’extérieur"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Fonte"
+        },
+        {
+          "name": "Application",
+          "value": "Salle à manger, Extérieur, Parc, Cour"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Plié",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Rangement"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Set de jardin"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Meubles d'extérieur"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Bois naturel",
+          "hex": "#B98A5E"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hb7a775e78a8b439f959524613123bccf2.jpg",
+        "https://sc04.alicdn.com/kf/Hef0c11c48eb549a28a25b4aa2f29cee1J.jpg",
+        "https://sc04.alicdn.com/kf/H82ba08029baf44de982037e82a3af68fk.jpg",
+        "https://sc04.alicdn.com/kf/Ha1815ce9d5694e78b22bb7d5b27b7e06c.jpg",
+        "https://sc04.alicdn.com/kf/H26cfcbc07748452e99cc6a5ec9017f1cE.jpg",
+        "https://sc04.alicdn.com/kf/Hecf658e7cce7431d81cb8ceb2694f0f2W.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Tongshen Furniture",
+          "storeUrl": "https://tosenfurnishing.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601797101049.html",
+        "productId": "1601797101049",
+        "subject": "Canapé d'extérieur en rotin, chaise de jardin, canapé en rotin pour deux ou trois personnes, canapé en rotin tressé pour balcon, combinaison de canapés en rotin",
+        "wholesale": "242,13-275,60 € / pièce",
+        "purchase": 275.6,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-angle-gris",
+      "slug": "canape-angle-gris",
+      "name": "Canapé d'angle Nuage",
+      "category": "canapes",
+      "price": 1480,
+      "rentPerDay": 0,
+      "description": "Grand angle profond en tissu gris, pour s’installer à plusieurs.",
+      "details": "Fiche publiée : Meubles modernes de canapé type L, ensemble composé de tissu, pour salon.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Tissu"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu, Chine"
+        },
+        {
+          "name": "Type",
+          "value": "Meubles De salon"
+        },
+        {
+          "name": "Apparence",
+          "value": "Moderne"
+        },
+        {
+          "name": "Couleur",
+          "value": "Sur demande, En option"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Accueil, hôtel, salon, café"
+        },
+        {
+          "name": "Style",
+          "value": "À la mode"
+        },
+        {
+          "name": "Taille",
+          "value": "En option"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Gris",
+          "hex": "#9A9A96"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/HTB1CTDzg_dYBeNkSmLyq6xfnVXal.jpg",
+        "https://sc04.alicdn.com/kf/HTB1Cj03pCtYBeNjSspaq6yOOFXal.jpg",
+        "https://sc04.alicdn.com/kf/HTB1.fRhpqmWBuNjy1Xaq6xCbXXaL.jpg",
+        "https://sc04.alicdn.com/kf/HTB1SxbegZuYBuNkSmRyq6AA3pXa0.jpg",
+        "https://sc04.alicdn.com/kf/HTB1Kr7npXuWBuNjSszbq6AS7FXai.jpg",
+        "https://sc04.alicdn.com/kf/HTB1A7XQpCBYBeNjy0Feq6znmFXaK.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_60756253993.html",
+        "productId": "60756253993",
+        "subject": "Meubles modernes de canapé type L, ensemble composé de tissu, pour salon",
+        "wholesale": "169,26-300,90 € / pièce",
+        "purchase": 300.9,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-modulable-pouf",
+      "slug": "canape-modulable-pouf",
+      "name": "Canapé Modulable et pouf",
+      "category": "canapes",
+      "price": 1360,
+      "rentPerDay": 0,
+      "description": "Lignes nordiques, pieds en bois et pouf assorti, en jaune moutarde ou bleu nuit.",
+      "details": "Fiche publiée : Canapé modulable en tissu pour salon, style nordique moderne, à prix abordable.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Tissu",
+        "Bois"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixe"
+        },
+        {
+          "name": "Modèle",
+          "value": "Canapé"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Sofa de salle de séjour"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Modèle régional",
+          "value": "Style européen"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Jaune moutarde",
+          "hex": "#D1A43C"
+        },
+        {
+          "name": "Bleu nuit",
+          "hex": "#2C3A57"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hac5f77f9ba9e4fdd81b97af9d9689b8cQ.png",
+        "https://sc04.alicdn.com/kf/Hce78b9a03c97467fbe6df53ebecc8ab0j.png",
+        "https://sc04.alicdn.com/kf/H6b1d65b8b05043a3baf0bb70ea05b1f0G.png",
+        "https://sc04.alicdn.com/kf/H94ca3fb0c94048b5aefdf7d73aa579067.png",
+        "https://sc04.alicdn.com/kf/H61c33380179443eb83381c2b2e642f2cR.png",
+        "https://sc04.alicdn.com/kf/Hdd456c1073664202b7790a6f649887726.png"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1600308364929.html",
+        "productId": "1600308364929",
+        "subject": "Canapé modulable en tissu pour salon, style nordique moderne, à prix abordable",
+        "wholesale": "93,10-253,89 € / pièce",
+        "purchase": 253.89,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-meridienne-bleu",
+      "slug": "canape-meridienne-bleu",
+      "name": "Canapé Méridienne",
+      "category": "canapes",
+      "price": 1360,
+      "rentPerDay": 0,
+      "description": "Méridienne en tissu bleu canard, coussins généreux et petits pieds noirs.",
+      "details": "Fiche publiée : Canapé en tissu moderne de Style nordique, meubles de maison en tissu, en coupe, populaire, pour salon.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Tissu"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Bureau à la maison, Salon"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Moderne"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixe"
+        },
+        {
+          "name": "Modèle",
+          "value": "Canapé"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Jiangsu"
+        },
+        {
+          "name": "Utilisation spécifique",
+          "value": "Sofa de salle de séjour"
+        },
+        {
+          "name": "Utilisation Générale",
+          "value": "Mobilier maison"
+        },
+        {
+          "name": "Modèle régional",
+          "value": "Style européen"
+        },
+        {
+          "name": "Aspect",
+          "value": "Moderne"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Bleu canard",
+          "hex": "#1E8A8A"
+        },
+        {
+          "name": "Gris",
+          "hex": "#9A9A96"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hb55ae468cf2b4cf0ab6ce9eb17c29b01G.png",
+        "https://sc04.alicdn.com/kf/Hcf9ed97665e844eb8c545730715d2049I.png",
+        "https://sc04.alicdn.com/kf/H9166fdb9534543e5a49e98d907606ed4c.png",
+        "https://sc04.alicdn.com/kf/H8ecac838a07b479b8819f42c5535e004N.png",
+        "https://sc04.alicdn.com/kf/H9f268268726740e7964ff32fa212119dq.png",
+        "https://sc04.alicdn.com/kf/H2aaf0c0b6b554e1badab116427bfff640.png"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Wuxi Ideal Furniture",
+          "storeUrl": "https://idealfurniture.en.alibaba.com/",
+          "origin": "Jiangsu, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1600310720868.html",
+        "productId": "1600310720868",
+        "subject": "Canapé en tissu moderne de Style nordique, meubles de maison en tissu, en coupe, populaire, pour salon",
+        "wholesale": "93,10-253,89 € / pièce",
+        "purchase": 253.89,
+        "transport": 260,
+        "moq": 1
+      }
+    },
+    {
+      "id": "canape-courbe-vert",
+      "slug": "canape-courbe-vert",
+      "name": "Canapé Courbe velours vert",
+      "category": "canapes",
+      "price": 1430,
+      "rentPerDay": 0,
+      "description": "Velours vert, dossier tout en courbes et base en acier doré : la pièce forte du salon.",
+      "details": "Fiche publiée : Meubles de mariage Offre Spéciale décoration de la maison canapé en acier inoxydable mariée et marié ensemble de canapé vert meubles pour fête événement hôtel.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Velours",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable, Acier inoxydable/tissu"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Durable"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixe"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Matériau des pieds",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Couleur du cadre",
+          "value": "Blanc"
+        },
+        {
+          "name": "Couleurs disponibles",
+          "value": "Blanc, rouge, rose, vert, orange, jaune et ainsi de suite"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mariage, événement, banquet, salon, hôtel"
+        },
+        {
+          "name": "Taille",
+          "value": "Sur mesure"
+        },
+        {
+          "name": "Garantie Qualité",
+          "value": "5 années"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Vert émeraude",
+          "hex": "#1F6B52"
+        },
+        {
+          "name": "Rose poudré",
+          "hex": "#D9B2A9"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/H753591b5d0b34641aef83625b51c4658F.jpg",
+        "https://sc04.alicdn.com/kf/H476c656a75a642488f99ae71b8d64437n.jpg",
+        "https://sc04.alicdn.com/kf/H524eb6f3a017462c94eca5cc05c429b64.jpg",
+        "https://sc04.alicdn.com/kf/H562b4a33145941d7b6ff0f2aadad0b45B.jpg",
+        "https://sc04.alicdn.com/kf/H9037d9a6aadd4c17a38684c8635dfbbf1.jpg",
+        "https://sc04.alicdn.com/kf/H85064f9a76774017bf606517e9fdf2ecS.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": true,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Sino Perfect Furniture",
+          "storeUrl": "https://sinoperfect.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601363974237.html",
+        "productId": "1601363974237",
+        "subject": "Meubles de mariage Offre Spéciale décoration de la maison canapé en acier inoxydable mariée et marié ensemble de canapé vert meubles pour fête événement hôtel",
+        "wholesale": "141,05-282,10 € / pièce",
+        "purchase": 282.1,
+        "transport": 260,
+        "moq": 2
+      }
+    },
+    {
+      "id": "canape-courbe-terracotta",
+      "slug": "canape-courbe-terracotta",
+      "name": "Canapé Courbe terracotta",
+      "category": "canapes",
+      "price": 1430,
+      "rentPerDay": 0,
+      "description": "Velours terracotta et lignes arrondies, une touche chaude et rétro.",
+      "details": "Fiche publiée : Ensemble de canapés en velours orange pour mariés, avec pieds en acier inoxydable — mobilier d’intérieur très demandé pour la décoration de mariage, les hôtels, les événements et les fêtes.",
+      "dimensions": {
+        "largeur": 0,
+        "hauteur": 0,
+        "profondeur": 0
+      },
+      "materials": [
+        "Velours",
+        "Acier inoxydable"
+      ],
+      "specs": [
+        {
+          "name": "Matériel",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Application",
+          "value": "Salon, Hôtel"
+        },
+        {
+          "name": "Dispositif",
+          "value": "Écologique, Durable"
+        },
+        {
+          "name": "Style de conception",
+          "value": "Moderne"
+        },
+        {
+          "name": "Gonflable",
+          "value": "Non"
+        },
+        {
+          "name": "Type de canapé",
+          "value": "Fixe"
+        },
+        {
+          "name": "Point d'origine",
+          "value": "Guangdong, Chine"
+        },
+        {
+          "name": "Matériau des pieds",
+          "value": "Acier inoxydable"
+        },
+        {
+          "name": "Couleur de la structure",
+          "value": "Blanc"
+        },
+        {
+          "name": "Matériau",
+          "value": "Acier inoxydable / tissu"
+        },
+        {
+          "name": "Couleurs disponibles",
+          "value": "Blanc, rouge, rose, vert, orange, jaune et autres"
+        },
+        {
+          "name": "Utilisation",
+          "value": "Mariage, événement, banquet, salon, hôtel"
+        },
+        {
+          "name": "Garantie de qualité",
+          "value": "5 ans"
+        },
+        {
+          "name": "Taille",
+          "value": "Sur mesure"
+        }
+      ],
+      "colors": [
+        {
+          "name": "Terracotta",
+          "hex": "#B5652E"
+        },
+        {
+          "name": "Jaune moutarde",
+          "hex": "#D1A43C"
+        },
+        {
+          "name": "Crème",
+          "hex": "#EFE6D6"
+        }
+      ],
+      "images": [
+        "https://sc04.alicdn.com/kf/Hd2ae0744e48a4ea5b3ab315c38ab3810o.jpg",
+        "https://sc04.alicdn.com/kf/Hf0913f184139436cb366d706bc1b60923.jpg",
+        "https://sc04.alicdn.com/kf/H74d229e6f12d44fa9a244d9200938bf1B.jpg",
+        "https://sc04.alicdn.com/kf/Hfa974227083841e0a900d68385bb5d86j.jpg",
+        "https://sc04.alicdn.com/kf/H3b7042f4b23843209bb4dcecfbf3b9266.jpg",
+        "https://sc04.alicdn.com/kf/H167322317e4540be9624161189de3138K.jpg"
+      ],
+      "availability": "sur_commande",
+      "stock": 0,
+      "popular": false,
+      "isNew": true,
+      "source": {
+        "marketplace": "Alibaba",
+        "supplier": {
+          "name": "Foshan Sino Perfect Furniture",
+          "storeUrl": "https://sinoperfect.en.alibaba.com/",
+          "origin": "Guangdong, Chine"
+        },
+        "url": "https://www.alibaba.com/product-detail/x_1601363988061.html",
+        "productId": "1601363988061",
+        "subject": "Ensemble de canapés en velours orange pour mariés, avec pieds en acier inoxydable — mobilier d’intérieur très demandé pour la décoration de mariage, les hôtels, les événements et les fêtes",
+        "wholesale": "141,05-282,10 € / pièce",
+        "purchase": 282.1,
+        "transport": 260,
+        "moq": 2
+      }
+    }
+  ];
+  const catalog: Product[] = [...trendChairs, ...trendSofas];
   const ids = new Set(catalog.map((product) => product.id));
 
   return {
