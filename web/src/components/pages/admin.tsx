@@ -91,7 +91,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
       <div className="px-5 py-8 md:px-10">
-        {adminData ? children : <p className="font-serif text-3xl">Ouverture de l'atelier…</p>}
+        {adminData ? children : <p className="font-serif text-3xl">Ouverture de l’atelier…</p>}
       </div>
     </div>
   );
@@ -113,7 +113,16 @@ export function AdminHome() {
       sales.set(item.productId, current);
     }
   }
-  const stats = adminData.products
+  const stats: {
+    id: string;
+    name: string;
+    category: string;
+    quantity: number;
+    revenue: number;
+    orders: number;
+    purchase: number | undefined;
+    stock: number | null;
+  }[] = adminData.products
     .map((product) => {
       const sold = sales.get(product.id);
       return {
@@ -173,7 +182,7 @@ export function AdminHome() {
       <AlibabaLink />
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Statistiques</h2>
-        <p className="mt-2 text-sm font-light text-ink/60">Ventes des commandes confirmées. Les commandes annulées ne sont pas comptées. Le total du prix d'achat est le coût des pièces vendues.</p>
+        <p className="mt-2 text-sm font-light text-ink/60">Ventes des commandes confirmées. Les commandes annulées ne sont pas comptées. Le total du prix d’achat est le coût des pièces vendues.</p>
         <div className="mt-4 overflow-auto">
           <table className="w-full min-w-[52rem] text-left text-sm">
             <thead className="text-xs uppercase tracking-[0.14em] text-ink/45">
@@ -182,8 +191,8 @@ export function AdminHome() {
                 <th className="font-normal">Catégorie</th>
                 <th className="font-normal">Commandes</th>
                 <th className="font-normal">Vendues</th>
-                <th className="font-normal">Chiffre d'affaires</th>
-                <th className="font-normal">Prix d'achat</th>
+                <th className="font-normal">Chiffre d’affaires</th>
+                <th className="font-normal">Prix d’achat</th>
                 <th className="font-normal">Stock</th>
               </tr>
             </thead>
@@ -316,7 +325,7 @@ export function AdminProducts() {
               <th className="font-normal">Fournisseur</th>
               <th className="font-normal">Catégorie</th>
               <th className="font-normal">Prix</th>
-              <th className="font-normal">Prix d'achat</th>
+              <th className="font-normal">Prix d’achat</th>
               <th className="font-normal">Stock</th>
               <th className="font-normal">Disponibilité</th>
               <th />
@@ -367,9 +376,11 @@ export function AdminProducts() {
 export function AdminCategories() {
   const { adminData, adminFetch, refreshAdmin, refreshCatalog, toast } = useStore();
   const [drafts, setDrafts] = useState(adminData?.categories ?? []);
-  useEffect(() => {
-    if (adminData) setDrafts(adminData.categories);
-  }, [adminData]);
+  const [source, setSource] = useState(adminData);
+  if (adminData && adminData !== source) {
+    setSource(adminData);
+    setDrafts(adminData.categories);
+  }
   if (!adminData) return null;
   return (
     <div>
@@ -448,7 +459,7 @@ export function AdminStocks() {
             <tr>
               <th className="py-3 font-normal">Pièce</th>
               <th className="font-normal">Prix</th>
-              <th className="font-normal">Prix d'achat</th>
+              <th className="font-normal">Prix d’achat</th>
               <th className="font-normal">Stock</th>
               <th className="font-normal">Disponibilité</th>
             </tr>

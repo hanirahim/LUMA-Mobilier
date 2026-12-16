@@ -18,7 +18,7 @@ export function ProductView({ slug }: { slug: string }) {
     if (!catalogReady) return <div className="grid min-h-[50vh] place-items-center font-serif text-2xl tracking-[0.2em]">LUMA</div>;
     return (
       <Container className="py-28 text-center">
-        <h1 className="font-serif text-5xl">Cette pièce n'est plus au catalogue.</h1>
+        <h1 className="font-serif text-5xl">Cette pièce n’est plus au catalogue.</h1>
         <Button href="/catalogue" className="mt-8">Retour au catalogue</Button>
       </Container>
     );

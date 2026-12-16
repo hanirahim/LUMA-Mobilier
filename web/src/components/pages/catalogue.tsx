@@ -156,8 +156,8 @@ export function Catalogue() {
         </div>
       ) : (
         <div className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {list.map((product, index) => (
+            <ProductCard key={product.id} product={product} eager={index < 3} />
           ))}
         </div>
       )}

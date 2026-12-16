@@ -7,7 +7,7 @@ import { euro } from "@/lib/format";
 import { configuredPrice, FREE_SHIPPING_FROM, purchaseShipping } from "@/lib/pricing";
 
 export function CartPage() {
-  const { cart, products, updateCart, removeFromCart } = useStore();
+  const { hydrated, cart, products, updateCart, removeFromCart } = useStore();
   const lines = cart
     .filter((line) => line.mode === "achat")
     .map((line) => ({ line, product: products.find((product) => product.id === line.productId) }))
@@ -23,10 +23,12 @@ export function CartPage() {
   return (
     <Container className="py-12 md:py-16">
       <h1 className="font-serif text-5xl md:text-6xl">Panier</h1>
-      {lines.length === 0 ? (
+      {!hydrated ? (
+        <div className="min-h-[40vh]" />
+      ) : lines.length === 0 ? (
         <div className="py-20">
           <p className="font-serif text-4xl">Votre panier est encore léger.</p>
-          <p className="mt-3 font-light text-ink/70">Découvrez l'univers LUMA.</p>
+          <p className="mt-3 font-light text-ink/70">Découvrez l’univers LUMA.</p>
           <Button href="/catalogue" className="mt-8">Continuer mes achats</Button>
         </div>
       ) : (
@@ -66,7 +68,7 @@ export function CartPage() {
               <div className="flex justify-between border-t border-sand pt-3 font-medium"><dt>Total</dt><dd>{euro(subtotal + shipping)}</dd></div>
             </dl>
             <p className="mt-4 text-xs font-light leading-relaxed text-ink/60">
-              Livraison atelier en 5 à 10 jours, offerte dès {euro(FREE_SHIPPING_FROM)}. L'express se choisit à l'étape suivante.
+              Livraison atelier en 5 à 10 jours, offerte dès {euro(FREE_SHIPPING_FROM)}. L’express se choisit à l’étape suivante.
             </p>
             <Button href="/commander" className="mt-6 w-full">Passer la commande</Button>
             <Button href="/catalogue" variant="quiet" className="mt-4">Continuer mes achats</Button>

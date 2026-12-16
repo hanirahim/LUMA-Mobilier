@@ -64,7 +64,17 @@ const emptyAddress = (): Address => ({
   phone: "",
 });
 
+function Waiting() {
+  return <div className="grid min-h-[50vh] place-items-center font-serif text-2xl tracking-[0.2em]">LUMA</div>;
+}
+
+// Le formulaire attend le panier et le profil enregistrés dans le navigateur pour se préremplir.
 export function CheckoutPage() {
+  const { hydrated } = useStore();
+  return hydrated ? <CheckoutFlow /> : <Waiting />;
+}
+
+function CheckoutFlow() {
   const { cart, products, profile, addresses, saveProfile, clearCart, refreshCatalog, refreshAccount } = useStore();
   const purchases = cart.filter((line) => line.mode === "achat");
   const [step, setStep] = useState(0);
@@ -104,14 +114,14 @@ export function CheckoutPage() {
     return (
       <Container className="max-w-2xl py-20">
         <p className="text-[0.72rem] uppercase tracking-[0.28em] text-wood">Confirmation</p>
-        <h1 className="mt-3 font-serif text-5xl leading-none">C'est noté.</h1>
+        <h1 className="mt-3 font-serif text-5xl leading-none">C’est noté.</h1>
         <p className="mt-5 font-light leading-relaxed text-ink/75">
-          Merci {customer.firstName}. Votre commande est enregistrée. Le règlement indiqué reste entre vous et l'atelier : le numéro complet de carte n'est pas conservé.
+          Merci {customer.firstName}. Votre commande est enregistrée. Le règlement indiqué reste entre vous et l’atelier : le numéro complet de carte n’est pas conservé.
         </p>
         {done ? <Notice>Commande {done.id} · {euro(done.total)} · {done.paymentLabel}</Notice> : null}
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/compte/commandes">Suivre la commande</Button>
-          <Button href="/" variant="ghost">Retour à l'accueil</Button>
+          <Button href="/" variant="ghost">Retour à l’accueil</Button>
         </div>
       </Container>
     );
@@ -251,7 +261,7 @@ export function CheckoutPage() {
                 <input type="radio" checked={method === "express"} onChange={() => setMethod("express")} />
                 <span>Express, 2 à 4 jours · {euro(subtotal >= 800 ? 40 : 89)}</span>
               </label>
-              <p className="text-sm font-light text-ink/65">France métropolitaine. Le suivi apparaît dans votre compte dès l'expédition.</p>
+              <p className="text-sm font-light text-ink/65">France métropolitaine. Le suivi apparaît dans votre compte dès l’expédition.</p>
               <TextArea label="Un mot pour l'atelier" value={note} onChange={(event) => setNote(event.target.value)} />
               <Field label="Code promo" value={promo} onChange={(event) => setPromo(event.target.value)} />
             </div>
@@ -284,7 +294,7 @@ export function CheckoutPage() {
               </label>
               {pay === "virement" ? (
                 <p className="text-sm font-light leading-relaxed text-ink/65">
-                  La commande est enregistrée. L'atelier envoie le RIB à {customer.email || "votre adresse e-mail"}. Le meuble part une fois le virement reçu.
+                  La commande est enregistrée. L’atelier envoie le RIB à {customer.email || "votre adresse e-mail"}. Le meuble part une fois le virement reçu.
                 </p>
               ) : (
                 <p className="text-sm font-light leading-relaxed text-ink/65">
@@ -293,7 +303,7 @@ export function CheckoutPage() {
               )}
               <label className="flex items-start gap-3 text-sm">
                 <input type="checkbox" checked={accept} onChange={(event) => setAccept(event.target.checked)} />
-                <span>J'accepte les conditions de vente, la livraison et le délai indiqués.</span>
+                <span>J’accepte les conditions de vente, la livraison et le délai indiqués.</span>
               </label>
             </div>
           ) : null}
@@ -330,7 +340,7 @@ export function CheckoutPage() {
             <div className="flex justify-between"><dt>Livraison</dt><dd>{shipping === 0 ? "Offerte" : euro(shipping)}</dd></div>
             <div className="flex justify-between border-t border-sand pt-3 font-medium"><dt>À régler</dt><dd>{euro(subtotal + shipping)}</dd></div>
           </dl>
-          <p className="mt-4 text-xs font-light leading-relaxed text-ink/60">Délai selon le mode choisi. Un code promo, s'il est reconnu, est appliqué à la confirmation.</p>
+          <p className="mt-4 text-xs font-light leading-relaxed text-ink/60">Délai selon le mode choisi. Un code promo, s’il est reconnu, est appliqué à la confirmation.</p>
         </aside>
       </div>
     </Container>

@@ -6,8 +6,6 @@ import type {
   Profile,
   Promotion,
   Quote,
-  Rental,
-  Reservation,
   Review,
 } from "./types";
 import { configuredPrice, discountAmount, purchaseShipping, retailFromCost } from "./pricing";
@@ -71,6 +69,7 @@ function findProduct(db: Database, productId: string) {
 }
 
 function assertColor(product: Product, color: string) {
+  if (!product.colors.length) return;
   if (!product.colors.some((item) => item.name === color)) {
     throw new Error(`Choisissez une couleur pour ${product.name}.`);
   }
@@ -147,6 +146,7 @@ export function placePurchase(
   if (!input.items?.length) throw new Error("Votre sélection est vide.");
 
   let subtotal = 0;
+  const requested = new Map<string, number>();
   const items = input.items.map((line) => {
     const product = findProduct(db, line.productId);
     const quantity = Math.round(Number(line.quantity));
@@ -156,9 +156,13 @@ export function placePurchase(
     if (product.availability === "indisponible") {
       throw new Error(`${product.name} n'est pas disponible à l'achat.`);
     }
-    if (product.availability === "en_stock" && quantity > product.stock) {
+    const total = (requested.get(product.id) ?? 0) + quantity;
+    requested.set(product.id, total);
+    if (product.availability === "en_stock" && total > product.stock) {
       throw new Error(`Il reste ${product.stock} exemplaire(s) de ${product.name}.`);
     }
+    const color = text(line.color, 40);
+    assertColor(product, color);
     const material = text(line.material, 40);
     const finish = text(line.finish, 40) || "Naturelle";
     const unitPrice = configuredPrice(product.price, product.materials, material, finish);
@@ -166,7 +170,7 @@ export function placePurchase(
     return {
       productId: product.id,
       name: product.name,
-      color: text(line.color, 40),
+      color,
       quantity,
       unitPrice,
       image: product.images[0] ?? "",

@@ -14,7 +14,7 @@ export function CollectionPage({ id }: { id: string }) {
   if (!universe) {
     return (
       <Container className="py-24">
-        <h1 className="font-serif text-5xl">Cette collection n'existe pas.</h1>
+        <h1 className="font-serif text-5xl">Cette collection n’existe pas.</h1>
         <Button href="/" className="mt-8">Retour</Button>
       </Container>
     );
@@ -32,8 +32,8 @@ export function CollectionPage({ id }: { id: string }) {
       </section>
       <Container className="py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {list.map((product, index) => (
+            <ProductCard key={product.id} product={product} eager={index < 3} />
           ))}
         </div>
       </Container>
@@ -66,7 +66,7 @@ export function AmbiancePage({ slug }: { slug: string }) {
   if (!scene) {
     return (
       <Container className="py-24">
-        <h1 className="font-serif text-5xl">Cette ambiance n'est plus présentée.</h1>
+        <h1 className="font-serif text-5xl">Cette ambiance n’est plus présentée.</h1>
       </Container>
     );
   }
@@ -179,7 +179,7 @@ export function ProPage() {
         ))}
       </ul>
       {done ? (
-        <p className="mt-10 font-serif text-4xl">Demande {done} reçue. L'atelier vous répond.</p>
+        <p className="mt-10 font-serif text-4xl">Demande {done} reçue. L’atelier vous répond.</p>
       ) : (
         <form
           className="mt-10 grid max-w-2xl gap-3"
@@ -230,8 +230,8 @@ export function UniversPage() {
   return (
     <Container className="py-12 md:py-16">
       <Eyebrow>Magazine</Eyebrow>
-      <h1 className="mt-3 font-serif text-5xl md:text-7xl">L'Univers LUMA</h1>
-      <p className="mt-4 max-w-xl font-light text-lg text-ink/70">Décoration, aménagement, tendances, conseils et guides d'achat.</p>
+      <h1 className="mt-3 font-serif text-5xl md:text-7xl">L’Univers LUMA</h1>
+      <p className="mt-4 max-w-xl font-light text-lg text-ink/70">Décoration, aménagement, tendances, conseils et guides d’achat.</p>
       <div className="mt-12 space-y-16">
         {stories.map((story) => (
           <article key={story.slug} id={story.slug} className="max-w-3xl">
@@ -253,7 +253,7 @@ export function ContactPage() {
   return (
     <Container className="py-12 md:py-16">
       <h1 className="font-serif text-5xl md:text-6xl">Écrire à LUMA</h1>
-      <p className="mt-4 max-w-xl font-light text-ink/70">Formulaire, e-mail ou conversation. L'atelier répond.</p>
+      <p className="mt-4 max-w-xl font-light text-ink/70">Formulaire, e-mail ou conversation. L’atelier répond.</p>
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <form
           className="grid gap-3"
@@ -291,7 +291,7 @@ export function ContactPage() {
             <p className="font-serif text-2xl text-ink">Conversation</p>
             <TextArea label="Votre message" className="mt-3" value={chat} onChange={(event) => setChat(event.target.value)} required />
             <Button type="submit" className="mt-3">Écrire</Button>
-            {chatSent ? <p className="mt-3">L'atelier a votre mot.</p> : null}
+            {chatSent ? <p className="mt-3">L’atelier a votre mot.</p> : null}
           </form>
         </div>
       </div>

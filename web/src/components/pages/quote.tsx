@@ -8,7 +8,17 @@ import { uid } from "@/lib/format";
 
 type Line = { key: string; productId: string; quantity: number };
 
+function Waiting() {
+  return <div className="grid min-h-[50vh] place-items-center font-serif text-2xl tracking-[0.2em]">LUMA</div>;
+}
+
+// Le formulaire attend le profil enregistré dans le navigateur pour se préremplir.
 export function QuotePage() {
+  const { hydrated } = useStore();
+  return hydrated ? <QuoteForm /> : <Waiting />;
+}
+
+function QuoteForm() {
   const params = useSearchParams();
   const { products, profile, refreshAccount, saveProfile } = useStore();
   const preset = params.get("produit") ?? "";

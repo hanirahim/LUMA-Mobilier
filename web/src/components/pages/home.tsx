@@ -129,7 +129,7 @@ export function HomePage() {
       <section className="px-6 py-16 md:px-12">
         <Container>
           <div className="flex items-end justify-between">
-            <h2 className="font-serif text-4xl">L'Univers LUMA</h2>
+            <h2 className="font-serif text-4xl">L’Univers LUMA</h2>
             <Link href="/univers" className="text-sm underline-offset-4 hover:underline">Lire</Link>
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -168,9 +168,9 @@ export function HomePage() {
               placeholder="Votre e-mail"
               className="h-12 flex-1 rounded-full bg-ivory px-5 text-sm text-ink outline-none"
             />
-            <button type="submit" className="h-12 rounded-full bg-gold px-6 text-sm text-ink">S'inscrire</button>
+            <button type="submit" className="h-12 rounded-full bg-gold px-6 text-sm text-ink">S’inscrire</button>
           </form>
-          {done ? <p className="mt-4 text-sm">C'est noté. Bienvenue.</p> : null}
+          {done ? <p className="mt-4 text-sm">C’est noté. Bienvenue.</p> : null}
         </Container>
       </section>
     </>
