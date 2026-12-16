@@ -374,6 +374,35 @@ function AlibabaSearch() {
     setSummary(`${data.total ?? 0} résultats, page ${data.page ?? nextPage} sur ${data.pageCount || 1}`);
   }
 
+  /** Every page of the search, as a CSV file (id, price, title, link) for the atelier to sort. */
+  async function exportAll() {
+    setPending(true);
+    const all: SearchHit[] = [];
+    let current = 1;
+    let pages = 1;
+    do {
+      const response = await adminFetch("/api/admin/alibaba/search", {
+        method: "POST",
+        body: JSON.stringify({ keyword, page: current, size: 50 }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) break;
+      all.push(...(data.products ?? []));
+      pages = data.pageCount || 1;
+      setSummary(`Export : page ${current} sur ${pages}…`);
+      current += 1;
+    } while (current <= pages);
+    const cell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const lines = [["id", "prix_usd", "titre", "lien"].join(";"), ...all.map((hit) => [hit.productId, hit.price, hit.title, `https://www.alibaba.com/product-detail/x_${hit.productId}.html`].map(cell).join(";"))];
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    link.download = `alibaba-${keyword.trim().replace(/\s+/g, "-")}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    setSummary(`${all.length} produits exportés.`);
+    setPending(false);
+  }
+
   return (
     <div className="mt-6 border-t border-ink/10 pt-4">
       <form
@@ -390,6 +419,11 @@ function AlibabaSearch() {
         {hits.length ? (
           <Button type="button" variant="ghost" disabled={pending} onClick={() => void search(page + 1)}>
             Page suivante
+          </Button>
+        ) : null}
+        {hits.length ? (
+          <Button type="button" variant="ghost" disabled={pending} onClick={() => void exportAll()}>
+            Tout exporter (CSV)
           </Button>
         ) : null}
       </form>
