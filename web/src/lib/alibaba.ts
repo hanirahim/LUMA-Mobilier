@@ -55,6 +55,26 @@ type Answer = {
 } & Record<string, unknown>;
 
 /** One signed call to the Alibaba.com Open Platform. Objects are sent as JSON text. */
+/** Some APIs only accept GET (the product ones), others POST: the method that worked is remembered per path. */
+const methodOf = new Map<string, "GET" | "POST">();
+
+async function sendAlibaba(path: string, params: Record<string, string>, method: "GET" | "POST") {
+  const { appKey, appSecret } = alibabaKeys();
+  const signed = { ...params, app_key: appKey, timestamp: String(Date.now()), sign_method: "sha256" };
+  const query = new URLSearchParams({ ...signed, sign: signAlibaba(path, signed, appSecret) });
+  const response =
+    method === "GET"
+      ? await fetch(`${GATEWAY}${path}?${query}`, { method: "GET", cache: "no-store" })
+      : await fetch(`${GATEWAY}${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+          body: query,
+          cache: "no-store",
+        });
+  const data = (await response.json().catch(() => ({}))) as Answer;
+  return { response, data };
+}
+
 export async function alibabaCall(path: string, fields: Record<string, unknown>, accessToken = ""): Promise<Answer> {
   const { appKey, appSecret } = alibabaKeys();
   if (!appKey || !appSecret) throw new Error("Renseignez ALIBABA_APP_KEY et ALIBABA_APP_SECRET sur Vercel.");
@@ -62,19 +82,15 @@ export async function alibabaCall(path: string, fields: Record<string, unknown>,
   for (const [key, value] of Object.entries(fields)) {
     if (value !== undefined && value !== null && value !== "") params[key] = paramText(value);
   }
-  params.app_key = appKey;
-  params.timestamp = String(Date.now());
-  params.sign_method = "sha256";
   if (accessToken) params.access_token = accessToken;
-  params.sign = signAlibaba(path, params, appSecret);
-  const response = await fetch(`${GATEWAY}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
-    body: new URLSearchParams(params),
-    cache: "no-store",
-  });
-  const data = (await response.json().catch(() => ({}))) as Answer;
-  if (!response.ok) throw new Error(`Alibaba a répondu ${response.status}${data.message ? ` : ${data.message}` : ""}.`);
+  const first = methodOf.get(path) ?? "POST";
+  let { response, data } = await sendAlibaba(path, params, first);
+  if (String(data.code) === "UnsupportedHTTPMethod") {
+    const other = first === "POST" ? "GET" : "POST";
+    ({ response, data } = await sendAlibaba(path, params, other));
+    if (String(data.code) !== "UnsupportedHTTPMethod") methodOf.set(path, other);
+  }
+  if (!response.ok && data.code === undefined) throw new Error(`Alibaba a répondu ${response.status}${data.message ? ` : ${data.message}` : ""}.`);
   if (data.code !== undefined && String(data.code) !== "0") {
     throw new Error(`Alibaba a refusé l'appel (${data.code}${data.message ? ` : ${data.message}` : ""}).`);
   }
