@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +12,8 @@ import type { Address, Order, Profile } from "@/lib/types";
 export default function Commander() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { cart, products, profile, clearCart, confirmPurchase, saveProfile } = useStore();
+  const { cart, products, profile, features, clearCart, confirmPurchase, saveProfile, payOrder, refreshOrders } = useStore();
+  const [sending, setSending] = useState(false);
   const purchases = cart.filter((line) => line.mode === "achat");
   const [customer, setCustomer] = useState<Profile>(profile);
   const [delivery, setDelivery] = useState<Address>({
@@ -47,10 +49,27 @@ export default function Commander() {
         <View style={{ padding: 22, paddingTop: insets.top + 20, gap: 12 }}>
           <Text style={{ fontFamily: serif, fontSize: 46 }}>C'est noté.</Text>
           <Text style={{ fontFamily: "Outfit_300Light", fontSize: 16, lineHeight: 24 }}>
-            Merci {customer.firstName}. Votre demande est enregistrée dans votre espace.
+            Merci {customer.firstName}. Votre commande est transmise à l'atelier. Vous pouvez la suivre étape par étape, de la Chine jusqu'à chez vous.
           </Text>
-          {done ? <Text style={{ fontFamily: sans }}>Commande {done.id} · {euro(done.total)}</Text> : null}
-          <Button label="Voir l'historique" href="/espace/historique" />
+          <Text style={{ fontFamily: sans }}>Commande {done.id} · {euro(done.total)}</Text>
+          {features.onlinePayment ? (
+            <Button
+              label="Payer maintenant (carte, Apple Pay, 3 ou 4 fois)"
+              onPress={async () => {
+                setError("");
+                try {
+                  await WebBrowser.openBrowserAsync(await payOrder(done));
+                  await refreshOrders();
+                } catch (caught) {
+                  setError(caught instanceof Error ? caught.message : "Le paiement n'a pas pu s'ouvrir.");
+                }
+              }}
+            />
+          ) : (
+            <Text style={{ fontFamily: "Outfit_300Light", color: "rgba(23,23,23,0.7)" }}>L'atelier vous recontacte pour le règlement.</Text>
+          )}
+          {error ? <Text style={{ color: colors.wood, fontFamily: sans }}>{error}</Text> : null}
+          <Button label="Suivre ma commande" href={`/commande/${done.id}`} variant={features.onlinePayment ? "quiet" : "primary"} />
         </View>
       </Screen>
     );
@@ -72,7 +91,7 @@ export default function Commander() {
         <Pressable onPress={() => router.back()}><Text style={{ fontFamily: sans }}>Retour</Text></Pressable>
         <Text style={{ fontFamily: serif, fontSize: 46 }}>Confirmer</Text>
         <Text style={{ fontFamily: "Outfit_300Light", color: "rgba(23,23,23,0.7)" }}>
-          Vérifiez les pièces et l'adresse. L'atelier vous recontacte pour le règlement.
+          Vérifiez les pièces et l'adresse.{features.onlinePayment ? " Vous pourrez payer en ligne juste après." : " L'atelier vous recontacte pour le règlement."}
         </Text>
         <Field label="Prénom" value={customer.firstName} onChangeText={(firstName) => setCustomer({ ...customer, firstName })} />
         <Field label="Nom" value={customer.lastName} onChangeText={(lastName) => setCustomer({ ...customer, lastName })} />
@@ -93,17 +112,21 @@ export default function Commander() {
         </View>
         {error ? <Text style={{ color: colors.wood, fontFamily: sans }}>{error}</Text> : null}
         <Button
-          label="Confirmer"
-          onPress={() => {
+          label={sending ? "Envoi…" : "Confirmer"}
+          onPress={async () => {
+            if (sending) return;
             setError("");
+            setSending(true);
             try {
               const shipTo = addressOf(delivery);
-              const result = confirmPurchase({ customer, delivery: shipTo, note, promoCode: promo, items: purchases });
+              const result = await confirmPurchase({ customer, delivery: shipTo, note, promoCode: promo, items: purchases });
               clearCart(purchases.map((line) => line.lineId));
               saveProfile(customer);
               setDone(result);
             } catch (caught) {
               setError(caught instanceof Error ? caught.message : "La confirmation n'a pas abouti.");
+            } finally {
+              setSending(false);
             }
           }}
         />

@@ -1,9 +1,10 @@
 import { createSeed } from "@/lib/seed";
 import type { CartItem, Order, Product, Profile, Rental, Reservation, Quote, Address } from "@/lib/types";
-import { discountAmount, purchaseShipping } from "@/lib/pricing";
 import { uid } from "@/lib/format";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { notifyNow, pushToken } from "@/lib/notifications";
+import { euro, orderStatusLabel } from "@/lib/format";
 
 const KEY = "luma-mobile-v1";
 const CATALOG_KEY = "luma-catalog-v1";
@@ -12,13 +13,44 @@ const seed = createSeed();
 /** The site's address: the app reads the same catalogue (Firebase) as the site through its API. */
 export const API_URL = (process.env.EXPO_PUBLIC_LUMA_API_URL ?? "https://web-hani-f526.vercel.app").replace(/\/$/, "");
 
-type Catalog = { products: Product[]; categories: typeof seed.categories; reviews: typeof seed.reviews };
+/** What the site has switched on (keys set on Vercel). */
+export type Features = { reviewPhotos: boolean; onlinePayment: boolean };
+
+type Catalog = {
+  products: Product[];
+  categories: typeof seed.categories;
+  reviews: typeof seed.reviews;
+  features: Features;
+};
 
 const builtIn: Catalog = {
   products: seed.products,
   categories: seed.categories,
   reviews: seed.reviews.filter((review) => review.status === "publie"),
+  features: { reviewPhotos: false, onlinePayment: false },
 };
+
+/** A favourite as it was last seen, to notice a price drop or a return in stock. */
+type Watched = { price: number; availability: Product["availability"] };
+
+export type FavoriteAlert = {
+  id: string;
+  productId: string;
+  kind: "prix" | "stock";
+  text: string;
+  createdAt: string;
+  seen: boolean;
+};
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}/api/${path}`, {
+    ...init,
+    headers: { Accept: "application/json", "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  const data = (await response.json().catch(() => ({}))) as T & { error?: string };
+  if (!response.ok) throw new Error(data.error ?? "Le service ne répond pas, réessayez dans un instant.");
+  return data;
+}
 
 /** Accepts the site's /api/catalog answer only if it has the expected shape. */
 function readCatalog(data: unknown): Catalog | null {
@@ -31,6 +63,10 @@ function readCatalog(data: unknown): Catalog | null {
     products: products.map((product) => ({ ...product, colors: product.colors ?? [], materials: product.materials ?? [] })),
     categories: value.categories,
     reviews: Array.isArray(value.reviews) ? value.reviews : [],
+    features: {
+      reviewPhotos: Boolean(value.features?.reviewPhotos),
+      onlinePayment: Boolean(value.features?.onlinePayment),
+    },
   };
 }
 
@@ -39,6 +75,8 @@ const emptyProfile: Profile = { firstName: "", lastName: "", email: "", phone: "
 type Local = {
   cart: CartItem[];
   favorites: string[];
+  watched: Record<string, Watched>;
+  alerts: FavoriteAlert[];
   profile: Profile;
   addresses: Address[];
   orders: Order[];
@@ -50,6 +88,8 @@ type Local = {
 const emptyLocal: Local = {
   cart: [],
   favorites: [],
+  watched: {},
+  alerts: [],
   profile: emptyProfile,
   addresses: [],
   orders: [],
@@ -63,8 +103,10 @@ type Store = {
   products: Product[];
   categories: typeof seed.categories;
   reviews: typeof seed.reviews;
+  features: Features;
   cart: CartItem[];
   favorites: string[];
+  alerts: FavoriteAlert[];
   profile: Profile;
   addresses: Address[];
   orders: Order[];
@@ -72,6 +114,18 @@ type Store = {
   reservations: Reservation[];
   quotes: Quote[];
   notice: string | null;
+  markAlertsSeen: () => void;
+  refreshOrders: () => Promise<void>;
+  payOrder: (order: Order) => Promise<string>;
+  sendReview: (input: {
+    productId: string;
+    author: string;
+    city: string;
+    email: string;
+    rating: number;
+    text: string;
+    photos: string[];
+  }) => Promise<void>;
   toast: (message: string) => void;
   addToCart: (item: Omit<CartItem, "lineId">, name: string) => void;
   updateCart: (lineId: string, quantity: number) => void;
@@ -87,7 +141,7 @@ type Store = {
     note: string;
     promoCode: string;
     items: CartItem[];
-  }) => Order;
+  }) => Promise<Order>;
   confirmRental: (input: {
     customer: Profile;
     delivery: Address;
@@ -96,7 +150,7 @@ type Store = {
     items: CartItem[];
   }) => Rental;
   confirmReservation: (input: Omit<Reservation, "id" | "createdAt" | "status" | "productName"> & { productName: string }) => void;
-  confirmQuote: (input: Omit<Quote, "id" | "createdAt" | "status">) => Quote;
+  confirmQuote: (input: Omit<Quote, "id" | "createdAt" | "status">) => Promise<Quote>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -106,6 +160,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<Catalog>(builtIn);
+  const [live, setLive] = useState(false);
 
   // Last catalogue seen first (works offline), then the live one from the site.
   useEffect(() => {
@@ -123,6 +178,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             const live = readCatalog(data);
             if (!live || cancelled) return;
             setCatalog(live);
+            setLive(true);
             void AsyncStorage.setItem(CATALOG_KEY, JSON.stringify(live));
           })
           .catch(() => undefined);
@@ -149,6 +205,67 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setNotice(null), 2600);
   }, []);
 
+  // Favourite alerts: once the live catalogue is in, compare each favourite with how it was last seen.
+  const compared = useRef(false);
+  useEffect(() => {
+    if (!ready || !live || compared.current) return;
+    compared.current = true;
+    const fresh: FavoriteAlert[] = [];
+    const watched: Record<string, Watched> = {};
+    for (const id of local.favorites) {
+      const product = catalog.products.find((item) => item.id === id);
+      if (!product) continue;
+      const before = local.watched[id];
+      watched[id] = { price: product.price, availability: product.availability };
+      if (!before) continue;
+      const at = new Date().toISOString();
+      if (product.price < before.price) {
+        fresh.push({
+          id: uid("alr"),
+          productId: id,
+          kind: "prix",
+          text: `${product.name} passe de ${euro(before.price)} à ${euro(product.price)}.`,
+          createdAt: at,
+          seen: false,
+        });
+      }
+      if (before.availability === "indisponible" && product.availability !== "indisponible") {
+        fresh.push({ id: uid("alr"), productId: id, kind: "stock", text: `${product.name} est de nouveau disponible.`, createdAt: at, seen: false });
+      }
+    }
+    setLocal((prev) => ({ ...prev, watched: { ...prev.watched, ...watched }, alerts: [...fresh, ...prev.alerts].slice(0, 30) }));
+    for (const alert of fresh) {
+      const product = catalog.products.find((item) => item.id === alert.productId);
+      void notifyNow(alert.kind === "prix" ? "Baisse de prix" : "De retour en stock", alert.text, { slug: product?.slug ?? "" });
+    }
+  }, [catalog, live, local.favorites, local.watched, ready]);
+
+  // Order tracking: ask the site for the latest status of each order placed from this phone.
+  const ordersRef = useRef(local.orders);
+  ordersRef.current = local.orders;
+  const refreshOrders = useCallback(async () => {
+    const current = ordersRef.current;
+    const updated = await Promise.all(
+      current.map((order) =>
+        api<Order>(`orders/${encodeURIComponent(order.id)}?email=${encodeURIComponent(order.email)}`).catch(() => order),
+      ),
+    );
+    const moved = updated.filter((order, index) => order.status !== current[index].status);
+    setLocal((prev) => ({
+      ...prev,
+      orders: prev.orders.map((order) => updated.find((item) => item.id === order.id) ?? order),
+    }));
+    if (moved.length === 1) toast(`Commande ${moved[0].id} : ${orderStatusLabel[moved[0].status]}.`);
+    if (moved.length > 1) toast(`${moved.length} commandes ont avancé.`);
+  }, [toast]);
+
+  const refreshedOnce = useRef(false);
+  useEffect(() => {
+    if (!ready || refreshedOnce.current || !local.orders.length) return;
+    refreshedOnce.current = true;
+    void refreshOrders();
+  }, [local.orders.length, ready, refreshOrders]);
+
   const value = useMemo<Store>(() => {
     const find = (id: string) => catalog.products.find((product) => product.id === id);
 
@@ -157,7 +274,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       products: catalog.products,
       categories: catalog.categories,
       reviews: catalog.reviews,
+      features: catalog.features,
       ...local,
+      markAlertsSeen: () =>
+        setLocal((prev) =>
+          prev.alerts.some((alert) => !alert.seen)
+            ? { ...prev, alerts: prev.alerts.map((alert) => ({ ...alert, seen: true })) }
+            : prev,
+        ),
+      refreshOrders,
+      payOrder: async (order) => {
+        const { url } = await api<{ url: string }>(`orders/${encodeURIComponent(order.id)}/checkout`, {
+          method: "POST",
+          body: JSON.stringify({ email: order.email }),
+        });
+        return url;
+      },
+      sendReview: async (input) => {
+        if (!input.author.trim() || input.text.trim().length < 8) throw new Error("Écrivez quelques mots, et votre prénom.");
+        if (input.rating < 1 || input.rating > 5) throw new Error("Choisissez une note entre 1 et 5.");
+        await api("reviews", { method: "POST", body: JSON.stringify(input) });
+      },
       cart: local.cart.filter((line) => line.mode !== "location"),
       notice,
       toast,
@@ -193,11 +330,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           cart: lineIds ? prev.cart.filter((line) => !lineIds.includes(line.lineId)) : [],
         })),
-      toggleFavorite: (id) =>
-        setLocal((prev) => ({
-          ...prev,
-          favorites: prev.favorites.includes(id) ? prev.favorites.filter((item) => item !== id) : [...prev.favorites, id],
-        })),
+      toggleFavorite: (id) => {
+        const product = find(id);
+        setLocal((prev) => {
+          if (prev.favorites.includes(id)) {
+            const watched = { ...prev.watched };
+            delete watched[id];
+            return { ...prev, favorites: prev.favorites.filter((item) => item !== id), watched };
+          }
+          return {
+            ...prev,
+            favorites: [...prev.favorites, id],
+            watched: product ? { ...prev.watched, [id]: { price: product.price, availability: product.availability } } : prev.watched,
+          };
+        });
+      },
       saveProfile: (profile) => {
         setLocal((prev) => ({ ...prev, profile }));
         toast("Votre profil est enregistré.");
@@ -212,48 +359,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         toast("Adresse enregistrée.");
       },
       removeAddress: (id) => setLocal((prev) => ({ ...prev, addresses: prev.addresses.filter((item) => item.id !== id) })),
-      confirmPurchase: ({ customer, delivery, note, promoCode, items }) => {
+      confirmPurchase: async ({ customer, delivery, note, promoCode, items }) => {
         if (!customer.firstName || !customer.lastName || !customer.email.includes("@")) {
           throw new Error("Indiquez votre nom et une adresse e-mail.");
         }
         if (!delivery.line1 || !delivery.postalCode || !delivery.city) throw new Error("L'adresse de livraison est incomplète.");
-        let subtotal = 0;
-        const lines = items.map((line) => {
+        for (const line of items) {
           const product = find(line.productId);
           if (!product || product.availability === "indisponible") throw new Error("Une pièce n'est plus disponible.");
-          if (product.availability === "en_stock" && line.quantity > product.stock) {
-            throw new Error(`Il reste ${product.stock} exemplaire(s) de ${product.name}.`);
-          }
-          subtotal += product.price * line.quantity;
-          return {
-            productId: product.id,
-            name: product.name,
-            color: line.color,
-            quantity: line.quantity,
-            unitPrice: product.price,
-            image: product.images[0],
-          };
+        }
+        // The order goes to the atelier (same base as the site); the phone keeps a copy to follow it.
+        const order = await api<Order>("orders", {
+          method: "POST",
+          body: JSON.stringify({
+            customer,
+            delivery,
+            note,
+            promoCode,
+            items: items.map((line) => ({ productId: line.productId, quantity: line.quantity, color: line.color })),
+            paymentLabel: catalog.features.onlinePayment ? "Carte en ligne" : "Virement",
+            pushToken: await pushToken(),
+          }),
         });
-        const code = promoCode.trim().toUpperCase();
-        const promo = seed.promotions.find((item) => item.active && item.code === code);
-        if (code && !promo) throw new Error("Ce code n'est pas reconnu.");
-        const discount = promo ? discountAmount(subtotal, promo.percent) : 0;
-        const shipping = purchaseShipping(subtotal);
-        const order: Order = {
-          id: uid("cmd"),
-          createdAt: new Date().toISOString(),
-          email: customer.email.toLowerCase(),
-          customer,
-          items: lines,
-          delivery,
-          shipping,
-          discount,
-          promoCode: promo?.code,
-          total: subtotal - discount + shipping,
-          status: "confirmee",
-          note,
-        };
-        setLocal((prev) => ({ ...prev, orders: [order, ...prev.orders], profile: customer }));
+        setLocal((prev) => ({ ...prev, orders: [order, ...prev.orders.filter((item) => item.id !== order.id)], profile: customer }));
         return order;
       },
       confirmRental: () => {
@@ -262,12 +390,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       confirmReservation: () => {
         throw new Error("LUMA vend uniquement du mobilier neuf.");
       },
-      confirmQuote: (input) => {
+      confirmQuote: async (input) => {
         if (!input.firstName || !input.lastName || !input.email.includes("@") || !input.phone || !input.address) {
           throw new Error("Complétez le nom, l'e-mail, le téléphone et l'adresse.");
         }
         if (!input.items.length) throw new Error("Ajoutez au moins une pièce.");
-        const quote: Quote = { ...input, id: uid("dev"), createdAt: new Date().toISOString(), status: "nouveau" };
+        const quote = await api<Quote>("quotes", { method: "POST", body: JSON.stringify(input) });
         setLocal((prev) => ({
           ...prev,
           quotes: [quote, ...prev.quotes],
@@ -282,7 +410,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return quote;
       },
     };
-  }, [catalog, local, notice, ready, toast]);
+  }, [catalog, local, notice, ready, refreshOrders, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

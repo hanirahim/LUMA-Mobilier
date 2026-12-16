@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
+import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Field } from "@/components/ui";
 import {
@@ -560,6 +561,11 @@ export function AdminOrders() {
           </div>
           <p className="mt-3 text-sm">{order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}</p>
           <p className="mt-1 text-sm text-ink/60">{order.delivery.line1}, {order.delivery.postalCode} {order.delivery.city}</p>
+          <p className="mt-1 text-sm text-ink/60">
+            {order.payment?.status === "payee" ? "Payée en ligne" : order.paymentLabel ?? "Règlement à convenir"}
+            {order.pushToken ? " · notifications activées sur le téléphone du client" : ""}
+          </p>
+          <TrackingField orderId={order.id} value={order.tracking ?? ""} />
         </article>
       ))}
     </RecordList>
@@ -655,6 +661,7 @@ export function AdminReviews() {
             <StatusSelect<ReviewStatus> value={review.status} options={reviewStatusLabel} onChange={(status) => change(review.id, status)} />
           </div>
           <p className="mt-3 font-light">{review.text}</p>
+          <ReviewPhotos photos={review.photos} />
           <button
             type="button"
             className="mt-3 text-sm text-ink/50"
@@ -739,6 +746,30 @@ function RecordList({ title, children }: { title: string; children: React.ReactN
       <h1 className="font-serif text-5xl">{title}</h1>
       <div className="mt-8 space-y-4">{children}</div>
     </div>
+  );
+}
+
+/** Carrier tracking number, shown to the customer in the app. */
+function TrackingField({ orderId, value }: { orderId: string; value: string }) {
+  const { adminFetch, refreshAdmin } = useStore();
+  const [tracking, setTracking] = useState(value);
+  return (
+    <form
+      className="mt-3 flex flex-wrap items-center gap-2 text-sm"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        await adminFetch(`/api/admin/orders/${orderId}`, { method: "PATCH", body: JSON.stringify({ tracking }) });
+        await refreshAdmin();
+      }}
+    >
+      <input
+        value={tracking}
+        onChange={(event) => setTracking(event.target.value)}
+        placeholder="N° de suivi du transporteur"
+        className="h-9 rounded-full border border-sand px-3"
+      />
+      <button type="submit" className="underline-offset-4 hover:underline">Enregistrer</button>
+    </form>
   );
 }
 

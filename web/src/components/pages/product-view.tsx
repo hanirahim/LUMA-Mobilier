@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Photo, ProductCard } from "@/components/product-card";
+import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
@@ -57,7 +58,7 @@ function ProductBody({
   profileEmail: string;
   related: { id: string }[];
   complements: { id: string }[];
-  reviews: { id: string; author: string; city: string; rating: number; text: string; verified?: boolean }[];
+  reviews: { id: string; author: string; city: string; rating: number; text: string; verified?: boolean; photos?: string[] }[];
   toast: (message: string) => void;
 }) {
   const { products } = useStore();
@@ -219,6 +220,7 @@ function ProductBody({
             <li key={review.id} className="rounded-[1.3rem] border border-sand p-5">
               <p className="text-sm text-wood">{"●".repeat(review.rating)}</p>
               <p className="mt-3 font-light leading-relaxed">« {review.text} »</p>
+              <ReviewPhotos photos={review.photos} />
               <p className="mt-3 text-sm">{review.author}{review.city ? ` · ${review.city}` : ""}{review.verified ? " · Avis vérifié" : ""}</p>
             </li>
           ))}

@@ -3,9 +3,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, colors, sans, serif } from "@/components/ui";
-import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
+import { Button, colors, sans, sansLight, serif } from "@/components/ui";
+import { availabilityLabel, categoryLabel, dimensionsLabel, euro, formatDate } from "@/lib/format";
+import { arAvailable, openAr } from "@/lib/ar";
 import { useStore } from "@/lib/store";
+import type { Review } from "@/lib/types";
 
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -82,6 +84,7 @@ export default function ProductScreen() {
         </View>
         {error ? <Text style={{ color: colors.wood, fontFamily: sans }}>{error}</Text> : null}
         <Button label="Ajouter au panier" onPress={add} />
+        {arAvailable(product) ? <Button label="Voir chez moi (réalité augmentée)" onPress={() => openAr(product)} variant="ghost" /> : null}
         <Button label="Demander un devis professionnel" href="/devis" variant="quiet" />
         <View style={{ borderTopWidth: 1, borderTopColor: colors.sand, paddingTop: 14, gap: 8 }}>
           {product.dimensions.largeur || product.dimensions.hauteur || product.dimensions.profondeur ? (
@@ -105,13 +108,66 @@ export default function ProductScreen() {
             ))}
           </View>
         ) : null}
-        <Text style={{ fontFamily: serif, fontSize: 32, marginTop: 8 }}>Avis</Text>
-        {reviews.filter((review) => review.productId === product.id).map((review) => (
-          <Text key={review.id} style={{ fontFamily: serif, fontSize: 20 }}>« {review.text} » — {review.author}</Text>
-        ))}
+        <Reviews productId={product.id} slug={product.slug} reviews={reviews.filter((review) => review.productId === product.id)} />
       </View>
     </ScrollView>
   );
 }
 
 const label = { fontFamily: sans, fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase" as const, color: "rgba(23,23,23,0.5)" };
+
+function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  return (
+    <Text style={{ fontSize: size, color: colors.gold, letterSpacing: 1 }} accessibilityLabel={`${value} sur 5`}>
+      {"★".repeat(Math.round(value))}
+      <Text style={{ color: colors.sand }}>{"★".repeat(5 - Math.round(value))}</Text>
+    </Text>
+  );
+}
+
+function Reviews({ productId, slug, reviews }: { productId: string; slug: string; reviews: Review[] }) {
+  const [viewer, setViewer] = useState<string | null>(null);
+  const average = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
+  return (
+    <View key={productId} style={{ gap: 12, marginTop: 8 }}>
+      <Text style={{ fontFamily: serif, fontSize: 32 }}>Avis clients</Text>
+      {reviews.length ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Stars value={average} size={18} />
+          <Text style={{ fontFamily: sans }}>
+            {average.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 5 · {reviews.length} avis
+          </Text>
+        </View>
+      ) : (
+        <Text style={{ fontFamily: sansLight, color: "rgba(23,23,23,0.6)" }}>Les premiers mots sur cette pièce seront les vôtres.</Text>
+      )}
+      {reviews.map((review) => (
+        <View key={review.id} style={{ borderWidth: 1, borderColor: colors.sand, borderRadius: 18, padding: 14, gap: 6 }}>
+          <Stars value={review.rating} />
+          <Text style={{ fontFamily: sansLight, fontSize: 15, lineHeight: 22 }}>« {review.text} »</Text>
+          {review.photos?.length ? (
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {review.photos.map((uri) => (
+                <Pressable key={uri} onPress={() => setViewer(uri)} accessibilityLabel="Agrandir la photo du client">
+                  <Image source={{ uri }} style={{ width: 76, height: 76, borderRadius: 10, backgroundColor: colors.sand }} contentFit="cover" />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          <Text style={{ fontFamily: sans, fontSize: 13, color: "rgba(23,23,23,0.6)" }}>
+            {review.author}
+            {review.city ? ` · ${review.city}` : ""}
+            {review.verified ? " · Achat vérifié" : ""}
+            {review.createdAt ? ` · ${formatDate(review.createdAt)}` : ""}
+          </Text>
+        </View>
+      ))}
+      {viewer ? (
+        <Pressable onPress={() => setViewer(null)} accessibilityLabel="Fermer la photo">
+          <Image source={{ uri: viewer }} style={{ width: "100%", aspectRatio: 1, borderRadius: 18, backgroundColor: colors.sand }} contentFit="contain" />
+        </Pressable>
+      ) : null}
+      <Button label="Laisser un avis" href={`/avis/${slug}`} variant="quiet" />
+    </View>
+  );
+}
