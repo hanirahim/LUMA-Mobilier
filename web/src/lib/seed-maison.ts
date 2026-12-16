@@ -133,7 +133,6 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/H4faf6e5bb586436a94996da0bbd789c2I.jpg",
-      "https://sc04.alicdn.com/kf/He10b1e7bb60c473789f78b0c7d63aaacs.jpg",
       "https://sc04.alicdn.com/kf/Hc72356068a96439a9a57f5cd071db213O.jpg"
     ],
     "availability": "sur_commande",
@@ -283,9 +282,8 @@ export const homePieces: Product[] = [
       }
     ],
     "images": [
-      "https://sc04.alicdn.com/kf/Hca1b3a49f5634de6aa4bda1dd2ff81e27.jpg",
-      "https://sc04.alicdn.com/kf/H9d6a8da3a09b4457b3f17b5532208fa2b.jpg",
-      "https://sc04.alicdn.com/kf/Hae30c68b90054d7eafb7572049176825P.png"
+      "https://sc04.alicdn.com/kf/Hae30c68b90054d7eafb7572049176825P.png",
+      "https://sc04.alicdn.com/kf/H9d6a8da3a09b4457b3f17b5532208fa2b.jpg"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -356,8 +354,7 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/Hd28f933bfbff4f648cccb1c7c520462dn.jpg",
-      "https://sc04.alicdn.com/kf/H2061f25236b841c2b1b444df6dab0bbcy.jpg",
-      "https://sc04.alicdn.com/kf/H52f50e424c8c4b3bb97b1f11a39dacfdc.jpg"
+      "https://sc04.alicdn.com/kf/H2061f25236b841c2b1b444df6dab0bbcy.jpg"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -716,7 +713,6 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/Hf57d257c122f444f8f5393448952c0a3I.jpg",
-      "https://sc04.alicdn.com/kf/H80645c6b6d9c415eaaec7adca66d1ba8i.jpg",
       "https://sc04.alicdn.com/kf/Ha79e2d8c727a48d28a6b1b3ca13a5df3s.jpg"
     ],
     "availability": "sur_commande",
@@ -1028,8 +1024,7 @@ export const homePieces: Product[] = [
     "images": [
       "https://sc04.alicdn.com/kf/H13aa2499570e4f3db032677a66795f41h.jpg",
       "https://sc04.alicdn.com/kf/Ha55c150d1053449d94252ab6aaf1182aH.jpg",
-      "https://sc04.alicdn.com/kf/H71e2dce6bdbe46eca92b0879d06fa7ebF.jpg",
-      "https://sc04.alicdn.com/kf/Hafa5a180e51d4df0ae1881a2d0592385Q.jpg"
+      "https://sc04.alicdn.com/kf/H71e2dce6bdbe46eca92b0879d06fa7ebF.jpg"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -1180,80 +1175,6 @@ export const homePieces: Product[] = [
       "purchase": 46.02,
       "transport": 65,
       "moq": 2
-    }
-  },
-  {
-    "id": "tabouret-bar-chene",
-    "slug": "tabouret-bar-chene",
-    "name": "Tabouret de bar Chêne",
-    "category": "tabourets",
-    "collection": "bois-nature",
-    "price": 1040,
-    "rentPerDay": 0,
-    "description": "Tabouret hauteur comptoir en chêne massif teinté, avec accoudoirs et assise garnie claire.",
-    "details": "Fiche publiée : Tabouret de bar Ferly moderne et durable en chêne massif, avec dossier et hauteur comptoir, pour pub, salle à manger.",
-    "dimensions": {
-      "largeur": 0,
-      "hauteur": 0,
-      "profondeur": 0
-    },
-    "materials": [
-      "Chêne massif",
-      "Tissu"
-    ],
-    "specs": [
-      {
-        "name": "Matériel",
-        "value": "Bois"
-      },
-      {
-        "name": "Bois",
-        "value": "Chêne massif"
-      },
-      {
-        "name": "Hauteur",
-        "value": "Comptoir"
-      },
-      {
-        "name": "Style de conception",
-        "value": "Moderne"
-      },
-      {
-        "name": "Taille",
-        "value": "Sur mesure"
-      }
-    ],
-    "colors": [
-      {
-        "name": "Bois rouge vin",
-        "hex": "#5B2E26",
-        "image": "https://sc04.alicdn.com/kf/H49d95cee8df74b90af08bc0817103b23i.png"
-      }
-    ],
-    "images": [
-      "https://sc04.alicdn.com/kf/H49d95cee8df74b90af08bc0817103b23i.png",
-      "https://sc04.alicdn.com/kf/Hf9279adda7274cc2aa450e1f5787b9cc0.png",
-      "https://sc04.alicdn.com/kf/Hd7653f86538f4a2c871feaf903305e361.png",
-      "https://sc04.alicdn.com/kf/H3b940f87443d403ea06e2be297953597b.png"
-    ],
-    "availability": "sur_commande",
-    "stock": 0,
-    "popular": false,
-    "isNew": true,
-    "source": {
-      "marketplace": "Alibaba",
-      "supplier": {
-        "name": "Zhejiang Ferly Industry & Trade",
-        "storeUrl": "https://ferlyliving.en.alibaba.com/",
-        "origin": "Zhejiang, Chine"
-      },
-      "url": "https://www.alibaba.com/product-detail/x_1601805103493.html",
-      "productId": "1601805103493",
-      "subject": "Tabouret de bar Ferly moderne et durable en chêne massif, avec dossier et hauteur comptoir, pour pub, salle à manger",
-      "wholesale": "187,80-328,65 € / pièce",
-      "purchase": 328.65,
-      "transport": 65,
-      "moq": 1
     }
   },
   {
@@ -1499,75 +1420,6 @@ export const homePieces: Product[] = [
     }
   },
   {
-    "id": "lit-boucle-creme",
-    "slug": "lit-boucle-creme",
-    "name": "Lit Bouclé crème",
-    "category": "lits",
-    "collection": "douceur-couleur",
-    "price": 1200,
-    "rentPerDay": 0,
-    "description": "Lit rembourré en bouclé crème, tête de lit incurvée et cadre plateforme.",
-    "details": "Fiche publiée : Lit moderne rembourré de luxe en bouclé crème, avec tête de lit incurvée et cadre de lit plateforme.",
-    "dimensions": {
-      "largeur": 220,
-      "hauteur": 99,
-      "profondeur": 216
-    },
-    "materials": [
-      "Tissu bouclé",
-      "Bois"
-    ],
-    "specs": [
-      {
-        "name": "Matériel de la monture",
-        "value": "Bois"
-      },
-      {
-        "name": "Matériau de rembourrage",
-        "value": "Tissu"
-      },
-      {
-        "name": "Style",
-        "value": "Moderne"
-      },
-      {
-        "name": "Taille",
-        "value": "220 × 216 × 99 cm, 220 × 186 × 99 cm"
-      }
-    ],
-    "colors": [
-      {
-        "name": "Crème",
-        "hex": "#EFE6D6"
-      }
-    ],
-    "images": [
-      "https://sc04.alicdn.com/kf/H3161aab442084fe191b8fc373db1350dE.png",
-      "https://sc04.alicdn.com/kf/H051dd741dc76415595609b970339fce0i.png",
-      "https://sc04.alicdn.com/kf/H86b2df40459a4040892c9e04621ab47cN.png",
-      "https://sc04.alicdn.com/kf/Hca66d04ccff64c07969319b846e5b5b38.png"
-    ],
-    "availability": "sur_commande",
-    "stock": 0,
-    "popular": false,
-    "isNew": true,
-    "source": {
-      "marketplace": "Alibaba",
-      "supplier": {
-        "name": "Guizhou Longsen Home Furnishing",
-        "storeUrl": "https://gzlsjj.en.alibaba.com/",
-        "origin": "Guizhou, Chine"
-      },
-      "url": "https://www.alibaba.com/product-detail/x_1602039132923.html",
-      "productId": "1602039132923",
-      "subject": "Lit moderne rembourré de luxe en bouclé crème, avec tête de lit incurvée et cadre de lit plateforme",
-      "wholesale": "224,43-234,75 € / pièce",
-      "purchase": 234.75,
-      "transport": 220,
-      "moq": 1
-    }
-  },
-  {
     "id": "lit-heveas-noyer",
     "slug": "lit-heveas-noyer",
     "name": "Lit Hévéa noyer",
@@ -1687,9 +1539,7 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/H26640cf946fa4764b6ccdbe3dbab531b9.png",
-      "https://sc04.alicdn.com/kf/H59879b7c52f74113b6dc93be6e7886c9i.png",
-      "https://sc04.alicdn.com/kf/H90aaf8f43d544c238c289300fcd3f9eaU.png",
-      "https://sc04.alicdn.com/kf/Hdbee09ded56e47a9a07b5c3704d4b8a8o.png"
+      "https://sc04.alicdn.com/kf/H59879b7c52f74113b6dc93be6e7886c9i.png"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -1824,14 +1674,11 @@ export const homePieces: Product[] = [
     "colors": [
       {
         "name": "Gris anthracite",
-        "hex": "#3A3A3C",
-        "image": "https://sc04.alicdn.com/kf/H5a9b7eb47d8c43cfb4ba798066417472r.jpg"
+        "hex": "#3A3A3C"
       }
     ],
     "images": [
-      "https://sc04.alicdn.com/kf/H54249595e7774f5eb353afe968c4df0bY.jpg",
-      "https://sc04.alicdn.com/kf/H7ae2b799484e47e69f48b2ba9f44bd6ca.jpg",
-      "https://sc04.alicdn.com/kf/He11f51432eb145c29bccf1549e13795bc.jpg"
+      "https://sc04.alicdn.com/kf/H54249595e7774f5eb353afe968c4df0bY.jpg"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -1974,8 +1821,7 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/H05af647929854351879516d68d75b601f.jpg",
-      "https://sc04.alicdn.com/kf/H01e4677fcacb4aaab2af2fe5a87d2dd6r.jpg",
-      "https://sc04.alicdn.com/kf/H883c380e321548ef888dded679781d4eh.jpg"
+      "https://sc04.alicdn.com/kf/H01e4677fcacb4aaab2af2fe5a87d2dd6r.jpg"
     ],
     "availability": "sur_commande",
     "stock": 0,
@@ -1995,81 +1841,6 @@ export const homePieces: Product[] = [
       "purchase": 157.76,
       "transport": 120,
       "moq": 1
-    }
-  },
-  {
-    "id": "matelas-ressorts-euro-top",
-    "slug": "matelas-ressorts-euro-top",
-    "name": "Matelas Ressorts ensachés",
-    "category": "matelas",
-    "collection": "douceur-couleur",
-    "price": 690,
-    "rentPerDay": 0,
-    "description": "Ressorts ensachés indépendants et plateau Euro Top en tricot, côtés chocolat.",
-    "details": "Fiche publiée : Matelas de lit hypoallergénique, taille king size, meubles, latex naturel, mousse à mémoire de forme.",
-    "dimensions": {
-      "largeur": 0,
-      "hauteur": 0,
-      "profondeur": 0
-    },
-    "materials": [
-      "Ressorts ensachés",
-      "Mousse",
-      "Tissu tricoté"
-    ],
-    "specs": [
-      {
-        "name": "Type de matelas",
-        "value": "Matelas à ressorts ensachés Euro Top"
-      },
-      {
-        "name": "Matériau",
-        "value": "Tissu tricoté + mousse + ressorts ensachés"
-      },
-      {
-        "name": "Ressorts",
-        "value": "Ressort ensaché indépendant"
-      },
-      {
-        "name": "Fermeté",
-        "value": "Moyenne"
-      },
-      {
-        "name": "Taille",
-        "value": "Une place, Queen, King"
-      }
-    ],
-    "colors": [
-      {
-        "name": "Blanc et chocolat",
-        "hex": "#4A3328",
-        "image": "https://sc04.alicdn.com/kf/Hb55f88b9523e43ff9c731cf4ea0a1f7b0.jpg"
-      }
-    ],
-    "images": [
-      "https://sc04.alicdn.com/kf/H51e0e091d5614a8c8bc9ffcf5ebe8880P.jpg",
-      "https://sc04.alicdn.com/kf/Haade6a335d8a47f8953bc3df7cb8157br.jpg",
-      "https://sc04.alicdn.com/kf/H8f24349bee264325ae9f16dddd9eb62fR.jpg",
-      "https://sc04.alicdn.com/kf/H9f85353d25254654905ee7da3f254480m.png"
-    ],
-    "availability": "sur_commande",
-    "stock": 0,
-    "popular": false,
-    "isNew": true,
-    "source": {
-      "marketplace": "Alibaba",
-      "supplier": {
-        "name": "Foshan Golden Furniture",
-        "storeUrl": "https://chinagrd.en.alibaba.com/",
-        "origin": "Guangdong, Chine"
-      },
-      "url": "https://www.alibaba.com/product-detail/x_1601043741610.html",
-      "productId": "1601043741610",
-      "subject": "Matelas de lit hypoallergénique, taille king size, meubles, latex naturel, mousse à mémoire de forme",
-      "wholesale": "89,21-140,85 € / jeu",
-      "purchase": 140.85,
-      "transport": 120,
-      "moq": 2
     }
   },
   {
@@ -2121,7 +1892,6 @@ export const homePieces: Product[] = [
     ],
     "images": [
       "https://sc04.alicdn.com/kf/H1ef0fd73bd324baca46d87a883c8a740C.png",
-      "https://sc04.alicdn.com/kf/H49b7975a7b8248be85c46799cfc7a28e3.png",
       "https://sc04.alicdn.com/kf/Ha724364124f04ecda35d390c42256c92B.png",
       "https://sc04.alicdn.com/kf/H2ad41cb264694b04aa66ddb40e3374315.png",
       "https://sc04.alicdn.com/kf/H3d8ab42f5c784bfab1913b8284362cd0E.png"
