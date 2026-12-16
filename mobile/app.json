@@ -9,7 +9,11 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "fr.luma.mobilier"
+      "bundleIdentifier": "fr.luma.mobilier",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "1"
     },
     "android": {
       "package": "fr.luma.mobilier",
@@ -17,7 +21,8 @@
         "backgroundColor": "#FAF8F4",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "web": {
       "bundler": "metro",
@@ -35,7 +40,21 @@
         }
       ],
       "expo-image",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "LUMA utilise vos photos pour illustrer l'avis que vous laissez sur une pièce.",
+          "cameraPermission": "LUMA utilise l'appareil photo pour illustrer l'avis que vous laissez sur une pièce.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C5A46D"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

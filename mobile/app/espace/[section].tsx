@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, colors, Field, sans, Screen, serif } from "@/components/ui";
@@ -66,12 +66,22 @@ function Card({ title, text }: { title: string; text: string }) {
 }
 
 function Orders() {
-  const { orders } = useStore();
+  const { orders, refreshOrders } = useStore();
+  useEffect(() => {
+    void refreshOrders();
+  }, [refreshOrders]);
   if (!orders.length) return <Text style={{ fontFamily: serif, fontSize: 28 }}>Aucune commande pour le moment.</Text>;
   return (
     <View style={{ gap: 10 }}>
       {orders.map((order) => (
-        <Card key={order.id} title={order.id} text={`${formatDateTime(order.createdAt)} · ${orderStatusLabel[order.status]} · ${euro(order.total)}\n${order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}`} />
+        <Link key={order.id} href={`/commande/${order.id}`} asChild>
+          <Pressable>
+            <Card
+              title={`${orderStatusLabel[order.status]} · ${euro(order.total)}`}
+              text={`${order.id} · ${formatDateTime(order.createdAt)}\n${order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}\nVoir le suivi →`}
+            />
+          </Pressable>
+        </Link>
       ))}
     </View>
   );

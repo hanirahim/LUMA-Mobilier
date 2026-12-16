@@ -1,3 +1,4 @@
+import { isExpoPushToken, isReviewPhotoUrl } from "./mobile-services";
 import type {
   Address,
   Database,
@@ -23,6 +24,7 @@ function money(value: unknown) {
 function acceptedPayment(value: unknown) {
   const label = text(value, 40);
   if (label === "Virement") return "Virement";
+  if (label === "Carte en ligne") return "Carte en ligne";
   if (/^Carte (Visa|Mastercard|American Express) ···· \d{4}$/.test(label)) return label;
   throw new Error("Choisissez une carte ou un virement.");
 }
@@ -139,6 +141,7 @@ export function placePurchase(
     items: { productId: string; quantity: number; color: string; material?: string; finish?: string }[];
     shippingMethod?: "atelier" | "express";
     paymentLabel?: string;
+    pushToken?: string;
   },
 ): Order {
   const customer = asProfile(input.customer);
@@ -215,7 +218,9 @@ export function placePurchase(
     note: text(input.note, 1000),
     shippingMethod: method === "express" ? "Express, 2 à 4 jours" : "Atelier, 5 à 10 jours",
     paymentLabel: acceptedPayment(input.paymentLabel),
+    statusHistory: [{ status: "confirmee", at: new Date().toISOString() }],
   };
+  if (isExpoPushToken(input.pushToken)) order.pushToken = input.pushToken;
   db.orders.unshift(order);
   return order;
 }
@@ -298,6 +303,7 @@ export function placeReview(
     rating: number;
     text: string;
     email?: string;
+    photos?: string[];
   },
 ): Review {
   const author = text(input.author, 80);
@@ -319,6 +325,8 @@ export function placeReview(
     createdAt: new Date().toISOString(),
     verified: Boolean(input.email && db.orders.some((order) => order.email.toLowerCase() === text(input.email, 120).toLowerCase())),
   };
+  const photos = Array.isArray(input.photos) ? input.photos.filter(isReviewPhotoUrl).slice(0, 3) : [];
+  if (photos.length) review.photos = photos;
   db.reviews.unshift(review);
   return review;
 }
@@ -391,6 +399,12 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     .filter((spec) => spec.name && spec.value)
     .slice(0, 60);
   const stock = Math.max(0, Math.round(Number(input.stock) || 0));
+  const glb = text(input.model3d?.glb, 400);
+  const usdz = text(input.model3d?.usdz, 400);
+  const model3d = {
+    ...(/^https:\/\/\S+\.glb(\?\S*)?$/i.test(glb) ? { glb } : {}),
+    ...(/^https:\/\/\S+\.usdz(\?\S*)?$/i.test(usdz) ? { usdz } : {}),
+  };
   let slug = slugify(text(input.slug, 80) || name);
   const currentId = id || uid("prd");
   if (db.products.some((product) => product.slug === slug && product.id !== currentId)) {
@@ -418,6 +432,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     },
     materials,
     ...(specs.length ? { specs } : {}),
+    ...(model3d.glb || model3d.usdz ? { model3d } : {}),
     colors,
     images,
     availability: input.availability,
@@ -465,4 +480,33 @@ export function accountFor(db: Database, email: string) {
     reservations: db.reservations.filter((reservation) => reservation.email === key),
     quotes: db.quotes.filter((quote) => quote.email === key),
   };
+}
+
+/** Moves an order to a new status, keeps the journey and the tracking number. */
+export function setOrderStatus(db: Database, id: string, input: { status?: string; tracking?: string }, allowed: string[]) {
+  const order = db.orders.find((entry) => entry.id === id);
+  if (!order) throw new Error("Introuvable.");
+  if (typeof input.tracking === "string") order.tracking = text(input.tracking, 80);
+  if (input.status !== undefined && input.status !== order.status) {
+    if (!allowed.includes(input.status)) throw new Error("Statut inconnu.");
+    order.status = input.status as Order["status"];
+    order.statusHistory = [...(order.statusHistory ?? []), { status: order.status, at: new Date().toISOString() }];
+  }
+  return order;
+}
+
+/** One order, only for the e-mail that placed it (order tracking in the app). */
+export function trackOrder(db: Database, id: string, email: string) {
+  const order = db.orders.find((entry) => entry.id === id);
+  if (!order || order.email !== email.trim().toLowerCase()) throw new Error("Introuvable.");
+  return order;
+}
+
+/** Marks an order paid or failed after Stripe's confirmation. */
+export function setOrderPayment(db: Database, id: string, status: "payee" | "echouee", sessionId: string) {
+  const order = db.orders.find((entry) => entry.id === id);
+  if (!order) throw new Error("Introuvable.");
+  order.payment = { status, sessionId, ...(status === "payee" ? { paidAt: new Date().toISOString() } : {}) };
+  if (status === "payee") order.paymentLabel = "Carte en ligne";
+  return order;
 }

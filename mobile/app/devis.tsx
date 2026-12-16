@@ -75,9 +75,10 @@ export default function Devis() {
         {error ? <Text style={{ color: colors.wood, fontFamily: sans }}>{error}</Text> : null}
         <Button
           label="Envoyer la demande"
-          onPress={() => {
+          onPress={async () => {
+            setError("");
             try {
-              const quote = confirmQuote({
+              const quote = await confirmQuote({
                 ...form,
                 items: lines.map((line) => ({
                   productId: line.productId,

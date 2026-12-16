@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion } from "@/lib/commerce";
+import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion, setOrderPayment, setOrderStatus, trackOrder } from "@/lib/commerce";
+import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEvent, uploadReviewPhotos } from "@/lib/mobile-services";
 import { getAlibabaProduct, alibabaStatus } from "@/lib/alibaba";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import { createSeed } from "@/lib/seed";
-import type { CategoryId, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
+import type { CategoryId, Order, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
 // En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
 // le mot de passe de démonstration ne sert qu'en développement.
@@ -52,11 +53,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
   const { path = [] } = await context.params;
   const key = path.join("/");
   try {
-    if (key === "catalog") return json(publicCatalog(await readDb()));
+    if (key === "catalog") return json({ ...publicCatalog(await readDb()), features: features() });
+    if (path[0] === "orders" && path.length === 2) {
+      const email = request.nextUrl.searchParams.get("email") ?? "";
+      return json(publicOrder(trackOrder(await readDb(), path[1], email)));
+    }
     if (key === "account") {
       const email = request.nextUrl.searchParams.get("email") ?? "";
       if (!email.includes("@")) return json({ orders: [], rentals: [], reservations: [], quotes: [] });
-      return json(accountFor(await readDb(), email));
+      const account = accountFor(await readDb(), email);
+      return json({ ...account, orders: account.orders.map(publicOrder) });
     }
     if (key === "admin") {
       guardAdmin(request);
@@ -76,8 +82,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
 export async function POST(request: NextRequest, context: { params: Promise<{ path?: string[] }> }) {
   const { path = [] } = await context.params;
   const key = path.join("/");
+  if (key === "stripe/webhook") return stripeWebhook(request);
   const input = await body(request);
   try {
+    if (path[0] === "orders" && path.length === 3 && path[2] === "checkout") {
+      const db = await readDb();
+      const order = trackOrder(db, path[1], String(input.email ?? ""));
+      const session = await createCheckout(order, request.nextUrl.origin);
+      await updateDb((current) => {
+        const target = current.orders.find((entry) => entry.id === order.id);
+        if (target && target.payment?.status !== "payee") target.payment = { status: "en_attente", sessionId: session.id };
+      });
+      return json({ url: session.url }, 201);
+    }
     if (key === "admin/login") {
       return json({ ok: ADMIN_KEY !== "" && input.password === ADMIN_KEY });
     }
@@ -97,7 +114,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
         return json({ error: "LUMA n'accepte pas le numéro complet de la carte." }, 400);
       }
       const order = await updateDb((db) => placePurchase(db, input));
-      return json(order, 201);
+      return json(publicOrder(order), 201);
     }
     if (key === "rentals" || key === "reservations") {
       return json({ error: "LUMA vend uniquement du mobilier neuf." }, 400);
@@ -121,7 +138,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       return json(message, 201);
     }
     if (key === "reviews") {
-      const review = await updateDb((db) => placeReview(db, input));
+      const photos = await uploadReviewPhotos(input.photos, String(input.productId ?? "avis").slice(0, 60));
+      const review = await updateDb((db) => placeReview(db, { ...input, photos }));
       return json(review, 201);
     }
     if (key === "admin/products/clear") {
@@ -182,7 +200,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
         if (typeof input.image === "string" && input.image.startsWith("http")) category.image = input.image.slice(0, 400);
         return category;
       }
-      if (resource === "orders") return setStatus(db.orders, id, input.status, orderStatuses);
+      if (resource === "orders") return setOrderStatus(db, id, input, orderStatuses);
       if (resource === "rentals") return setStatus(db.rentals, id, input.status, rentalStatuses);
       if (resource === "reservations") return setStatus(db.reservations, id, input.status, reservationStatuses);
       if (resource === "quotes") return setStatus(db.quotes, id, input.status, quoteStatuses);
@@ -190,7 +208,27 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
       if (resource === "promotions") return savePromotion(db, input, id);
       throw new Error("Introuvable.");
     });
+    if (path[1] === "orders" && input.status) await notifyOrderStatus(updated as Order);
     return json(updated);
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Stripe confirms the payment here (set the endpoint …/api/stripe/webhook in the Stripe dashboard). */
+async function stripeWebhook(request: NextRequest) {
+  try {
+    const event = readStripeEvent(await request.text(), request.headers.get("stripe-signature"));
+    const session = event.data.object;
+    const orderId = session.metadata?.orderId;
+    if (orderId) {
+      const paid =
+        (event.type === "checkout.session.completed" && session.payment_status === "paid") ||
+        event.type === "checkout.session.async_payment_succeeded";
+      const failed = event.type === "checkout.session.async_payment_failed";
+      if (paid || failed) await updateDb((db) => setOrderPayment(db, orderId, paid ? "payee" : "echouee", session.id));
+    }
+    return json({ received: true });
   } catch (error) {
     return fail(error);
   }

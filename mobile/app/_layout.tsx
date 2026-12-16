@@ -1,11 +1,12 @@
 import { useFonts, CormorantGaramond_500Medium, CormorantGaramond_600SemiBold } from "@expo-google-fonts/cormorant-garamond";
 import { Outfit_300Light, Outfit_400Regular, Outfit_500Medium } from "@expo-google-fonts/outfit";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors } from "@/components/ui";
+import { onNotificationTap } from "@/lib/notifications";
 import { useStore, StoreProvider } from "@/lib/store";
 
 SplashScreen.preventAutoHideAsync();
@@ -34,8 +35,11 @@ export default function RootLayout() {
           <Stack.Screen name="devis" />
           <Stack.Screen name="commander" />
           <Stack.Screen name="espace/[section]" />
+          <Stack.Screen name="commande/[id]" />
+          <Stack.Screen name="avis/[slug]" />
         </Stack>
         <Toast />
+        <NotificationRoutes />
       </StoreProvider>
     </SafeAreaProvider>
   );
@@ -49,4 +53,18 @@ function Toast() {
       <Text style={{ color: colors.ivory, textAlign: "center", fontFamily: "Outfit_400Regular" }}>{notice}</Text>
     </View>
   );
+}
+
+/** A tap on a notification opens the order or the piece it is about. */
+function NotificationRoutes() {
+  const router = useRouter();
+  useEffect(
+    () =>
+      onNotificationTap((data) => {
+        if (typeof data.orderId === "string" && data.orderId) router.push(`/commande/${data.orderId}`);
+        else if (typeof data.slug === "string" && data.slug) router.push(`/produit/${data.slug}`);
+      }),
+    [router],
+  );
+  return null;
 }

@@ -12,6 +12,7 @@ export type Product = {
   slug: string;
   name: string;
   category: CategoryId;
+  /** Style collection, set by the atelier on the site (bois-nature, douceur-couleur, reception). */
   collection?: "bois-nature" | "douceur-couleur" | "reception";
   price: number;
   rentPerDay: number;
@@ -25,6 +26,8 @@ export type Product = {
   materials: string[];
   /** Characteristics from the Alibaba listing (no shipping details, no supplier brand or reference). */
   specs?: { name: string; value: string }[];
+  /** 3D models for "Voir chez moi" in augmented reality: .glb (Android) and .usdz (iPhone). */
+  model3d?: { glb?: string; usdz?: string };
   colors: ProductColor[];
   images: string[];
   availability: Availability;
@@ -93,6 +96,7 @@ export type OrderStatus =
   | "confirmee"
   | "en_preparation"
   | "expediee"
+  | "en_livraison"
   | "livree"
   | "annulee";
 
@@ -118,6 +122,11 @@ export type Order = {
   total: number;
   status: OrderStatus;
   note: string;
+  shippingMethod?: string;
+  paymentLabel?: string;
+  payment?: { status: "en_attente" | "payee" | "echouee"; sessionId?: string; paidAt?: string };
+  statusHistory?: { status: OrderStatus; at: string }[];
+  tracking?: string;
 };
 
 export type RentalStatus = "confirmee" | "en_cours" | "terminee" | "annulee";
@@ -204,6 +213,8 @@ export type Review = {
   text: string;
   status: ReviewStatus;
   createdAt: string;
+  verified?: boolean;
+  photos?: string[];
 };
 
 export type Promotion = {

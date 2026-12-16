@@ -70,6 +70,7 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
   confirmee: "Confirmée",
   en_preparation: "En préparation",
   expediee: "Expédiée",
+  en_livraison: "En livraison",
   livree: "Livrée",
   annulee: "Annulée",
 };
@@ -123,3 +124,24 @@ export function dimensionsLabel(dimensions: { largeur: number; hauteur: number; 
   ].filter(Boolean);
   return parts.length ? `${parts.join(" × ")} cm` : "";
 }
+
+/** Lower case without accents, for search. */
+export function fold(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** The steps of an order, from the atelier to the customer's door. */
+export const orderSteps: { status: OrderStatus; label: string; detail: string }[] = [
+  { status: "confirmee", label: "Commande confirmée", detail: "Nous avons bien reçu votre commande." },
+  { status: "en_preparation", label: "En préparation", detail: "Votre pièce est préparée et contrôlée chez notre fournisseur." },
+  { status: "expediee", label: "Expédiée depuis la Chine", detail: "Elle voyage vers la France avec notre transporteur." },
+  { status: "en_livraison", label: "En livraison", detail: "Le livreur vous contacte pour convenir d'un créneau." },
+  { status: "livree", label: "Livrée", detail: "Belle installation !" },
+];
+
+/** Names of the site's style collections. */
+export const collectionLabel: Record<string, string> = {
+  "bois-nature": "Bois & nature",
+  "douceur-couleur": "Douceur & couleur",
+  reception: "Réception",
+};

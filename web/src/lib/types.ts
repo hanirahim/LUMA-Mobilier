@@ -30,6 +30,8 @@ export type Product = {
   materials: string[];
   /** Characteristics shown on the product page, e.g. from the Alibaba listing (no shipping details). */
   specs?: { name: string; value: string }[];
+  /** 3D models for "Voir chez moi" in augmented reality: .glb (Android) and .usdz (iPhone). */
+  model3d?: { glb?: string; usdz?: string };
   colors: ProductColor[];
   images: string[];
   availability: Availability;
@@ -128,6 +130,14 @@ export type Order = {
   note: string;
   shippingMethod?: string;
   paymentLabel?: string;
+  /** Online payment (Stripe Checkout), when STRIPE_SECRET_KEY is set. */
+  payment?: { status: "en_attente" | "payee" | "echouee"; sessionId?: string; paidAt?: string };
+  /** Each status change, so the app can show the order's journey. */
+  statusHistory?: { status: OrderStatus; at: string }[];
+  /** Carrier tracking number, filled in by the atelier. */
+  tracking?: string;
+  /** Expo push token of the phone that placed the order (never sent back to clients). */
+  pushToken?: string;
 };
 
 export type RentalStatus = "confirmee" | "en_cours" | "terminee" | "annulee";
@@ -217,6 +227,8 @@ export type Review = {
   status: ReviewStatus;
   createdAt: string;
   verified?: boolean;
+  /** Customer photos (public Vercel Blob URLs). */
+  photos?: string[];
 };
 
 export type Promotion = {
