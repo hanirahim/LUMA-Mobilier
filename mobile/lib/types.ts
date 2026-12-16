@@ -1,4 +1,4 @@
-export type CategoryId = "chaises" | "tables" | "tabourets" | "lits" | "canapes";
+export type CategoryId = "chaises" | "fauteuils" | "tables" | "tabourets" | "lits" | "canapes";
 
 export type Availability = "en_stock" | "sur_commande" | "indisponible";
 
@@ -12,6 +12,7 @@ export type Product = {
   slug: string;
   name: string;
   category: CategoryId;
+  collection?: "bois-nature" | "douceur-couleur" | "reception";
   price: number;
   rentPerDay: number;
   description: string;

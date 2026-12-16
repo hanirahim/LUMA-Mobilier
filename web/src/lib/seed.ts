@@ -1,4 +1,4 @@
-import type { Address, Category, Database, Order, Product, Profile, Quote, Rental, Reservation, Review } from "./types";
+import type { Address, Category, CategoryId, CollectionId, Database, Order, Product, Profile, Quote, Rental, Reservation, Review } from "./types";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1800&q=80`;
@@ -4277,6 +4277,13 @@ export function createSeed(): Database {
       image: photo("1567538096630-e0c55bd6374c"),
     },
     {
+      id: "fauteuils",
+      name: "Fauteuils",
+      tagline: "Une assise profonde, pour lire et recevoir.",
+      description: "Fauteuils bouclés, en velours ou en bois, pour le salon, la chambre ou le coin lecture.",
+      image: photo("1567538096630-e0c55bd6374c"),
+    },
+    {
       id: "tables",
       name: "Tables",
       tagline: "Le cœur de la pièce.",
@@ -6988,7 +6995,7 @@ export function createSeed(): Database {
       }
     }
   ];
-  const catalog: Product[] = [...trendChairs, ...trendSofas];
+  const catalog: Product[] = arrange([...trendChairs, ...trendSofas]);
   const ids = new Set(catalog.map((product) => product.id));
 
   return {
@@ -7011,4 +7018,47 @@ export function createSeed(): Database {
     newsletter: [],
     contacts: [],
   };
+}
+
+/**
+ * How the shop is organised: each seed piece gets its department, its collection
+ * and a cover photo on a plain background (index in its Alibaba gallery).
+ * `drop` removes supplier pictures with text on them.
+ */
+export const catalogueLayout: Record<string, { category: CategoryId; collection: CollectionId; cover?: number; drop?: number[] }> = {
+  "fauteuil-repas-noyer": { category: "chaises", collection: "douceur-couleur", cover: 1 },
+  "chaise-cannage-lin": { category: "chaises", collection: "bois-nature" },
+  "chaise-nordique-frene": { category: "chaises", collection: "bois-nature" },
+  "chaise-arrondie-moutarde": { category: "chaises", collection: "douceur-couleur", cover: 2 },
+  "chaise-bistrot-croisee": { category: "chaises", collection: "reception", cover: 2 },
+  "chaise-rotin-retro": { category: "chaises", collection: "reception", cover: 2 },
+  "chaise-louis-campagne": { category: "chaises", collection: "reception", cover: 1 },
+  "chaise-galbee-doree": { category: "chaises", collection: "reception", cover: 5 },
+  "fauteuil-agneau": { category: "fauteuils", collection: "douceur-couleur", cover: 1, drop: [4, 5] },
+  "fauteuil-lounge-bois": { category: "fauteuils", collection: "bois-nature", cover: 5 },
+  "fauteuil-inclinable-velours": { category: "fauteuils", collection: "douceur-couleur", cover: 3 },
+  "tabouret-cuir-italien": { category: "tabourets", collection: "douceur-couleur", cover: 2 },
+  "tabouret-vintage-bois": { category: "tabourets", collection: "bois-nature", cover: 4 },
+  "canape-cannage-chene": { category: "canapes", collection: "bois-nature", cover: 1 },
+  "canape-jardin-corde": { category: "canapes", collection: "bois-nature", cover: 4 },
+  "canape-angle-gris": { category: "canapes", collection: "douceur-couleur", cover: 2 },
+  "canape-modulable-pouf": { category: "canapes", collection: "douceur-couleur" },
+  "canape-meridienne-bleu": { category: "canapes", collection: "douceur-couleur" },
+  "canape-courbe-vert": { category: "canapes", collection: "reception" },
+  "canape-courbe-terracotta": { category: "canapes", collection: "reception" },
+};
+
+/** Applies the layout to the seed pieces, and sorts them by department. */
+function arrange(products: Product[]): Product[] {
+  const order = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
+  return products
+    .map((product) => {
+      const layout = catalogueLayout[product.id];
+      if (!layout) return product;
+      const kept = product.images.filter((_, index) => !layout.drop?.includes(index));
+      const cover = product.images[layout.cover ?? 0];
+      const images = cover && kept.includes(cover) ? [cover, ...kept.filter((image) => image !== cover)] : kept;
+      return { ...product, category: layout.category, collection: layout.collection, images };
+    })
+    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }

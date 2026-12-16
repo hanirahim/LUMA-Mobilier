@@ -45,19 +45,26 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   return (
     <article className="group">
       <div className="relative">
-        <Link href={`/produit/${product.slug}`} className="block">
+        <Link href={`/produit/${product.slug}`} className="relative block overflow-hidden rounded-[1.4rem] bg-white">
           <Photo
             src={product.images[0]}
             alt={product.name}
-            className="aspect-[3/4] rounded-[1.4rem]"
+            className="aspect-[4/5] bg-white!"
             priority={eager}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
           />
+          {product.images[1] ? (
+            <Photo
+              src={product.images[1]}
+              alt=""
+              className="absolute! inset-0 bg-white! opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:transition-none"
+              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
+            />
+          ) : null}
         </Link>
-        <div className="absolute left-3 top-3 flex flex-col gap-2">
-          {product.isNew ? <span className="rounded-full bg-ivory/90 px-3 py-1 text-[0.68rem] uppercase tracking-[0.14em]">Nouveau</span> : null}
-          {product.popular ? <span className="rounded-full bg-ink px-3 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-ivory">Best-seller</span> : null}
-        </div>
+        {product.popular ? (
+          <span className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-ivory">Best-seller</span>
+        ) : null}
         <button
           type="button"
           aria-label={loved ? "Retirer des favoris" : "Ajouter aux favoris"}
@@ -73,11 +80,19 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
       <div className="mt-4 flex items-start justify-between gap-3">
         <div>
           <p className="text-[0.72rem] uppercase tracking-[0.18em] text-wood">{categoryLabel[product.category]}</p>
-          <Link href={`/produit/${product.slug}`} className="mt-1 block font-serif text-[1.7rem] leading-none">
+          <Link href={`/produit/${product.slug}`} className="mt-1 block font-serif text-[1.6rem] leading-tight">
             {product.name}
           </Link>
         </div>
         <p className="pt-5 text-sm">{euro(product.price)}</p>
+      </div>
+      <div className="mt-3 flex items-center gap-1.5" aria-label={`Couleurs : ${product.colors.map((item) => item.name).join(", ")}`}>
+        {product.colors.map((item) => (
+          <span key={item.name} title={item.name} className="h-4 w-4 rounded-full border border-ink/15" style={{ backgroundColor: item.hex }} />
+        ))}
+        <span className="ml-1 text-xs text-ink/55">
+          {product.colors.length} coloris
+        </span>
       </div>
       <p className="mt-2 flex items-center gap-2 text-xs text-ink/60">
         <span className={`h-1.5 w-1.5 rounded-full ${product.availability === "indisponible" ? "bg-ink/30" : "bg-gold"}`} />

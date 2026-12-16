@@ -1,34 +1,6 @@
-import type { CategoryId, Product } from "./types";
+import type { Product } from "./types";
 
-export type UniverseId = "living" | "dining" | "comfort" | "event";
 export type StyleId = "minimaliste" | "naturel" | "contemporain" | "elegant" | "chaleureux";
-
-export const universes: { id: UniverseId; name: string; line: string; image: string }[] = [
-  {
-    id: "living",
-    name: "LUMA Living",
-    line: "Des pièces pensées pour rendre chaque espace plus chaleureux.",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    id: "dining",
-    name: "LUMA Dining",
-    line: "Tables et chaises pour les repas qui s'attardent.",
-    image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    id: "comfort",
-    name: "LUMA Comfort",
-    line: "Des chambres qui respirent, et dans lesquelles on reste.",
-    image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    id: "event",
-    name: "LUMA Event",
-    line: "Le mobilier des restaurants, hôtels, bureaux et grands projets.",
-    image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1600&q=80",
-  },
-];
 
 export const styles: { id: StyleId; label: string }[] = [
   { id: "minimaliste", label: "Minimaliste" },
@@ -37,15 +9,6 @@ export const styles: { id: StyleId; label: string }[] = [
   { id: "elegant", label: "Élégant" },
   { id: "chaleureux", label: "Chaleureux" },
 ];
-
-export function universesOf(product: Product): UniverseId[] {
-  const list: UniverseId[] = [];
-  if (product.category === "lits") list.push("comfort");
-  else if (product.category === "tabourets" || product.category === "canapes" || /fauteuil|basse|console/i.test(product.name)) list.push("living");
-  else list.push("dining");
-  if (product.popular) list.push("event");
-  return list;
-}
 
 export function stylesOf(product: Product): StyleId[] {
   const found = new Set<StyleId>(["contemporain"]);
@@ -56,62 +19,71 @@ export function stylesOf(product: Product): StyleId[] {
   return [...found];
 }
 
-export function inUniverse(product: Product, id: string) {
-  return universesOf(product).includes(id as UniverseId);
-}
-
-export const scenes = [
+/** Rooms composed with real pieces of the catalogue; the photo comes from one of them. */
+export const scenes: {
+  slug: string;
+  title: string;
+  room: string;
+  line: string;
+  cover: { id: string; image: number };
+  items: { id: string; quantity: number }[];
+}[] = [
   {
     slug: "salle-a-manger",
-    title: "Salle à manger LUMA",
+    title: "Salle à manger cannage",
     room: "Salle à manger",
-    line: "Une table ronde, quatre chaises, et la lumière du soir.",
-    image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1800&q=80",
+    line: "Quatre chaises en cannage et deux fauteuils en bout de table.",
+    cover: { id: "chaise-cannage-lin", image: 5 },
     items: [
-      { id: "table-ronde-chene", quantity: 1 },
-      { id: "chaise-velours-or", quantity: 4 },
+      { id: "chaise-cannage-lin", quantity: 4 },
+      { id: "fauteuil-repas-noyer", quantity: 2 },
     ],
   },
   {
     slug: "salon",
-    title: "Salon LUMA",
+    title: "Salon douceur",
     room: "Salon",
-    line: "Un fauteuil, une table basse, et deux tabourets.",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=80",
+    line: "Un canapé d'angle gris et un fauteuil bouclé.",
+    cover: { id: "canape-angle-gris", image: 1 },
     items: [
-      { id: "fauteuil-frene", quantity: 1 },
-      { id: "table-travertin", quantity: 1 },
-      { id: "tabouret-comptoir", quantity: 2 },
+      { id: "canape-angle-gris", quantity: 1 },
+      { id: "fauteuil-agneau", quantity: 1 },
     ],
   },
   {
-    slug: "chambre",
-    title: "Chambre LUMA",
-    room: "Chambre",
-    line: "Un lit au dossier arrondi, pour une chambre calme.",
-    image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1800&q=80",
-    items: [{ id: "lit-boucle", quantity: 1 }],
+    slug: "terrasse",
+    title: "Terrasse tressée",
+    room: "Extérieur",
+    line: "Un salon de jardin en corde tressée, pour les soirs d'été.",
+    cover: { id: "canape-jardin-corde", image: 1 },
+    items: [{ id: "canape-jardin-corde", quantity: 1 }],
   },
   {
-    slug: "bureau",
-    title: "Bureau LUMA",
-    room: "Bureau",
-    line: "Une chaise pour travailler au calme.",
-    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=80",
-    items: [{ id: "chaise-velours-or", quantity: 1 }],
+    slug: "comptoir",
+    title: "Comptoir en bois",
+    room: "Cuisine",
+    line: "Trois tabourets de bar en bois autour de l'îlot.",
+    cover: { id: "tabouret-vintage-bois", image: 1 },
+    items: [{ id: "tabouret-vintage-bois", quantity: 3 }],
   },
   {
-    slug: "espace-professionnel",
-    title: "Espace professionnel",
-    room: "Espace professionnel",
-    line: "Pour un café, un hôtel, une salle qui reçoit.",
-    image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1800&q=80",
+    slug: "reception",
+    title: "Réception et mariage",
+    room: "Événement",
+    line: "Vingt chaises en bois et un canapé courbe pour les mariés.",
+    cover: { id: "chaise-rotin-retro", image: 2 },
     items: [
-      { id: "table-ronde-chene", quantity: 2 },
-      { id: "chaise-velours-or", quantity: 8 },
+      { id: "chaise-rotin-retro", quantity: 20 },
+      { id: "canape-courbe-vert", quantity: 1 },
     ],
   },
 ];
+
+/** The photo of a scene, taken from the product it names. */
+export function sceneImage(scene: (typeof scenes)[number], products: Product[]) {
+  const product = products.find((item) => item.id === scene.cover.id);
+  return product?.images[scene.cover.image] ?? product?.images[0] ?? "";
+}
 
 export const stories = [
   {
@@ -147,10 +119,4 @@ export const serviceFaq = [
 export function ratingOf(reviews: { rating: number }[]) {
   if (!reviews.length) return 0;
   return Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10;
-}
-
-export function categoryUniverse(category: CategoryId): UniverseId {
-  if (category === "lits") return "comfort";
-  if (category === "tabourets" || category === "canapes") return "living";
-  return "dining";
 }

@@ -5,7 +5,8 @@ import { categoryLabel } from "@/lib/format";
 import type { CategoryId } from "@/lib/types";
 
 const descriptions: Record<CategoryId, string> = {
-  chaises: "Chaises contemporaines françaises LUMA, pour la salle à manger et le salon.",
+  chaises: "Chaises LUMA en bois, cannage, velours et cuir, pour la salle à manger et la réception.",
+  fauteuils: "Fauteuils LUMA bouclés, en velours ou en bois, pour le salon et le coin lecture.",
   tables: "Tables contemporaines françaises LUMA, pour manger, travailler et recevoir.",
   tabourets: "Tabourets contemporains LUMA, pour le comptoir, le salon et le bureau.",
   lits: "Lits contemporains français LUMA, pour des chambres calmes et confortables.",
@@ -23,7 +24,7 @@ export async function generateMetadata({
     title: category ? categoryLabel[category] : "Mobilier contemporain français",
     description: category
       ? descriptions[category]
-      : "Chaises, tables, tabourets et lits. Mobilier contemporain français LUMA, pour la maison et les projets professionnels.",
+      : "Chaises, fauteuils, canapés et tabourets. Mobilier LUMA pour la maison et les projets professionnels.",
   };
 }
 

@@ -405,6 +405,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     slug,
     name,
     category: input.category,
+    ...(input.collection && ["bois-nature", "douceur-couleur", "reception"].includes(input.collection) ? { collection: input.collection } : {}),
     price: sellingPrice,
     rentPerDay,
     description: text(input.description, 400),

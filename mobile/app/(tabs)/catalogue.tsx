@@ -5,14 +5,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, ProductCard, sans, Screen, serif } from "@/components/ui";
 import { availabilityLabel, categoryLabel } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import type { Availability, Product } from "@/lib/types";
+import type { Availability, CategoryId, Product } from "@/lib/types";
 
 const prices = [
   ["", "Tous les prix"],
-  ["0-500", "Moins de 500 €"],
+  ["0-300", "Moins de 300 €"],
+  ["300-500", "300 à 500 €"],
   ["500-1000", "500 à 1 000 €"],
-  ["1000-2000", "1 000 à 2 000 €"],
-  ["2000+", "Plus de 2 000 €"],
+  ["1000+", "1 000 € et plus"],
 ] as const;
 
 export default function Catalogue() {
@@ -30,6 +30,14 @@ export default function Catalogue() {
     () => [...new Set(products.flatMap((product) => product.colors.map((item) => item.name)))],
     [products],
   );
+  // Only the departments that hold pieces, in shop order.
+  const departments = useMemo(
+    () =>
+      (["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"] as CategoryId[])
+        .filter((id) => products.some((product) => product.category === id))
+        .map((id) => [id, `${categoryLabel[id]} (${products.filter((product) => product.category === id).length})`] as [string, string]),
+    [products],
+  );
   const materials = useMemo(() => [...new Set(products.flatMap((product) => product.materials))], [products]);
 
   const list = products.filter((product) => matches(product, { q, category, price, color, material, availability }));
@@ -37,7 +45,7 @@ export default function Catalogue() {
   return (
     <Screen>
       <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 22, gap: 14 }}>
-        <Text style={{ fontFamily: serif, fontSize: 46 }}>Catalogue</Text>
+        <Text style={{ fontFamily: serif, fontSize: 46 }}>{category ? categoryLabel[category as CategoryId] : "Boutique"}</Text>
         <TextInput
           value={q}
           onChangeText={setQ}
@@ -45,7 +53,7 @@ export default function Catalogue() {
           placeholderTextColor="rgba(23,23,23,0.35)"
           style={{ height: 48, borderRadius: 999, borderWidth: 1, borderColor: colors.sand, backgroundColor: colors.white, paddingHorizontal: 16, fontFamily: sans }}
         />
-        <Chips label="Catégorie" value={category} onChange={setCategory} options={[["", "Toutes"], ...Object.entries(categoryLabel)]} />
+        <Chips label="Catégorie" value={category} onChange={setCategory} options={[["", "Tout"], ...departments]} />
         <Chips label="Prix" value={price} onChange={setPrice} options={prices.map(([id, label]) => [id, label])} />
         <Chips label="Couleur" value={color} onChange={setColor} options={[["", "Toutes"], ...colorsList.map((item) => [item, item] as [string, string])]} />
         <Chips label="Matière" value={material} onChange={setMaterial} options={[["", "Toutes"], ...materials.map((item) => [item, item] as [string, string])]} />
@@ -117,9 +125,9 @@ function matches(
   if (filters.color && !product.colors.some((item) => item.name === filters.color)) return false;
   if (filters.material && !product.materials.includes(filters.material)) return false;
   if (filters.availability && product.availability !== (filters.availability as Availability)) return false;
-  if (filters.price === "0-500" && product.price >= 500) return false;
+  if (filters.price === "0-300" && product.price >= 300) return false;
+  if (filters.price === "300-500" && (product.price < 300 || product.price >= 500)) return false;
   if (filters.price === "500-1000" && (product.price < 500 || product.price >= 1000)) return false;
-  if (filters.price === "1000-2000" && (product.price < 1000 || product.price >= 2000)) return false;
-  if (filters.price === "2000+" && product.price < 2000) return false;
+  if (filters.price === "1000+" && product.price < 1000) return false;
   return true;
 }

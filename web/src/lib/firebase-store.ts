@@ -1,15 +1,17 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getDatabase, type Database as FirebaseDatabase } from "firebase-admin/database";
-import { createSeed } from "./seed";
+import { catalogueLayout, createSeed } from "./seed";
 import type { Database, Product } from "./types";
 
 /**
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
+/** From this version on, seed pieces follow `catalogueLayout` (department, collection, cover photo). */
+const LAYOUT_VERSION = 6;
 
-const CATEGORY_ORDER = ["chaises", "tables", "canapes", "tabourets", "lits"];
+const CATEGORY_ORDER = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits"];
 
 type Tree = {
   catalog?: {
@@ -181,7 +183,19 @@ function withNewSeedPieces(db: Database, tree: Tree) {
     product.specs?.length || !seedSpecs.get(product.id)?.length ? product : { ...product, specs: seedSpecs.get(product.id) },
   );
   const categories = seed.categories.filter((category) => !db.categories.some((item) => item.id === category.id));
-  return { ...db, products: [...added, ...products], categories: [...db.categories, ...categories] };
+  let all = [...added, ...products];
+  if ((tree.atelier?.seedVersion ?? 0) < LAYOUT_VERSION) {
+    // One-time reorganisation of the shop: pieces already stored take the seed's department, collection and photo order.
+    const seeded = new Map(seed.products.map((product) => [product.id, product]));
+    all = all.map((product) => {
+      const fresh = seeded.get(product.id);
+      if (!fresh || !catalogueLayout[product.id]) return product;
+      return { ...product, category: fresh.category, collection: fresh.collection, images: fresh.images };
+    });
+    const rank = new Map(seed.products.map((product, index) => [product.id, index]));
+    all.sort((a, b) => (rank.get(a.id) ?? 999) - (rank.get(b.id) ?? 999));
+  }
+  return { ...db, products: all, categories: [...db.categories, ...categories] };
 }
 
 export async function readFirebase(): Promise<Database> {
