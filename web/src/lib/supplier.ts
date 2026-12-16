@@ -42,7 +42,7 @@ async function readListing(source: NonNullable<Product["source"]>): Promise<List
   try {
     const html = await Promise.race([
       fetchAlibabaPage(url),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Alibaba ne répond pas.")), 9000)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Alibaba ne répond pas.")), process.env.ALIBABA_FETCH_PROXY ? 25000 : 9000)),
     ]);
     const data = extractDetailData(html)?.globalData;
     if (data?.product?.subject) listing = { kind: "ok", data, html };

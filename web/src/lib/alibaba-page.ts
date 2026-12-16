@@ -108,8 +108,18 @@ export function checkAlibabaUrl(raw: string) {
   return url.toString();
 }
 
+/**
+ * Alibaba answers data-centre servers (Vercel) with a captcha. ALIBABA_FETCH_PROXY can name a
+ * scraping service that fetches the page for us, with {url} where the listing's address goes,
+ * e.g. https://api.scraperapi.com/?api_key=KEY&country_code=fr&url={url}
+ */
+function throughProxy(url: string) {
+  const template = process.env.ALIBABA_FETCH_PROXY ?? "";
+  return template.includes("{url}") ? template.replace("{url}", encodeURIComponent(url)) : url;
+}
+
 export async function fetchAlibabaPage(url: string) {
-  const response = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow", cache: "no-store" });
+  const response = await fetch(throughProxy(url), { headers: BROWSER_HEADERS, redirect: "follow", cache: "no-store" });
   if (!response.ok) throw new Error(`Alibaba a répondu ${response.status}.`);
   return response.text();
 }
