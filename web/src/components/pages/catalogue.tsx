@@ -220,7 +220,7 @@ export function Catalogue() {
 
 function Grid({ products, eager }: { products: Product[]; eager: boolean }) {
   return (
-    <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((product, index) => (
         <ProductCard key={product.id} product={product} eager={eager && index < 3} />
       ))}
