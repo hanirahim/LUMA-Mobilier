@@ -1,4 +1,5 @@
 import type { Address, Category, CategoryId, CollectionId, Database, Order, Product, Profile, Quote, Rental, Reservation, Review } from "./types";
+import { withFixes } from "./catalogue-fixes";
 import { homePieces } from "./seed-maison";
 
 const photo = (id: string) =>
@@ -7265,5 +7266,5 @@ export function withLayout(product: Product): Product {
 /** Applies the layout to the seed pieces, and sorts them by department. */
 function arrange(products: Product[]): Product[] {
   const order = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits", "matelas"];
-  return products.map(withLayout).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  return products.map((product) => withFixes(withLayout(product))).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }
