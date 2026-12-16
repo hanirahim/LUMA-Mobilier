@@ -5,6 +5,7 @@ export type Availability = "en_stock" | "sur_commande" | "indisponible";
 export type ProductColor = {
   name: string;
   hex: string;
+  image?: string;
 };
 
 export type Product = {

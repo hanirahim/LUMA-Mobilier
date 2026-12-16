@@ -8,7 +8,7 @@ import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
-import { configuredPrice, finishOptions } from "@/lib/pricing";
+import { configuredPrice } from "@/lib/pricing";
 import { ratingOf, serviceFaq } from "@/lib/world";
 
 export function ProductView({ slug }: { slug: string }) {
@@ -67,18 +67,20 @@ function ProductBody({
   const [image, setImage] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
-  const [material, setMaterial] = useState(product.materials[0] ?? "");
-  const [finish, setFinish] = useState("Naturelle");
+  const [showColor, setShowColor] = useState(false);
+  const colorImage = product.colors.find((item) => item.name === color)?.image;
+  const material = product.materials[0] ?? "";
   const [quantity, setQuantity] = useState(1);
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const price = configuredPrice(product.price, product.materials, material, finish);
+  const price = configuredPrice(product.price);
   const rating = ratingOf(reviews);
-  const active = product.images[image] ?? product.images[0];
+  const viewingColor = showColor && Boolean(colorImage);
+  const active = viewingColor && colorImage ? colorImage : (product.images[image] ?? product.images[0]);
   const disabled = product.availability === "indisponible";
 
   function line() {
-    return { productId: product.id, mode: "achat" as const, quantity, color, material, finish };
+    return { productId: product.id, mode: "achat" as const, quantity, color, material };
   }
 
   async function share() {
@@ -109,10 +111,13 @@ function ProductBody({
                   <button
                     key={`${index}-${src}`}
                     type="button"
-                    onClick={() => setImage(index)}
-                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
+                    onClick={() => {
+                      setImage(index);
+                      setShowColor(false);
+                    }}
+                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image && !viewingColor ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
                     aria-label={`Photo ${index + 1}`}
-                    aria-current={index === image}
+                    aria-current={index === image && !viewingColor}
                   >
                     <Photo src={src} alt="" className="aspect-square bg-white!" sizes="80px" />
                   </button>
@@ -120,9 +125,9 @@ function ProductBody({
               </div>
             ) : null}
             <button type="button" className="relative block flex-1 overflow-hidden rounded-[1.5rem] bg-white text-left ring-1 ring-ink/[0.06]" onClick={() => setZoom(true)} aria-label="Agrandir la photo">
-              <Photo src={active} alt={product.name} priority position={image === 0 ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
+              <Photo src={active} alt={product.name} priority position={image === 0 && !viewingColor ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
               {product.popular ? <span className="absolute left-4 top-4 rounded-full bg-ivory/95 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em]">Best-seller</span> : null}
-              <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{image + 1} / {product.images.length}</span>
+              <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{viewingColor ? color : `${image + 1} / ${product.images.length}`}</span>
             </button>
           </div>
         </div>
@@ -156,19 +161,31 @@ function ProductBody({
                   title={item.name}
                   aria-label={item.name}
                   aria-pressed={color === item.name}
-                  onClick={() => setColor(item.name)}
-                  className={`grid h-10 w-10 place-items-center rounded-full ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`}
+                  onClick={() => {
+                    setColor(item.name);
+                    setShowColor(Boolean(item.image));
+                  }}
+                  className={
+                    item.image
+                      ? `h-16 w-16 overflow-hidden rounded-xl bg-white ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`
+                      : `grid h-10 w-10 place-items-center rounded-full ring-1 transition ${color === item.name ? "ring-2 ring-ink ring-offset-2 ring-offset-ivory" : "ring-ink/15 hover:ring-ink/40"}`
+                  }
                 >
-                  <span className="h-8 w-8 rounded-full" style={{ backgroundColor: item.hex }} />
+                  {item.image ? (
+                    <Photo src={item.image} alt="" className="aspect-square bg-white!" sizes="64px" />
+                  ) : (
+                    <span className="h-8 w-8 rounded-full" style={{ backgroundColor: item.hex }} />
+                  )}
                 </button>
               ))}
             </div>
           </div>
-          <Option label="Matière" values={product.materials} value={material} onChange={setMaterial} />
-          <Option label="Finition" values={finishOptions.map((item) => item.name)} value={finish} onChange={setFinish} />
-          <p className="mt-3 text-sm font-light text-ink/60">
-            {finish === "Naturelle" && material === product.materials[0] ? "Prix de la pièce." : "Le prix suit la matière et la finition."}
-          </p>
+          {product.materials.length ? (
+            <p className="mt-5 text-sm text-ink/65">
+              <span className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Matières</span>
+              <span className="ml-3">{product.materials.join(" · ")}</span>
+            </p>
+          ) : null}
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Stepper value={quantity} max={product.availability === "en_stock" ? Math.max(1, product.stock) : 12} onChange={setQuantity} />
@@ -309,22 +326,6 @@ function ProductBody({
         </button>
       ) : null}
     </Container>
-  );
-}
-
-function Option({ label, values, value, onChange }: { label: string; values: string[]; value: string; onChange: (value: string) => void }) {
-  if (!values.length) return null;
-  return (
-    <div className="mt-6">
-      <p className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">{label}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {values.map((item) => (
-          <button key={item} type="button" onClick={() => onChange(item)} className={`rounded-full border px-4 py-2 text-sm ${value === item ? "border-ink bg-ink text-ivory" : "border-sand"}`}>
-            {item}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 
