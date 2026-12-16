@@ -35,19 +35,15 @@ export function shippingFor(subtotal: number, method: "atelier" | "express" = "a
   return purchaseShipping(subtotal);
 }
 
-export function configuredPrice(base: number, materials: string[], material?: string, finish?: string) {
-  let price = base;
-  if (material && materials[0] && material !== materials[0]) price += 35;
-  if (finish === "Huilée") price += 45;
-  if (finish === "Dorée") price += 90;
-  return price;
+/**
+ * Price of a piece. The supplier sells each piece at one price whatever the colour, so there is no
+ * surcharge any more: the old « Matière » and « Finition » options did not exist on the listings.
+ * The extra arguments are kept so that older cart lines still read.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function configuredPrice(base: number, ...legacy: unknown[]) {
+  return base;
 }
-
-export const finishOptions = [
-  { name: "Naturelle", delta: 0 },
-  { name: "Huilée", delta: 45 },
-  { name: "Dorée", delta: 90 },
-];
 
 export function purchaseShipping(subtotal: number) {
   if (subtotal <= 0 || subtotal >= FREE_SHIPPING_FROM) return 0;

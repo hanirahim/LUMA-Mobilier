@@ -42,7 +42,7 @@ export function CartPage() {
                   <div>
                     <h2 className="font-serif text-3xl">{product!.name}</h2>
                     <p className="mt-1 text-sm text-ink/60">
-                      {[line.color, line.material, line.finish].filter(Boolean).join(" · ")}
+                      {line.color}
                     </p>
                     <div className="mt-3 flex items-center gap-4">
                       <Stepper

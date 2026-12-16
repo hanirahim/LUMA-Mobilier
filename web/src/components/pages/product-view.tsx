@@ -8,7 +8,7 @@ import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
-import { configuredPrice, finishOptions } from "@/lib/pricing";
+import { configuredPrice } from "@/lib/pricing";
 import { ratingOf, serviceFaq } from "@/lib/world";
 
 export function ProductView({ slug }: { slug: string }) {
@@ -67,18 +67,17 @@ function ProductBody({
   const [image, setImage] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
-  const [material, setMaterial] = useState(product.materials[0] ?? "");
-  const [finish, setFinish] = useState("Naturelle");
+  const material = product.materials[0] ?? "";
   const [quantity, setQuantity] = useState(1);
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const price = configuredPrice(product.price, product.materials, material, finish);
+  const price = configuredPrice(product.price);
   const rating = ratingOf(reviews);
   const active = product.images[image] ?? product.images[0];
   const disabled = product.availability === "indisponible";
 
   function line() {
-    return { productId: product.id, mode: "achat" as const, quantity, color, material, finish };
+    return { productId: product.id, mode: "achat" as const, quantity, color, material };
   }
 
   async function share() {
@@ -164,11 +163,12 @@ function ProductBody({
               ))}
             </div>
           </div>
-          <Option label="Matière" values={product.materials} value={material} onChange={setMaterial} />
-          <Option label="Finition" values={finishOptions.map((item) => item.name)} value={finish} onChange={setFinish} />
-          <p className="mt-3 text-sm font-light text-ink/60">
-            {finish === "Naturelle" && material === product.materials[0] ? "Prix de la pièce." : "Le prix suit la matière et la finition."}
-          </p>
+          {product.materials.length ? (
+            <p className="mt-5 text-sm text-ink/65">
+              <span className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Matières</span>
+              <span className="ml-3">{product.materials.join(" · ")}</span>
+            </p>
+          ) : null}
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Stepper value={quantity} max={product.availability === "en_stock" ? Math.max(1, product.stock) : 12} onChange={setQuantity} />
@@ -309,22 +309,6 @@ function ProductBody({
         </button>
       ) : null}
     </Container>
-  );
-}
-
-function Option({ label, values, value, onChange }: { label: string; values: string[]; value: string; onChange: (value: string) => void }) {
-  if (!values.length) return null;
-  return (
-    <div className="mt-6">
-      <p className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">{label}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {values.map((item) => (
-          <button key={item} type="button" onClick={() => onChange(item)} className={`rounded-full border px-4 py-2 text-sm ${value === item ? "border-ink bg-ink text-ivory" : "border-sand"}`}>
-            {item}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 
