@@ -50,12 +50,12 @@ export function HomePage() {
     <>
       <section className="relative overflow-hidden bg-ivory">
         <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-sand/50 blur-3xl" />
-        <Container className="relative grid gap-10 py-10 md:py-14 lg:min-h-[calc(100svh-7.25rem)] lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
+        <Container className="relative grid gap-8 py-6 sm:gap-10 md:py-14 lg:min-h-[calc(100svh-7.25rem)] lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
           <div>
-            <p className="rise text-[0.72rem] uppercase tracking-[0.32em] text-wood">
+            <p className="rise hidden text-[0.72rem] uppercase tracking-[0.32em] text-wood sm:block">
               {departments.map((id) => categoryLabel[id]).join(" · ") || "Mobilier"}
             </p>
-            <h1 className="rise mt-5 font-serif text-[3.2rem] leading-[0.92] [animation-delay:80ms] md:text-[5rem] xl:text-[5.6rem]">
+            <h1 className="rise font-serif text-[3.2rem] sm:mt-5 leading-[0.92] [animation-delay:80ms] md:text-[5rem] xl:text-[5.6rem]">
               Le mobilier qui vous <em className="text-wood">ressemble.</em>
             </h1>
             <p className="rise mt-6 max-w-lg text-lg font-light leading-relaxed text-ink/70 [animation-delay:160ms]">
@@ -72,7 +72,7 @@ export function HomePage() {
             </dl>
           </div>
 
-          <div className="rise relative grid h-[30rem] grid-cols-[1.25fr_1fr] grid-rows-2 gap-3 [animation-delay:160ms] sm:h-[36rem] lg:h-[min(40rem,calc(100svh-11rem))]">
+          <div className="rise relative order-first grid h-[22rem] grid-cols-[1.25fr_1fr] grid-rows-2 gap-2 [animation-delay:160ms] sm:h-[36rem] sm:gap-3 lg:order-none lg:h-[min(40rem,calc(100svh-11rem))]">
             {hero ? (
               <Link href={`/produit/${hero.product.slug}`} className="group relative row-span-2 overflow-hidden rounded-[1.75rem]">
                 <Photo src={hero.src} alt={hero.product.name} priority className="h-full" sizes="(min-width: 1024px) 32vw, 60vw" />
@@ -92,7 +92,7 @@ export function HomePage() {
             {heroPhotos.slice(1, 3).map((photo) => (
               <Link key={photo.product.id} href={`/produit/${photo.product.slug}`} className="group relative overflow-hidden rounded-[1.5rem]">
                 <Photo src={photo.src} alt={photo.product.name} priority className="h-full" sizes="(min-width: 1024px) 24vw, 40vw" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-ivory/90 px-3 py-1.5 text-xs backdrop-blur-md">
+                <span className="absolute bottom-3 left-3 hidden rounded-full bg-ivory/90 px-3 py-1.5 text-xs backdrop-blur-md sm:block">
                   {categoryLabel[photo.product.category]} · {euro(photo.product.price)}
                 </span>
               </Link>
