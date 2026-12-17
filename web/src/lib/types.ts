@@ -232,8 +232,43 @@ export type AlibabaConnection = {
   connectedAt: string;
 };
 
+/** A piece found on Alibaba and proposed for the shop, shown in Atelier > Propositions. */
+export type ProposalItem = {
+  productId: string;
+  /** Rayon proposé : lits, matelas, chaises, canapés… */
+  category: string;
+  /** Nom proposé en français. */
+  name: string;
+  /** Titre de la fiche Alibaba. */
+  title: string;
+  url: string;
+  images: string[];
+  supplier?: string;
+  /** Prix Alibaba en dollars (fourchette). */
+  priceUsd: { min: number; max: number };
+  /** Prix d'achat retenu en euros (haut de la fourchette converti). */
+  purchase: number;
+  /** Transport estimé jusqu'en France, en euros. */
+  transport: number;
+  moq: number;
+  colors?: string[];
+  size?: string;
+  note?: string;
+};
+
+export type ProposalList = {
+  id: string;
+  title: string;
+  createdAt: string;
+  /** Critères de la recherche, en une phrase. */
+  criteria?: string;
+  items: ProposalItem[];
+};
+
 export type AtelierSettings = {
   warehouse?: Warehouse;
+  /** Recherches de produits à ajouter, les plus récentes d'abord. */
+  proposals?: ProposalList[];
   alibaba?: AlibabaConnection;
   /** One-time value that ties Alibaba's callback to the connection started in the atelier. */
   alibabaState?: string;

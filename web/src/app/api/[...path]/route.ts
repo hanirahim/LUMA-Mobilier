@@ -19,7 +19,7 @@ import {
   withdrawGoneProducts,
 } from "@/lib/supplier";
 import { createSeed } from "@/lib/seed";
-import type { CategoryId, Order, OrderStatus, Product, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
+import type { CategoryId, Database, Order, OrderStatus, Product, ProposalItem, ProposalList, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
 // En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
 // le mot de passe de démonstration ne sert qu'en développement.
@@ -30,6 +30,62 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type, x-luma-admin",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
 };
+
+function proposalText(value: unknown, max: number) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function proposalNumber(value: unknown) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? Math.round(number * 100) / 100 : 0;
+}
+
+/** Creates or replaces a list of proposed pieces (Atelier > Propositions). */
+function saveProposalList(db: Database, input: Record<string, unknown>): ProposalList {
+  const rawItems = Array.isArray(input.items) ? input.items.slice(0, 400) : [];
+  const items: ProposalItem[] = rawItems
+    .map((raw) => {
+      const item = (raw ?? {}) as Record<string, unknown>;
+      const price = (item.priceUsd ?? {}) as Record<string, unknown>;
+      const images = (Array.isArray(item.images) ? item.images : [])
+        .map((image) => proposalText(image, 400))
+        .filter((image) => image.startsWith("https://"))
+        .slice(0, 8);
+      const colors = (Array.isArray(item.colors) ? item.colors : []).map((color) => proposalText(color, 40)).filter(Boolean).slice(0, 20);
+      const url = proposalText(item.url, 400);
+      return {
+        productId: proposalText(item.productId, 24),
+        category: proposalText(item.category, 40),
+        name: proposalText(item.name, 80),
+        title: proposalText(item.title, 240),
+        url: url.startsWith("https://") ? url : "",
+        images,
+        ...(proposalText(item.supplier, 120) ? { supplier: proposalText(item.supplier, 120) } : {}),
+        priceUsd: { min: proposalNumber(price.min), max: proposalNumber(price.max) },
+        purchase: proposalNumber(item.purchase),
+        transport: proposalNumber(item.transport),
+        moq: Math.max(1, Math.round(Number(item.moq) || 1)),
+        ...(colors.length ? { colors } : {}),
+        ...(proposalText(item.size, 120) ? { size: proposalText(item.size, 120) } : {}),
+        ...(proposalText(item.note, 240) ? { note: proposalText(item.note, 240) } : {}),
+      };
+    })
+    .filter((item) => item.productId && item.name && item.url && item.images.length);
+  const title = proposalText(input.title, 120);
+  if (!title) throw new Error("Donnez un titre à la liste.");
+  const id = proposalText(input.id, 60) || `sel-${Date.now().toString(36)}`;
+  const existing = db.settings?.proposals ?? [];
+  const previous = existing.find((list) => list.id === id);
+  const list: ProposalList = {
+    id,
+    title,
+    createdAt: previous?.createdAt ?? new Date().toISOString(),
+    ...(proposalText(input.criteria, 400) ? { criteria: proposalText(input.criteria, 400) } : {}),
+    items,
+  };
+  db.settings = { ...(db.settings ?? {}), proposals: [list, ...existing.filter((item) => item.id !== id)].slice(0, 20) };
+  return list;
+}
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers });
@@ -115,8 +171,14 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
       if (settings) {
         delete settings.alibaba;
         delete settings.alibabaState;
+        delete settings.proposals;
       }
       return json({ ...db, settings, clients: deriveClients(db) });
+    }
+    if (key === "admin/proposals") {
+      guardAdmin(request);
+      const db = await readDb();
+      return json(db.settings?.proposals ?? []);
     }
     if (key === "alibaba/callback") return alibabaCallback(request);
     if (key === "admin/alibaba") {
@@ -149,6 +211,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     if (key === "admin/login") {
       const ok = ADMIN_KEY !== "" && typeof input.password === "string" && sameSecret(input.password, ADMIN_KEY);
       return ok ? withAdminCookie(json({ ok }), true) : json({ ok });
+    }
+    if (key === "admin/proposals") {
+      guardAdmin(request);
+      const list = await updateDb((db) => saveProposalList(db, input));
+      return json(list, 201);
     }
     if (key === "admin/logout") {
       return withAdminCookie(json({ ok: true }), false);
