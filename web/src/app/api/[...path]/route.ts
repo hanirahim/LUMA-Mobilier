@@ -20,6 +20,8 @@ import {
 } from "@/lib/supplier";
 import { createSeed } from "@/lib/seed";
 import { seedComparisons } from "@/lib/comparisons-seed";
+import { checkMarket, MAX_MARKET_GAP, type MarketCheck } from "@/lib/market-check";
+import { retailFromCost } from "@/lib/pricing";
 import type { CategoryId, Database, Order, OrderStatus, PriceComparison, Product, ProposalItem, ProposalList, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
 // En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
@@ -39,6 +41,27 @@ function proposalText(value: unknown, max: number) {
 function proposalNumber(value: unknown) {
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? Math.round(number * 100) / 100 : 0;
+}
+
+/** The selling price a piece will get (the automatic formula when the Alibaba costs are known) and what to search for. */
+function marketInput(input: Record<string, unknown>) {
+  const source = (input.source ?? {}) as Record<string, unknown>;
+  const purchase = Number(input.purchase ?? source.purchase);
+  const transport = Number(input.transport ?? source.transport);
+  const price = Number.isFinite(purchase) && purchase > 0 && Number.isFinite(transport) ? retailFromCost(purchase, transport) : Number(input.price) || 0;
+  const dimensions = (input.dimensions ?? {}) as Record<string, unknown>;
+  return {
+    name: String(input.name ?? "").slice(0, 120),
+    category: String(input.category ?? ""),
+    price,
+    materials: Array.isArray(input.materials) ? input.materials.map(String).slice(0, 10) : [],
+    dimensions: { largeur: Number(dimensions.largeur) || 0, profondeur: Number(dimensions.profondeur) || 0 },
+  };
+}
+
+function marketRefusal(check: MarketCheck) {
+  const percent = Math.round((check.gap ?? 0) * 100);
+  return `Pièce refusée : ${check.price} € est ${percent} % au-dessus du prix des pièces proches en France (${Math.round(check.reference ?? 0)} €). Maximum autorisé : ${check.ceiling} € (+${MAX_MARKET_GAP * 100} %).`;
 }
 
 /** Saves French shops' prices for catalogue pieces (Atelier > Comparaison). Replaces the entries of the pieces sent; an empty offers list removes one. */
@@ -385,9 +408,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       if (input.confirm !== "VIDER") return json({ error: "Tapez VIDER pour confirmer." }, 400);
       return json(await clearCatalog());
     }
+    if (key === "admin/market-check") {
+      guardAdmin(request);
+      return json(await checkMarket(marketInput(input)));
+    }
     if (key === "admin/products") {
       guardAdmin(request);
-      const product = await updateDb((db) => saveProduct(db, input as Product));
+      // A new piece may not cost more than 20 % above comparable pieces sold in France.
+      const check = await checkMarket(marketInput(input));
+      if (check.ok === false) return json({ error: marketRefusal(check), check }, 409);
+      const product = await updateDb((db) => {
+        const saved = saveProduct(db, input as Product);
+        if (check.offers.length) saveComparisons(db, { items: [{ productId: saved.id, offers: check.offers, checkedAt: check.checkedAt }] });
+        return saved;
+      });
       return json(product, 201);
     }
     if (key === "admin/promotions") {
