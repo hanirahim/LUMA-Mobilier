@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s — LUMA",
   },
   description:
-    "LUMA, mobilier contemporain français. Chaises, tables, canapés, tabourets et lits pour la maison et les projets professionnels.",
+    "LUMA, mobilier contemporain français. Chaises, fauteuils, canapés, lits et matelas pour la maison et les projets professionnels.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

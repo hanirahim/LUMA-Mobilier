@@ -17,15 +17,15 @@ const rooms = [
   },
   {
     title: "Le calme d'un salon",
-    text: "Un fauteuil, une table basse, un endroit où poser le livre.",
+    text: "Un fauteuil, un canapé, un endroit où poser le livre.",
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80",
     href: "/catalogue?categorie=chaises",
   },
   {
     title: "Recevoir, sans tout changer",
-    text: "Des tables et des assises pour recevoir, sans changer le reste de la maison.",
+    text: "Des chaises et des fauteuils pour recevoir, sans changer le reste de la maison.",
     image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80",
-    href: "/catalogue?categorie=tabourets",
+    href: "/catalogue?categorie=fauteuils",
   },
 ];
 
@@ -62,10 +62,10 @@ export function AtelierPage() {
         <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[0.95] md:text-7xl">Une maison française, pas un magasin de plus.</h1>
         <div className="mt-10 grid gap-8 text-lg font-light leading-relaxed text-ink/75 md:grid-cols-2">
           <p>
-            LUMA dessine des chaises, des tables, des tabourets et des lits pour les maisons, les bureaux et les lieux qui reçoivent. Le ton est simple. Les matières sont choisies pour durer et se patiner.
+            LUMA choisit des chaises, des fauteuils, des canapés, des lits et des matelas pour les maisons, les bureaux et les lieux qui reçoivent. Le ton est simple. Les matières sont choisies pour durer et se patiner.
           </p>
           <p>
-            LUMA dessine des chaises, des tables, des tabourets et des lits pour les maisons, les bureaux et les lieux qui reçoivent. On achète une pièce pour la garder. Quelqu’un lit votre message et répond avec un devis clair.
+            On achète une pièce pour la garder. Quelqu’un lit votre message et répond avec un devis clair.
           </p>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-3">

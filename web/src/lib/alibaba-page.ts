@@ -1,3 +1,4 @@
+import { dimensionsFrom } from "./dimensions";
 import type { Product } from "./types";
 
 const ALLOWED_HOST = /(^|\.)alibaba\.(com|co\.uk|fr|de|es|it)$/i;
@@ -227,7 +228,7 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
 
   return {
     name: shortName(subject),
-    details: `Fiche publiée : ${subject}.`,
+    details: "",
     materials,
     images,
     specs: attributes.slice(0, 60),
@@ -242,19 +243,6 @@ export function parseAlibabaPage(html: string, url: string): AlibabaDraft {
       ...(Number.isFinite(moq) && moq > 0 ? { moq } : {}),
     },
   };
-}
-
-/** Reads "60*60*83CM" style sizes as largeur × profondeur × hauteur. */
-export function dimensionsFrom(attributes: { name: string; value: string }[]): Product["dimensions"] | undefined {
-  for (const attr of attributes) {
-    if (!/taille|size|dimension/i.test(attr.name)) continue;
-    const match = attr.value.match(/(\d+(?:[.,]\d+)?)\s*[*x×]+\s*(\d+(?:[.,]\d+)?)\s*[*x×]+\s*(\d+(?:[.,]\d+)?)\s*(cm|mm)?/i);
-    if (!match) continue;
-    const scale = match[4]?.toLowerCase() === "mm" ? 0.1 : 1;
-    const [largeur, profondeur, hauteur] = [match[1], match[2], match[3]].map((n) => Math.round(Number(n.replace(",", ".")) * scale));
-    return { largeur, hauteur, profondeur };
-  }
-  return undefined;
 }
 
 function shortName(subject: string) {

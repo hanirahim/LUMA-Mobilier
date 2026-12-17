@@ -1,3 +1,4 @@
+import { ORDERS_CLOSED_MESSAGE, ORDERS_OPEN } from "@/lib/shop-status";
 import { NextRequest, NextResponse } from "next/server";
 import { accountFor, deriveClients, placePurchase, placeQuote, placeReview, saveContact, saveProduct, savePromotion, setOrderPayment, setOrderStatus, trackOrder } from "@/lib/commerce";
 import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEvent, uploadReviewPhotos } from "@/lib/mobile-services";
@@ -198,6 +199,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
   if (key === "stripe/webhook") return stripeWebhook(request);
   const input = await body(request);
   try {
+    if (path[0] === "orders" && path.length === 3 && path[2] === "checkout" && !ORDERS_OPEN) {
+      return json({ error: ORDERS_CLOSED_MESSAGE }, 503);
+    }
     if (path[0] === "orders" && path.length === 3 && path[2] === "checkout") {
       const db = await readDb();
       const order = trackOrder(db, path[1], String(input.email ?? ""));
@@ -252,6 +256,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       return json(publicCheck(check));
     }
     if (key === "orders") {
+      if (!ORDERS_OPEN) return json({ error: ORDERS_CLOSED_MESSAGE }, 503);
       const forbidden = ["cardNumber", "number", "pan", "cvc", "cvv", "expiry", "card"];
       if (forbidden.some((field) => field in input)) {
         return json({ error: "LUMA n'accepte pas le numéro complet de la carte." }, 400);

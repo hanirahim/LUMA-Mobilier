@@ -1,5 +1,6 @@
 "use client";
 
+import { ORDERS_CLOSED_MESSAGE, ORDERS_OPEN } from "@/lib/shop-status";
 import { useEffect, useState } from "react";
 import { useStore } from "@/components/store";
 import { Button, Container, Field, Notice, TextArea } from "@/components/ui";
@@ -239,6 +240,7 @@ function CheckoutFlow() {
 
   return (
     <Container className="py-12 md:py-16">
+      {!ORDERS_OPEN ? <p className="mb-6 rounded-2xl bg-sand/50 px-4 py-3 text-sm text-ink/75">{ORDERS_CLOSED_MESSAGE}</p> : null}
       <ol className="flex flex-wrap gap-2 text-xs uppercase tracking-[0.14em] text-ink/45">
         {steps.map((label, index) => (
           <li key={label} className={index === step ? "text-ink" : ""}>{index + 1}. {label}</li>
@@ -318,7 +320,10 @@ function CheckoutFlow() {
               <Field label="Code promo" value={promo} onChange={(event) => setPromo(event.target.value)} />
             </div>
           ) : null}
-          {step === 4 ? (
+          {step === 4 && !ORDERS_OPEN ? (
+            <p className="rounded-[1.5rem] border border-sand bg-white p-5 text-sm leading-relaxed text-ink/75">{ORDERS_CLOSED_MESSAGE}</p>
+          ) : null}
+          {step === 4 && ORDERS_OPEN ? (
             <div className="space-y-4">
               <label className="flex items-center gap-3 text-sm">
                 <input type="radio" checked={pay === "carte"} onChange={() => setPay("carte")} />
@@ -385,7 +390,7 @@ function CheckoutFlow() {
               >
                 Continuer
               </Button>
-            ) : (
+            ) : !ORDERS_OPEN ? null : (
               <Button type="button" disabled={pending} onClick={() => void confirm()}>{pending ? "Paiement…" : pay === "carte" ? `Payer ${euro(subtotal + shipping)}` : "Confirmer le virement"}</Button>
             )}
           </div>

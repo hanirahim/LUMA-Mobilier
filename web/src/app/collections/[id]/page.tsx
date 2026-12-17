@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   return {
     title: titles[id] ?? "Collection",
-    description: collections.find((item) => item.id === id)?.line ?? "Mobilier LUMA : chaises, fauteuils, canapés et tabourets.",
+    description: collections.find((item) => item.id === id)?.line ?? "Mobilier LUMA : chaises, fauteuils, canapés, lits et matelas.",
   };
 }
 
