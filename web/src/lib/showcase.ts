@@ -17,9 +17,15 @@ export const heroPicks: Pick[] = [
 export const categoryPicks: Partial<Record<CategoryId, Pick[]>> = {
   canapes: [{ id: "prd_b96bf028", image: 1 }, { id: "prd_0b0774f8", image: 1 }],
   fauteuils: [{ id: "prd_d00711c7", image: 1 }, { id: "prd_32af3d8d", image: 0 }],
-  chaises: [{ id: "prd_5612cd6c", image: 1 }, { id: "prd_48a36f04", image: 0 }],
+  chaises: [{ id: "prd_16e25707", image: 0 }, { id: "prd_48a36f04", image: 0 }],
   lits: [{ id: "prd_2e26e534", image: 2 }, { id: "prd_4ca11a2e", image: 0 }],
   matelas: [{ id: "prd_d4167d9d", image: 2 }, { id: "prd_69280040", image: 2 }],
+};
+
+/** Cover photo of each collection, best first; else the collection's first piece with a room photo. */
+export const collectionPicks: Record<string, Pick[]> = {
+  "bois-nature": [{ id: "prd_32af3d8d", image: 0 }, { id: "chaise-cannage-lin", image: 4 }],
+  "douceur-couleur": [{ id: "prd_b61e0bb5", image: 0 }, { id: "prd_e8a27b11", image: 0 }],
 };
 
 /** Rooms of the house, each gathering the departments that furnish it. */
@@ -29,21 +35,21 @@ export const rooms: { id: string; name: string; line: string; categories: Catego
     name: "Le salon",
     line: "Canapés courbes, fauteuils enveloppants, cuir, bouclé et velours.",
     categories: ["canapes", "fauteuils"],
-    picks: [{ id: "prd_ddb256c9", image: 1 }, { id: "prd_e8a27b11", image: 0 }],
+    picks: [{ id: "prd_e8a27b11", image: 0 }, { id: "prd_ddb256c9", image: 1 }],
   },
   {
     id: "chambre",
     name: "La chambre",
     line: "Lits en bois massif, têtes de lit douces et matelas qui soutiennent.",
     categories: ["lits", "matelas"],
-    picks: [{ id: "prd_4ca11a2e", image: 0 }, { id: "prd_b69fe76f", image: 0 }],
+    picks: [{ id: "prd_b55098f8", image: 3 }, { id: "prd_b69fe76f", image: 0 }, { id: "prd_4ca11a2e", image: 0 }],
   },
   {
     id: "salle-a-manger",
     name: "La salle à manger",
     line: "Chaises en bois, en cuir ou en velours, pour les repas qui durent.",
     categories: ["chaises", "tables", "tabourets"],
-    picks: [{ id: "prd_5612cd6c", image: 1 }, { id: "chaise-cannage-lin", image: 4 }],
+    picks: [{ id: "chaise-cannage-lin", image: 4 }, { id: "prd_48a36f04", image: 0 }],
   },
 ];
 

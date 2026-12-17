@@ -7,7 +7,7 @@ import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow } from "@/components/ui";
 import { categoriesInUse, collectionOf, collections } from "@/lib/catalog";
 import { categoryLabel, euro } from "@/lib/format";
-import { categoryPicks, heroPicks, lowestPrice, pickPhoto, pickPhotos, rooms } from "@/lib/showcase";
+import { categoryPicks, collectionPicks, heroPicks, lowestPrice, pickPhoto, pickPhotos, rooms } from "@/lib/showcase";
 import { liveScenes, sceneImage } from "@/lib/world";
 import type { Product } from "@/lib/types";
 
@@ -26,14 +26,19 @@ const reasons = [
 ];
 
 export function HomePage() {
-  const { products, reviews } = useStore();
+  const { products: catalog, reviews, catalogReady } = useStore();
+  // Wait for the live catalogue, so the built-in pieces never flash on the home page before being replaced.
+  const products = catalogReady ? catalog : [];
   const popular = products.filter((product) => product.popular);
   const rail = [...popular, ...products.filter((product) => !product.popular)].slice(0, 10);
-  const smallPrices = products.filter((product) => product.price > 0 && product.price <= 500).sort((a, b) => a.price - b.price).slice(0, 10);
+  const smallPrices = mixDepartments(products.filter((product) => product.price > 0 && product.price < 500)).slice(0, 10);
   const departments = categoriesInUse(products);
   const heroPhotos = pickPhotos(products, heroPicks).slice(0, 3);
   const hero = heroPhotos[0] ?? pickPhoto(products, [], products);
   const scenesShown = liveScenes(products);
+  // The inspiration rooms start with the ones whose photo is not already at the top of the page.
+  const heroIds = new Set(heroPhotos.map((photo) => photo.product.id));
+  const inspiration = [...scenesShown.filter((scene) => !heroIds.has(scene.cover.id)), ...scenesShown.filter((scene) => heroIds.has(scene.cover.id))].slice(0, 3);
   const proScene = scenesShown.find((scene) => scene.slug === "reception");
   const proImage = proScene ? sceneImage(proScene, products) : "";
   const published = reviews.filter((review) => review.status === "publie").slice(0, 3);
@@ -127,14 +132,16 @@ export function HomePage() {
                     <p className="text-[0.7rem] uppercase tracking-[0.22em] text-gold">
                       {room.items.length} pièces · dès {euro(lowestPrice(room.items))}
                     </p>
-                    <h3 className="mt-2 font-serif text-4xl leading-none md:text-[2.6rem]">{room.name}</h3>
+                    <h3 className="mt-2 font-serif text-4xl leading-none md:text-[2.6rem]">
+                      <Link href={`/catalogue?categorie=${used[0]}`} className="after:absolute after:inset-0">{room.name}</Link>
+                    </h3>
                     <p className="mt-2 max-w-xs text-sm font-light text-ivory/80">{room.line}</p>
                     <div className="mt-5 flex flex-wrap gap-2">
                       {used.map((id) => (
                         <Link
                           key={id}
                           href={`/catalogue?categorie=${id}`}
-                          className="rounded-full border border-ivory/40 bg-ivory/10 px-4 py-2 text-sm backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
+                          className="relative z-10 rounded-full border border-ivory/40 bg-ivory/10 px-4 py-2 text-sm backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
                         >
                           {categoryLabel[id]}
                         </Link>
@@ -148,7 +155,7 @@ export function HomePage() {
         </Container>
       </section>
 
-      <Carousel title="Les pièces les plus aimées" eyebrow="Best-sellers" href="/catalogue?tri=meilleures-ventes" products={rail} />
+      {rail.length ? <Carousel title="Les pièces les plus aimées" eyebrow="Best-sellers" href="/catalogue?tri=meilleures-ventes" products={rail} /> : null}
 
       <section className="py-20 md:py-24">
         <Container>
@@ -190,7 +197,8 @@ export function HomePage() {
           <div className="mt-10 grid gap-4 md:grid-cols-2 md:grid-rows-2">
             {collections.map((item, index) => {
               const items = products.filter((product) => collectionOf(product) === item.id);
-              const image = items.find((product) => product.images[1])?.images[1] ?? items[0]?.images[0];
+              const picked = pickPhotos(items, collectionPicks[item.id] ?? [])[0];
+              const image = picked?.src ?? items.find((product) => product.images[1])?.images[1] ?? items[0]?.images[0];
               return (
                 <Link
                   key={item.id}
@@ -224,7 +232,7 @@ export function HomePage() {
         <Container>
           <SectionHead eyebrow="Inspiration" title="Des pièces déjà composées" href="/ambiances" link="Toutes les ambiances" />
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {scenesShown.slice(0, 3).map((scene) => {
+            {inspiration.map((scene) => {
               const lines = scene.items.map((item) => products.find((product) => product.id === item.id)).filter(Boolean) as Product[];
               return (
                 <Link key={scene.slug} href={`/ambiance/${scene.slug}`} className="group block">
@@ -298,6 +306,16 @@ export function HomePage() {
       </section>
     </>
   );
+}
+
+/** Cheapest pieces first, taking one department after another so a single aisle does not fill the rail. */
+function mixDepartments(list: Product[]) {
+  const groups = new Map<string, Product[]>();
+  for (const product of [...list].sort((a, b) => a.price - b.price)) groups.set(product.category, [...(groups.get(product.category) ?? []), product]);
+  const queues = [...groups.values()];
+  const mixed: Product[] = [];
+  while (queues.some((queue) => queue.length)) for (const queue of queues) if (queue.length) mixed.push(queue.shift()!);
+  return mixed;
 }
 
 function Stat({ value, label }: { value: string; label: string }) {

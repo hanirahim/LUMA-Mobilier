@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { categoriesInUse, categoryOrder } from "@/lib/catalog";
+import { categoriesInUse } from "@/lib/catalog";
 import { categoryLabel, cx } from "@/lib/format";
 import { Logo } from "./logo";
 import { useStore } from "./store";
@@ -11,8 +11,8 @@ import { Container } from "./ui";
 
 /** Shop departments that hold at least one piece, so an empty aisle never shows in the menu. */
 function useDepartments() {
-  const { products } = useStore();
-  const ids = products.length ? categoriesInUse(products) : categoryOrder;
+  const { products, catalogReady } = useStore();
+  const ids = catalogReady ? categoriesInUse(products) : [];
   return ids.map((id) => ({ href: `/catalogue?categorie=${id}`, label: categoryLabel[id] }));
 }
 
