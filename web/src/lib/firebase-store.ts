@@ -237,6 +237,9 @@ export async function updateFirebase<T>(mutator: (db: Database) => T): Promise<T
         failure = null;
       } catch (error) {
         failure = error;
+        // On an empty local cache the piece looked for is not there yet ("Pièce introuvable") :
+        // send no change so the server answers with the real data and the transaction runs again.
+        if (!tree) return null;
         return; // abort: nothing is written
       }
       return toTree(db, tree ?? undefined);
