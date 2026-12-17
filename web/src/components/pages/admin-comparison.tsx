@@ -66,7 +66,7 @@ function toCsv(rows: Row[]) {
   return "\uFEFF" + [header.map(cell).join(";"), ...lines].join("\r\n");
 }
 
-/** Atelier > Comparaison : prix LUMA à côté des prix des mêmes pièces (ou proches) sur les sites français. */
+/** Atelier > Comparaison : prix LUMA à côté des prix des mêmes pièces (ou proches) sur les sites européens. */
 export function AdminComparison() {
   const { adminData, adminFetch } = useStore();
   const [comparisons, setComparisons] = useState<PriceComparison[] | null>(null);
@@ -139,8 +139,8 @@ export function AdminComparison() {
         <div>
           <h1 className="font-serif text-5xl">Comparaison des prix</h1>
           <p className="mt-3 max-w-2xl text-sm font-light text-ink/65">
-            Chaque pièce du catalogue à côté des pièces vendues sur des sites français. « Même modèle » : la même référence, reconnue à sa
-            photo, revendue en France. « Modèle proche » : une pièce qui ressemble, pas la même référence. Prix TTC affichés par les sites
+            Chaque pièce du catalogue à côté des pièces vendues en Europe (France, Allemagne, Espagne, Italie, Pays-Bas, Belgique).
+            « Même modèle » : la même référence, reconnue à sa photo, revendue en Europe. « Modèle proche » : une pièce qui ressemble, pas la même référence. Prix TTC affichés par les sites
             {lastCheck ? `, relevés le ${formatDate(lastCheck)}` : ""}. L&apos;écart se calcule sur le même modèle quand il existe, sinon
             sur le modèle proche le moins cher.
           </p>
@@ -257,7 +257,7 @@ function ComparisonCard({ row }: { row: Row }) {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink/55">Aucune pièce équivalente trouvée sur les sites français pour le moment.</p>
+          <p className="text-sm text-ink/55">Aucune pièce équivalente trouvée en Europe pour le moment.</p>
         )}
         {comparison?.note ? <p className="mt-3 text-sm text-ink/60">{comparison.note}</p> : null}
       </div>
