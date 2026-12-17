@@ -5,12 +5,11 @@ import { useRef } from "react";
 import { Photo, ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow } from "@/components/ui";
-import { categoriesInUse, categoryIntro, collectionOf, collections } from "@/lib/catalog";
-import { categoryLabel } from "@/lib/format";
-import { sceneImage, scenes } from "@/lib/world";
+import { categoriesInUse, collectionOf, collections } from "@/lib/catalog";
+import { categoryLabel, euro } from "@/lib/format";
+import { categoryPicks, heroPicks, lowestPrice, pickPhoto, pickPhotos, rooms } from "@/lib/showcase";
+import { liveScenes, sceneImage } from "@/lib/world";
 import type { Product } from "@/lib/types";
-
-const FALLBACK_HERO = "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=2000&q=80";
 
 const services = [
   { icon: "truck", title: "Livraison en France", text: "Offerte dès 800 €, suivie jusqu’à chez vous." },
@@ -30,37 +29,67 @@ export function HomePage() {
   const { products, reviews } = useStore();
   const popular = products.filter((product) => product.popular);
   const rail = [...popular, ...products.filter((product) => !product.popular)].slice(0, 10);
+  const smallPrices = products.filter((product) => product.price > 0 && product.price <= 500).sort((a, b) => a.price - b.price).slice(0, 10);
   const departments = categoriesInUse(products);
-  const heroImage = products.find((product) => product.id === "fauteuil-agneau")?.images[1] ?? FALLBACK_HERO;
-  const proScene = scenes.find((scene) => scene.slug === "reception");
+  const heroPhotos = pickPhotos(products, heroPicks).slice(0, 3);
+  const hero = heroPhotos[0] ?? pickPhoto(products, [], products);
+  const scenesShown = liveScenes(products);
+  const proScene = scenesShown.find((scene) => scene.slug === "reception");
   const proImage = proScene ? sceneImage(proScene, products) : "";
   const published = reviews.filter((review) => review.status === "publie").slice(0, 3);
+  const roomsShown = rooms
+    .map((room) => ({ ...room, items: products.filter((product) => room.categories.includes(product.category)) }))
+    .filter((room) => room.items.length);
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <Photo src={heroImage} alt="Fauteuil LUMA bouclé dans un salon lumineux" priority className="absolute! inset-0 -z-10" sizes="100vw" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/75 via-ink/40 to-ink/5" />
-        <Container className="flex min-h-[calc(100svh-7.25rem)] flex-col justify-end py-14 text-ivory md:py-20">
-          <p className="rise text-[0.72rem] uppercase tracking-[0.32em] text-gold">Chaises · Fauteuils · Canapés · Tables · Lits</p>
-          <h1 className="rise mt-5 max-w-3xl font-serif text-[3.4rem] leading-[0.92] [animation-delay:80ms] md:text-[5.5rem]">
-            Le mobilier qui vous ressemble.
-          </h1>
-          <p className="rise mt-6 max-w-lg text-lg font-light leading-relaxed text-ivory/85 [animation-delay:160ms]">
-            Des pièces en bois, en rotin et en tissus doux, choisies pour créer des intérieurs beaux, confortables et vivants.
-          </p>
-          <div className="rise mt-9 flex flex-wrap gap-3 [animation-delay:240ms]">
-            <Button href="/catalogue" className="bg-ivory! px-8 text-ink! hover:bg-white!">Découvrir la boutique</Button>
-            <Button href="/ambiances" variant="ghost" className="border-ivory/50! px-8 text-ivory! hover:bg-ivory/10!">Voir les ambiances</Button>
+      <section className="relative overflow-hidden bg-ivory">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-sand/50 blur-3xl" />
+        <Container className="relative grid gap-10 py-10 md:py-14 lg:min-h-[calc(100svh-7.25rem)] lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
+          <div>
+            <p className="rise text-[0.72rem] uppercase tracking-[0.32em] text-wood">
+              {departments.map((id) => categoryLabel[id]).join(" · ") || "Mobilier"}
+            </p>
+            <h1 className="rise mt-5 font-serif text-[3.2rem] leading-[0.92] [animation-delay:80ms] md:text-[5rem] xl:text-[5.6rem]">
+              Le mobilier qui vous <em className="text-wood">ressemble.</em>
+            </h1>
+            <p className="rise mt-6 max-w-lg text-lg font-light leading-relaxed text-ink/70 [animation-delay:160ms]">
+              Canapés enveloppants, fauteuils de caractère, lits en bois massif. Des pièces choisies pour leur matière et leur confort, livrées chez vous partout en France.
+            </p>
+            <div className="rise mt-8 flex flex-wrap gap-3 [animation-delay:240ms]">
+              <Button href="/catalogue" className="px-8">Découvrir la boutique</Button>
+              <Button href="/ambiances" variant="ghost" className="px-8">Voir les ambiances</Button>
+            </div>
+            <dl className="rise mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-sand pt-6 [animation-delay:320ms]">
+              <Stat value={`${products.length || "—"}`} label="pièces à choisir" />
+              <Stat value={`${departments.length || "—"}`} label="rayons" />
+              <Stat value="14 j" label="pour changer d’avis" />
+            </dl>
           </div>
-          <div className="rise mt-12 flex flex-wrap gap-2 [animation-delay:320ms]">
-            {departments.map((id) => (
-              <Link
-                key={id}
-                href={`/catalogue?categorie=${id}`}
-                className="rounded-full border border-ivory/30 bg-ivory/10 px-4 py-2 text-sm backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
-              >
-                {categoryLabel[id]} <span className="opacity-60">{products.filter((product) => product.category === id).length}</span>
+
+          <div className="rise relative grid h-[30rem] grid-cols-[1.25fr_1fr] grid-rows-2 gap-3 [animation-delay:160ms] sm:h-[36rem] lg:h-[min(40rem,calc(100svh-11rem))]">
+            {hero ? (
+              <Link href={`/produit/${hero.product.slug}`} className="group relative row-span-2 overflow-hidden rounded-[1.75rem]">
+                <Photo src={hero.src} alt={hero.product.name} priority className="h-full" sizes="(min-width: 1024px) 32vw, 60vw" />
+                <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-ivory/90 px-4 py-3 text-sm shadow-lg backdrop-blur-md">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{hero.product.name}</span>
+                    <span className="text-ink/60">{euro(hero.product.price)}</span>
+                  </span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-ivory transition group-hover:translate-x-0.5">
+                    <Arrow />
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <div className="row-span-2 rounded-[1.75rem] bg-sand" />
+            )}
+            {heroPhotos.slice(1, 3).map((photo) => (
+              <Link key={photo.product.id} href={`/produit/${photo.product.slug}`} className="group relative overflow-hidden rounded-[1.5rem]">
+                <Photo src={photo.src} alt={photo.product.name} priority className="h-full" sizes="(min-width: 1024px) 24vw, 40vw" />
+                <span className="absolute bottom-3 left-3 rounded-full bg-ivory/90 px-3 py-1.5 text-xs backdrop-blur-md">
+                  {categoryLabel[photo.product.category]} · {euro(photo.product.price)}
+                </span>
               </Link>
             ))}
           </div>
@@ -85,26 +114,34 @@ export function HomePage() {
 
       <section className="py-20 md:py-24">
         <Container>
-          <SectionHead eyebrow="La boutique" title="Trouvez votre pièce" href="/catalogue" link="Toute la boutique" />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {departments.map((id) => {
-              const items = products.filter((product) => product.category === id);
+          <SectionHead eyebrow="Pièce par pièce" title="Meubler chaque pièce de la maison" href="/catalogue" link="Toute la boutique" />
+          <div className={`mt-10 grid gap-4 ${roomsShown.length >= 3 ? "lg:grid-cols-3" : roomsShown.length === 2 ? "md:grid-cols-2" : ""}`}>
+            {roomsShown.map((room) => {
+              const photo = pickPhoto(products, room.picks, room.items);
+              const used = room.categories.filter((id) => room.items.some((product) => product.category === id));
               return (
-                <Link key={id} href={`/catalogue?categorie=${id}`} className="group relative block overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-ink/[0.06]">
-                  <Photo src={items[0].images[0]} alt={categoryLabel[id]} position={items[0].coverPosition} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 24vw, 50vw" />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 via-ink/25 to-transparent p-5 pt-16 text-ivory">
-                    <div className="flex items-end justify-between gap-3">
-                      <div>
-                        <p className="font-serif text-3xl leading-none">{categoryLabel[id]}</p>
-                        <p className="mt-2 text-xs font-light text-ivory/80">{categoryIntro[id]}</p>
-                      </div>
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ivory text-ink transition duration-300 group-hover:translate-x-1">
-                        <Arrow />
-                      </span>
+                <article key={room.id} className="group relative overflow-hidden rounded-[1.5rem] bg-ink text-ivory">
+                  {photo ? <Photo src={photo.src} alt={room.name} className="aspect-[4/5]" sizes="(min-width: 1024px) 33vw, 100vw" /> : <div className="aspect-[4/5] bg-sand" />}
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-7">
+                    <p className="text-[0.7rem] uppercase tracking-[0.22em] text-gold">
+                      {room.items.length} pièces · dès {euro(lowestPrice(room.items))}
+                    </p>
+                    <h3 className="mt-2 font-serif text-4xl leading-none md:text-[2.6rem]">{room.name}</h3>
+                    <p className="mt-2 max-w-xs text-sm font-light text-ivory/80">{room.line}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {used.map((id) => (
+                        <Link
+                          key={id}
+                          href={`/catalogue?categorie=${id}`}
+                          className="rounded-full border border-ivory/40 bg-ivory/10 px-4 py-2 text-sm backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
+                        >
+                          {categoryLabel[id]}
+                        </Link>
+                      ))}
                     </div>
-                    <p className="mt-3 text-[0.7rem] uppercase tracking-[0.2em] text-ivory/70">{items.length} pièce{items.length > 1 ? "s" : ""}</p>
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
@@ -112,6 +149,40 @@ export function HomePage() {
       </section>
 
       <Carousel title="Les pièces les plus aimées" eyebrow="Best-sellers" href="/catalogue?tri=meilleures-ventes" products={rail} />
+
+      <section className="py-20 md:py-24">
+        <Container>
+          <SectionHead eyebrow="La boutique" title="Trouvez votre pièce" href="/catalogue" link="Tout voir" />
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+            {departments.map((id) => {
+              const items = products.filter((product) => product.category === id);
+              const photo = pickPhoto(products, categoryPicks[id] ?? [], items);
+              return (
+                <Link key={id} href={`/catalogue?categorie=${id}`} className="group block">
+                  <div className="overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-ink/[0.06]">
+                    {photo ? (
+                      <Photo src={photo.src} alt={categoryLabel[id]} position={photo.product.coverPosition} className="aspect-square" sizes="(min-width: 1024px) 20vw, 50vw" />
+                    ) : (
+                      <div className="aspect-square bg-sand" />
+                    )}
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <p className="font-serif text-2xl leading-none transition group-hover:text-wood md:text-3xl">{categoryLabel[id]}</p>
+                    <p className="text-xs text-ink/55">{items.length}</p>
+                  </div>
+                  <p className="mt-1 text-sm font-light text-ink/60">dès {euro(lowestPrice(items))}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {smallPrices.length >= 4 ? (
+        <section className="bg-sand/35 py-16 md:py-20">
+          <Carousel title="Petits prix, grand effet" eyebrow="Moins de 500 €" href="/catalogue?tri=prix-asc" products={smallPrices} />
+        </section>
+      ) : null}
 
       <section className="py-20 md:py-24">
         <Container>
@@ -153,7 +224,7 @@ export function HomePage() {
         <Container>
           <SectionHead eyebrow="Inspiration" title="Des pièces déjà composées" href="/ambiances" link="Toutes les ambiances" />
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {scenes.slice(0, 3).map((scene) => {
+            {scenesShown.slice(0, 3).map((scene) => {
               const lines = scene.items.map((item) => products.find((product) => product.id === item.id)).filter(Boolean) as Product[];
               return (
                 <Link key={scene.slug} href={`/ambiance/${scene.slug}`} className="group block">
@@ -226,6 +297,16 @@ export function HomePage() {
         </Container>
       </section>
     </>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <dt className="sr-only">{label}</dt>
+      <dd className="font-serif text-4xl leading-none">{value}</dd>
+      <dd className="mt-1 text-xs font-light text-ink/60">{label}</dd>
+    </div>
   );
 }
 

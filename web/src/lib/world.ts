@@ -29,6 +29,39 @@ export const scenes: {
   items: { id: string; quantity: number }[];
 }[] = [
   {
+    slug: "salon-douceur",
+    title: "Salon douceur",
+    room: "Salon",
+    line: "Un canapé courbe crème et un fauteuil bouclé, pour un salon tout en rondeur.",
+    cover: { id: "prd_ddb256c9", image: 1 },
+    items: [
+      { id: "prd_ddb256c9", quantity: 1 },
+      { id: "prd_29f57328", quantity: 1 },
+    ],
+  },
+  {
+    slug: "salon-cognac",
+    title: "Salon cuir cognac",
+    room: "Salon",
+    line: "Un grand canapé en cuir et un fauteuil bois et cuir, chaleureux comme un club.",
+    cover: { id: "prd_ec893d7d", image: 1 },
+    items: [
+      { id: "prd_ec893d7d", quantity: 1 },
+      { id: "prd_32af3d8d", quantity: 1 },
+    ],
+  },
+  {
+    slug: "chambre-chene",
+    title: "Chambre en chêne",
+    room: "Chambre",
+    line: "Un lit en chêne blanc massif et un matelas hybride, pour des nuits simples et douces.",
+    cover: { id: "prd_4ca11a2e", image: 0 },
+    items: [
+      { id: "prd_4ca11a2e", quantity: 1 },
+      { id: "prd_69280040", quantity: 1 },
+    ],
+  },
+  {
     slug: "salle-a-manger",
     title: "Salle à manger cannage",
     room: "Salle à manger",
@@ -40,46 +73,35 @@ export const scenes: {
     ],
   },
   {
-    slug: "salon",
-    title: "Salon douceur",
+    slug: "salon-velours",
+    title: "Salon velours vert",
     room: "Salon",
-    line: "Un canapé d'angle gris et un fauteuil bouclé.",
-    cover: { id: "canape-angle-gris", image: 1 },
+    line: "Un canapé en velours vert profond et un fauteuil orange pour réveiller la pièce.",
+    cover: { id: "prd_e8a27b11", image: 0 },
     items: [
-      { id: "canape-angle-gris", quantity: 1 },
-      { id: "fauteuil-agneau", quantity: 1 },
+      { id: "prd_e8a27b11", quantity: 1 },
+      { id: "prd_d00711c7", quantity: 1 },
     ],
-  },
-  {
-    slug: "terrasse",
-    title: "Terrasse tressée",
-    room: "Extérieur",
-    line: "Un salon de jardin en corde tressée, pour les soirs d'été.",
-    cover: { id: "canape-jardin-corde", image: 1 },
-    items: [{ id: "canape-jardin-corde", quantity: 1 }],
-  },
-  {
-    slug: "comptoir",
-    title: "Comptoir en bois",
-    room: "Cuisine",
-    line: "Trois tabourets de bar en bois autour de l'îlot.",
-    cover: { id: "tabouret-vintage-bois", image: 1 },
-    items: [{ id: "tabouret-vintage-bois", quantity: 3 }],
   },
   {
     slug: "reception",
     title: "Réception et mariage",
     room: "Événement",
-    line: "Vingt chaises en bois et un canapé courbe pour les mariés.",
-    cover: { id: "chaise-rotin-retro", image: 2 },
+    line: "Vingt chaises dorées et un canapé courbe pour les mariés.",
+    cover: { id: "chaise-galbee-doree", image: 1 },
     items: [
-      { id: "chaise-rotin-retro", quantity: 20 },
-      { id: "canape-courbe-vert", quantity: 1 },
+      { id: "chaise-galbee-doree", quantity: 20 },
+      { id: "prd_b61e0bb5", quantity: 1 },
     ],
   },
 ];
 
-/** The photo of a scene, taken from the product it names. */
+/** Scenes whose pieces are all still in the catalogue: a removed piece must not leave an empty room on the site. */
+export function liveScenes(products: Product[]) {
+  const ids = new Set(products.map((product) => product.id));
+  return scenes.filter((scene) => ids.has(scene.cover.id) && scene.items.every((item) => ids.has(item.id)));
+}
+
 export function sceneImage(scene: (typeof scenes)[number], products: Product[]) {
   const product = products.find((item) => item.id === scene.cover.id);
   return product?.images[scene.cover.image] ?? product?.images[0] ?? "";

@@ -6,7 +6,7 @@ import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Select, TextArea } from "@/components/ui";
 import { categoriesInUse, collectionOf, collections } from "@/lib/catalog";
 import { categoryLabel, euro } from "@/lib/format";
-import { sceneImage, scenes, serviceFaq, stories, styles, stylesOf } from "@/lib/world";
+import { liveScenes, sceneImage, scenes, serviceFaq, stories, styles, stylesOf } from "@/lib/world";
 import type { StyleId } from "@/lib/world";
 
 export function CollectionPage({ id }: { id: string }) {
@@ -69,7 +69,7 @@ export function AmbiancesPage() {
       <h1 className="mt-3 font-serif text-5xl md:text-6xl">Acheter cette ambiance</h1>
       <p className="mt-4 max-w-xl font-light text-ink/70">Des pièces déjà composées. Un geste, et elles rejoignent le panier.</p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {scenes.map((scene) => (
+        {liveScenes(products).map((scene) => (
           <a key={scene.slug} href={`/ambiance/${scene.slug}`} className="group">
             <Photo src={sceneImage(scene, products)} alt={scene.title} className="aspect-[16/10] rounded-[1.4rem]" sizes="(min-width: 768px) 45vw, 100vw" />
             <h2 className="mt-4 font-serif text-3xl">{scene.title}</h2>

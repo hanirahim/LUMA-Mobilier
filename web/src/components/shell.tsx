@@ -3,28 +3,29 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cx } from "@/lib/format";
+import { categoriesInUse, categoryOrder } from "@/lib/catalog";
+import { categoryLabel, cx } from "@/lib/format";
 import { Logo } from "./logo";
 import { useStore } from "./store";
 import { Container } from "./ui";
 
-const departments = [
-  { href: "/catalogue?categorie=chaises", label: "Chaises" },
-  { href: "/catalogue?categorie=fauteuils", label: "Fauteuils" },
-  { href: "/catalogue?categorie=canapes", label: "Canapés" },
-  { href: "/catalogue?categorie=tabourets", label: "Tabourets" },
-  { href: "/catalogue?categorie=tables", label: "Tables" },
-  { href: "/catalogue?categorie=lits", label: "Lits" },
-  { href: "/catalogue?categorie=matelas", label: "Matelas" },
-];
+/** Shop departments that hold at least one piece, so an empty aisle never shows in the menu. */
+function useDepartments() {
+  const { products } = useStore();
+  const ids = products.length ? categoriesInUse(products) : categoryOrder;
+  return ids.map((id) => ({ href: `/catalogue?categorie=${id}`, label: categoryLabel[id] }));
+}
 
-const links = [
-  { href: "/catalogue", label: "Boutique" },
-  ...departments,
-  { href: "/collections/bois-nature", label: "Collections" },
-  { href: "/ambiances", label: "Ambiances" },
-  { href: "/pro", label: "LUMA PRO" },
-];
+function useLinks() {
+  const departments = useDepartments();
+  return [
+    { href: "/catalogue", label: "Boutique" },
+    ...departments,
+    { href: "/collections/bois-nature", label: "Collections" },
+    { href: "/ambiances", label: "Ambiances" },
+    { href: "/pro", label: "LUMA PRO" },
+  ];
+}
 
 const promises = [
   "Livraison offerte dès 800 € en France",
@@ -91,6 +92,7 @@ function Header() {
   const [openedOn, setOpenedOn] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const links = useLinks();
 
   if (openedOn !== pathname) {
     setOpenedOn(pathname);
@@ -172,7 +174,7 @@ function Header() {
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Chaise en rotin, canapé velours, tabouret…"
+                placeholder="Canapé bouclé, lit en chêne, chaise en cuir…"
                 className="h-12 flex-1 bg-transparent text-lg outline-none placeholder:text-ink/35"
                 aria-label="Rechercher une pièce"
               />
@@ -213,6 +215,7 @@ function IconLink({ href, label, count = 0, className, children }: { href: strin
 }
 
 function Footer() {
+  const departments = useDepartments();
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   const columns = [
