@@ -265,10 +265,34 @@ export type ProposalList = {
   items: ProposalItem[];
 };
 
+/** Same or similar piece sold by a French shop, to compare with LUMA's price (Atelier > Comparaison). */
+export type CompetitorOffer = {
+  /** Nom de la boutique : Meubex, Maisons du Monde, La Redoute… */
+  site: string;
+  /** Nom de la pièce sur ce site. */
+  name: string;
+  url: string;
+  /** Prix TTC affiché, en euros (prix soldé si la pièce est en promotion). */
+  price: number;
+  image?: string;
+  /** Proche, mais pas le même modèle (taille, matière…). */
+  similar?: boolean;
+};
+
+export type PriceComparison = {
+  /** Id de la pièce LUMA. */
+  productId: string;
+  offers: CompetitorOffer[];
+  checkedAt: string;
+  note?: string;
+};
+
 export type AtelierSettings = {
   warehouse?: Warehouse;
   /** Recherches de produits à ajouter, les plus récentes d'abord. */
   proposals?: ProposalList[];
+  /** Prix des sites français pour les pièces du catalogue. */
+  comparisons?: PriceComparison[];
   alibaba?: AlibabaConnection;
   /** One-time value that ties Alibaba's callback to the connection started in the atelier. */
   alibabaState?: string;

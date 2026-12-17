@@ -20,7 +20,10 @@ import {
   withdrawGoneProducts,
 } from "@/lib/supplier";
 import { createSeed } from "@/lib/seed";
-import type { CategoryId, Database, Order, OrderStatus, Product, ProposalItem, ProposalList, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
+import { seedComparisons } from "@/lib/comparisons-seed";
+import { checkMarket, MAX_MARKET_GAP, type MarketCheck } from "@/lib/market-check";
+import { retailFromCost } from "@/lib/pricing";
+import type { CategoryId, Database, Order, OrderStatus, PriceComparison, Product, ProposalItem, ProposalList, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
 // En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
 // le mot de passe de démonstration ne sert qu'en développement.
@@ -39,6 +42,57 @@ function proposalText(value: unknown, max: number) {
 function proposalNumber(value: unknown) {
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? Math.round(number * 100) / 100 : 0;
+}
+
+/** The selling price a piece will get (the automatic formula when the Alibaba costs are known) and what to search for. */
+function marketInput(input: Record<string, unknown>) {
+  const source = (input.source ?? {}) as Record<string, unknown>;
+  const purchase = Number(input.purchase ?? source.purchase);
+  const transport = Number(input.transport ?? source.transport);
+  const price = Number.isFinite(purchase) && purchase > 0 && Number.isFinite(transport) ? retailFromCost(purchase, transport) : Number(input.price) || 0;
+  const dimensions = (input.dimensions ?? {}) as Record<string, unknown>;
+  return {
+    name: String(input.name ?? "").slice(0, 120),
+    category: String(input.category ?? ""),
+    price,
+    materials: Array.isArray(input.materials) ? input.materials.map(String).slice(0, 10) : [],
+    dimensions: { largeur: Number(dimensions.largeur) || 0, profondeur: Number(dimensions.profondeur) || 0 },
+  };
+}
+
+function marketRefusal(check: MarketCheck) {
+  const percent = Math.round((check.gap ?? 0) * 100);
+  return `Pièce refusée : ${check.price} € est ${percent} % au-dessus du prix des pièces proches en France (${Math.round(check.reference ?? 0)} €). Maximum autorisé : ${check.ceiling} € (+${MAX_MARKET_GAP * 100} %).`;
+}
+
+/** Saves French shops' prices for catalogue pieces (Atelier > Comparaison). Replaces the entries of the pieces sent; an empty offers list removes one. */
+function saveComparisons(db: Database, input: Record<string, unknown>): PriceComparison[] {
+  const rawItems = Array.isArray(input.items) ? (input.items as Record<string, unknown>[]) : [];
+  const now = new Date().toISOString();
+  const incoming = rawItems.slice(0, 300).map((item) => {
+    const offers = (Array.isArray(item.offers) ? (item.offers as Record<string, unknown>[]) : [])
+      .slice(0, 12)
+      .map((offer) => ({
+        site: proposalText(offer.site, 60),
+        name: proposalText(offer.name, 160),
+        url: proposalText(offer.url, 400),
+        price: proposalNumber(offer.price),
+        ...(proposalText(offer.image, 400) ? { image: proposalText(offer.image, 400) } : {}),
+        ...(offer.similar === true ? { similar: true } : {}),
+      }))
+      .filter((offer) => offer.site && offer.url.startsWith("https://") && offer.price > 0);
+    return {
+      productId: proposalText(item.productId, 40),
+      offers,
+      checkedAt: proposalText(item.checkedAt, 40) || now,
+      ...(proposalText(item.note, 240) ? { note: proposalText(item.note, 240) } : {}),
+    } satisfies PriceComparison;
+  });
+  const ids = new Set(incoming.map((item) => item.productId));
+  const kept = input.replace === true ? [] : (db.settings?.comparisons ?? seedComparisons).filter((item) => !ids.has(item.productId));
+  const comparisons = [...kept, ...incoming.filter((item) => item.productId && item.offers.length > 0)];
+  db.settings = { ...(db.settings ?? {}), comparisons };
+  return comparisons;
 }
 
 /** Creates or replaces a list of proposed pieces (Atelier > Propositions). */
@@ -173,6 +227,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
         delete settings.alibaba;
         delete settings.alibabaState;
         delete settings.proposals;
+        delete settings.comparisons;
       }
       return json({ ...db, settings, clients: deriveClients(db) });
     }
@@ -180,6 +235,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
       guardAdmin(request);
       const db = await readDb();
       return json(db.settings?.proposals ?? []);
+    }
+    if (key === "admin/comparisons") {
+      guardAdmin(request);
+      const db = await readDb();
+      return json(db.settings?.comparisons ?? seedComparisons);
     }
     if (key === "alibaba/callback") return alibabaCallback(request);
     if (key === "admin/alibaba") {
@@ -220,6 +280,10 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       guardAdmin(request);
       const list = await updateDb((db) => saveProposalList(db, input));
       return json(list, 201);
+    }
+    if (key === "admin/comparisons") {
+      guardAdmin(request);
+      return json(await updateDb((db) => saveComparisons(db, input)), 201);
     }
     if (key === "admin/logout") {
       return withAdminCookie(json({ ok: true }), false);
@@ -349,9 +413,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       if (input.confirm !== "VIDER") return json({ error: "Tapez VIDER pour confirmer." }, 400);
       return json(await clearCatalog());
     }
+    if (key === "admin/market-check") {
+      guardAdmin(request);
+      return json(await checkMarket(marketInput(input)));
+    }
     if (key === "admin/products") {
       guardAdmin(request);
-      const product = await updateDb((db) => saveProduct(db, input as Product));
+      // A new piece may not cost more than 20 % above comparable pieces sold in France.
+      const check = await checkMarket(marketInput(input));
+      if (check.ok === false) return json({ error: marketRefusal(check), check }, 409);
+      const product = await updateDb((db) => {
+        const saved = saveProduct(db, input as Product);
+        if (check.offers.length) saveComparisons(db, { items: [{ productId: saved.id, offers: check.offers, checkedAt: check.checkedAt }] });
+        return saved;
+      });
       return json(product, 201);
     }
     if (key === "admin/promotions") {

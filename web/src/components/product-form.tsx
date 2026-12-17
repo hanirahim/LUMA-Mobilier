@@ -7,6 +7,7 @@ import { Button, Field, Select, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, euroCents } from "@/lib/format";
 import { COST_MARGIN_RATE, COST_VAT_RATE, costBreakdown, retailFromCost } from "@/lib/pricing";
 import type { AlibabaDraft } from "@/lib/alibaba-page";
+import type { MarketCheck } from "@/lib/market-check";
 import { collections } from "@/lib/catalog";
 import type { Availability, CategoryId, CollectionId, Product, ProductColor } from "@/lib/types";
 
@@ -37,6 +38,7 @@ export function ProductForm({ id }: { id?: string }) {
   const [materials, setMaterials] = useState(existing?.materials.join(", ") ?? "");
   const [specs, setSpecs] = useState(specsToText(existing?.specs));
   const [error, setError] = useState("");
+  const [check, setCheck] = useState<MarketCheck | null>(null);
   const [pending, setPending] = useState(false);
 
   function patch(partial: Partial<Product>) {
@@ -104,6 +106,7 @@ export function ProductForm({ id }: { id?: string }) {
     event.preventDefault();
     setPending(true);
     setError("");
+    setCheck(null);
     const payload: Product = {
       ...form,
       materials: materials.split(",").map((item) => item.trim()).filter(Boolean),
@@ -119,6 +122,7 @@ export function ProductForm({ id }: { id?: string }) {
     setPending(false);
     if (!response.ok) {
       setError(data.error || "La pièce n'a pas été enregistrée.");
+      if (data.check) setCheck(data.check as MarketCheck);
       return;
     }
     await refreshAdmin();
@@ -246,6 +250,18 @@ export function ProductForm({ id }: { id?: string }) {
         Nouvelle collection
       </label>
       {error ? <p className="text-sm text-wood">{error}</p> : null}
+      {check?.offers.length ? (
+        <ul className="grid gap-1 rounded-xl bg-white/70 p-3 text-sm">
+          {check.offers.map((offer) => (
+            <li key={offer.url} className="flex justify-between gap-3">
+              <a href={offer.url} target="_blank" rel="noreferrer" className="truncate underline-offset-4 hover:underline">
+                {offer.site} · {offer.name}
+              </a>
+              <span className="shrink-0">{euroCents(offer.price)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Enregistrement…" : "Enregistrer"}

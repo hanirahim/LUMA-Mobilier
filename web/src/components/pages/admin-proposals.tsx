@@ -4,7 +4,31 @@ import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/components/store";
 import { euro, formatDate } from "@/lib/format";
 import { retailFromCost } from "@/lib/pricing";
+import type { MarketCheck } from "@/lib/market-check";
 import type { ProposalItem, ProposalList } from "@/lib/types";
+
+/** At most 3 price checks at a time, so a long list does not flood the server. */
+let running = 0;
+const waiting: (() => void)[] = [];
+async function limited<T>(task: () => Promise<T>) {
+  if (running >= 3) await new Promise<void>((resolve) => waiting.push(resolve));
+  running += 1;
+  try {
+    return await task();
+  } finally {
+    running -= 1;
+    waiting.shift()?.();
+  }
+}
+
+/** Proposal rayon (« canapés », « Chaises »…) as a catalogue category id. */
+function categoryId(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
 
 /** Atelier > Propositions : les pièces trouvées sur Alibaba, à valider avant de les ajouter au site. */
 export function AdminProposals() {
@@ -95,6 +119,48 @@ export function AdminProposals() {
   );
 }
 
+function MarketBadge({ item }: { item: ProposalItem }) {
+  const { adminFetch } = useStore();
+  const [check, setCheck] = useState<MarketCheck | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    limited(() =>
+      adminFetch("/api/admin/market-check", {
+        method: "POST",
+        body: JSON.stringify({ name: item.name, category: categoryId(item.category), purchase: item.purchase, transport: item.transport }),
+      }).then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status))))),
+    )
+      .then((data) => alive && setCheck(data as MarketCheck))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [adminFetch, item]);
+  if (failed) return <p className="mt-3 text-xs text-ink/50">Contrôle des prix indisponible.</p>;
+  if (!check) return <p className="mt-3 text-xs text-ink/50">Contrôle des prix en France…</p>;
+  if (check.ok === null) return <p className="mt-3 rounded-lg bg-sand/60 px-3 py-2 text-xs">Aucune pièce proche trouvée en France : à vérifier.</p>;
+  const percent = Math.round((check.gap ?? 0) * 100);
+  return (
+    <details className={`mt-3 rounded-lg px-3 py-2 text-xs ${check.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
+      <summary className="cursor-pointer font-medium">
+        {check.ok ? "Prix accepté" : "Trop cher : sera refusé"} · {percent > 0 ? "+" : ""}
+        {percent} % face à la France ({euro(check.reference ?? 0)}, max {euro(check.ceiling ?? 0)})
+      </summary>
+      <ul className="mt-2 grid gap-1">
+        {check.offers.map((offer) => (
+          <li key={offer.url} className="flex justify-between gap-2">
+            <a href={offer.url} target="_blank" rel="noreferrer" className="truncate underline-offset-2 hover:underline">
+              {offer.site} · {offer.name}
+            </a>
+            <span className="shrink-0">{euro(offer.price)}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function ProposalCard({ item }: { item: ProposalItem }) {
   const [photo, setPhoto] = useState(0);
   const retail = retailFromCost(item.purchase, item.transport);
@@ -144,6 +210,7 @@ function ProposalCard({ item }: { item: ProposalItem }) {
         </dl>
         {item.colors?.length ? <p className="mt-2 text-sm text-ink/60">Coloris : {item.colors.join(", ")}</p> : null}
         {item.note ? <p className="mt-2 text-sm text-ink/60">{item.note}</p> : null}
+        <MarketBadge item={item} />
         <p className="mt-2 text-xs text-ink/45">
           {item.supplier ? `${item.supplier} · ` : ""}n° {item.productId}
         </p>
