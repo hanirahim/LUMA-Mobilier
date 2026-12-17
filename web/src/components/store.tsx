@@ -135,7 +135,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       setLocal(defaultLocal);
     }
-    setAdmin(sessionStorage.getItem("luma-admin") === "1");
+    // Ancienne connexion par onglet : la clé n'est plus gardée dans le navigateur.
+    sessionStorage.removeItem("luma-admin-key");
+    sessionStorage.removeItem("luma-admin");
+    setAdmin(localStorage.getItem("luma-admin") === "1");
     setHydrated(true);
   }, []);
 
@@ -178,21 +181,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [local.profile.email]);
 
+  // L'accès atelier passe par un cookie httpOnly posé à la connexion (30 jours, tous les onglets).
   const adminFetch = useCallback(async (path: string, init?: RequestInit) => {
-    const key = sessionStorage.getItem("luma-admin-key") ?? "";
-    return fetch(path, {
+    const response = await fetch(path, {
       ...init,
+      credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",
-        "x-luma-admin": key,
         ...(init?.headers ?? {}),
       },
     });
+    if (response.status === 401 || response.status === 403) {
+      const copy = response.clone();
+      const data = await copy.json().catch(() => ({}));
+      if (String(data?.error ?? "").includes("Accès atelier requis")) {
+        localStorage.removeItem("luma-admin");
+        setAdmin(false);
+        setAdminData(null);
+      }
+    }
+    return response;
   }, []);
 
   const refreshAdmin = useCallback(async () => {
-    if (sessionStorage.getItem("luma-admin") !== "1") return;
+    if (localStorage.getItem("luma-admin") !== "1") return;
     const response = await adminFetch("/api/admin", { cache: "no-store" });
+    if (!response.ok) return;
     setAdminData(await readJson(response));
   }, [adminFetch]);
 
@@ -302,19 +316,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         });
         const data = await response.json();
         if (!data.ok) return false;
-        sessionStorage.setItem("luma-admin", "1");
-        sessionStorage.setItem("luma-admin-key", password);
+        localStorage.setItem("luma-admin", "1");
         setAdmin(true);
-        const adminResponse = await fetch("/api/admin", {
-          cache: "no-store",
-          headers: { "x-luma-admin": password },
-        });
+        const adminResponse = await fetch("/api/admin", { cache: "no-store", credentials: "same-origin" });
         setAdminData(await readJson(adminResponse));
         return true;
       },
       logoutAdmin: () => {
-        sessionStorage.removeItem("luma-admin");
-        sessionStorage.removeItem("luma-admin-key");
+        localStorage.removeItem("luma-admin");
+        void fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
         setAdmin(false);
         setAdminData(null);
       },

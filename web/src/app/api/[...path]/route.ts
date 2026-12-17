@@ -35,8 +35,37 @@ function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers });
 }
 
+// Connexion atelier durable : un cookie httpOnly valable 30 jours, pour tous les onglets du navigateur.
+const ADMIN_COOKIE = "luma-atelier";
+const ADMIN_COOKIE_DAYS = 30;
+
+function adminSessionToken() {
+  return crypto.createHmac("sha256", ADMIN_KEY).update("luma-atelier-session").digest("hex");
+}
+
+function sameSecret(a: string, b: string) {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
 function isAdmin(request: NextRequest) {
-  return ADMIN_KEY !== "" && request.headers.get("x-luma-admin") === ADMIN_KEY;
+  if (ADMIN_KEY === "") return false;
+  const header = request.headers.get("x-luma-admin");
+  if (header && sameSecret(header, ADMIN_KEY)) return true;
+  const cookie = request.cookies.get(ADMIN_COOKIE)?.value;
+  return Boolean(cookie && sameSecret(cookie, adminSessionToken()));
+}
+
+function withAdminCookie(response: NextResponse, signedIn: boolean) {
+  response.cookies.set(ADMIN_COOKIE, signedIn ? adminSessionToken() : "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: signedIn ? ADMIN_COOKIE_DAYS * 24 * 60 * 60 : 0,
+  });
+  return response;
 }
 
 async function body(request: NextRequest) {
@@ -118,7 +147,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       return json({ url: session.url }, 201);
     }
     if (key === "admin/login") {
-      return json({ ok: ADMIN_KEY !== "" && input.password === ADMIN_KEY });
+      const ok = ADMIN_KEY !== "" && typeof input.password === "string" && sameSecret(input.password, ADMIN_KEY);
+      return ok ? withAdminCookie(json({ ok }), true) : json({ ok });
+    }
+    if (key === "admin/logout") {
+      return withAdminCookie(json({ ok: true }), false);
     }
     if (key === "admin/alibaba/import") {
       guardAdmin(request);
