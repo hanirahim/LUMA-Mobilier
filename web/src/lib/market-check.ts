@@ -116,44 +116,74 @@ function sizeOf(input: MarketCheckInput) {
   return width <= 95 ? 90 : width <= 125 ? 120 : width <= 145 ? 140 : width <= 165 ? 160 : 180;
 }
 
+/** IKEA shops of the other euro countries: the same IKEA item (same itemNo) is priced there too. */
+const IKEA_EUROPE = [
+  { site: "IKEA Allemagne", path: "de/de" },
+  { site: "IKEA Espagne", path: "es/es" },
+  { site: "IKEA Italie", path: "it/it" },
+  { site: "IKEA Pays-Bas", path: "nl/nl" },
+  { site: "IKEA Belgique", path: "be/fr" },
+];
+
+type IkeaProduct = {
+  name: string;
+  typeName: string;
+  itemNo?: string;
+  itemMeasureReferenceText?: string;
+  pipUrl: string;
+  mainImageUrl?: string;
+  filterClass?: string;
+  salesPrice?: { numeral?: number };
+};
+
+async function ikeaSearch(path: string, query: string, size: number): Promise<IkeaProduct[]> {
+  const data = (await fetchJson(
+    `https://sik.search.blue.cdtapps.com/${path}/search-result-page?q=${encodeURIComponent(query)}&types=PRODUCT&size=${size}`,
+  ).catch(() => null)) as { searchResultPage?: { products?: { main?: { items?: { product?: IkeaProduct }[] } } } } | null;
+  return (data?.searchResultPage?.products?.main?.items ?? []).map((item) => item.product).filter((product): product is IkeaProduct => !!product);
+}
+
+/** The same IKEA items as found in France, at their price in the other euro countries. */
+async function ikeaEuropeOffers(found: IkeaProduct[]): Promise<CompetitorOffer[]> {
+  const lookups = found.flatMap((product) =>
+    product.itemNo
+      ? IKEA_EUROPE.map(async (shop) => {
+          const match = (await ikeaSearch(shop.path, product.itemNo!, 3)).find((item) => item.itemNo === product.itemNo);
+          const price = match?.salesPrice?.numeral ?? 0;
+          if (!match || price <= 0) return null;
+          return {
+            site: shop.site,
+            name: [match.name, match.typeName, match.itemMeasureReferenceText].filter(Boolean).join(" "),
+            url: match.pipUrl,
+            price,
+            ...(match.mainImageUrl ? { image: match.mainImageUrl } : {}),
+            similar: true,
+          } satisfies CompetitorOffer;
+        })
+      : [],
+  );
+  return (await Promise.all(lookups)).filter((offer): offer is NonNullable<typeof offer> => offer !== null);
+}
+
 async function ikeaOffers(input: MarketCheckInput): Promise<CompetitorOffer[]> {
   const classes = IKEA_CLASSES[String(input.category)];
   if (!classes) return [];
   const size = sizeOf(input);
   const query = `${input.name.replace(/\d+/g, " ").replace(/\s+/g, " ").trim()}${size ? ` ${size}x200` : ""}`;
-  const data = (await fetchJson(
-    `https://sik.search.blue.cdtapps.com/fr/fr/search-result-page?q=${encodeURIComponent(query)}&types=PRODUCT&size=24`,
-  ).catch(() => null)) as {
-    searchResultPage?: {
-      products?: {
-        main?: {
-          items?: {
-            product?: {
-              name: string;
-              typeName: string;
-              itemMeasureReferenceText?: string;
-              pipUrl: string;
-              mainImageUrl?: string;
-              filterClass?: string;
-              salesPrice?: { numeral?: number };
-            };
-          }[];
-        };
-      };
-    };
-  } | null;
-  const products = (data?.searchResultPage?.products?.main?.items ?? [])
-    .map((item) => item.product)
+  const found = await ikeaSearch("fr/fr", query, 24);
+  const products = found
     .filter((product) => product && classes.includes(product.filterClass ?? "") && (product.salesPrice?.numeral ?? 0) > 0);
   const sized = size ? products.filter((product) => product?.itemMeasureReferenceText?.includes(`${size}x`)) : products;
-  return (sized.length ? sized : products).slice(0, 3).map((product) => ({
-    site: "IKEA",
+  const picked = (sized.length ? sized : products).slice(0, 3);
+  const france = picked.map((product) => ({
+    site: "IKEA France",
     name: [product!.name, product!.typeName, product!.itemMeasureReferenceText].filter(Boolean).join(" "),
     url: product!.pipUrl,
     price: product!.salesPrice!.numeral!,
     ...(product!.mainImageUrl ? { image: product!.mainImageUrl } : {}),
     similar: true,
   }));
+  return [...france, ...(await ikeaEuropeOffers(picked))];
 }
 
 async function shopOffers(input: MarketCheckInput): Promise<CompetitorOffer[]> {
@@ -193,8 +223,9 @@ function median(values: number[]) {
 }
 
 /**
- * Looks for comparable pieces sold in France (IKEA, Meubex, Rendez-vous Déco, Caravane, Tediber)
- * and says whether the LUMA price stays within 20 % of their median price.
+ * Looks for comparable pieces sold in Europe: IKEA France and the same IKEA items in Germany, Spain,
+ * Italy, the Netherlands and Belgium, plus Meubex, Rendez-vous Déco, Caravane and Tediber.
+ * Says whether the LUMA price stays within 20 % of their median price.
  */
 export async function checkMarket(input: MarketCheckInput): Promise<MarketCheck> {
   const [ikea, shops] = await Promise.all([ikeaOffers(input), shopOffers(input)]);

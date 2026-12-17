@@ -62,7 +62,7 @@ function marketInput(input: Record<string, unknown>) {
 
 function marketRefusal(check: MarketCheck) {
   const percent = Math.round((check.gap ?? 0) * 100);
-  return `Pièce refusée : ${check.price} € est ${percent} % au-dessus du prix des pièces proches en France (${Math.round(check.reference ?? 0)} €). Maximum autorisé : ${check.ceiling} € (+${MAX_MARKET_GAP * 100} %).`;
+  return `Pièce refusée : ${check.price} € est ${percent} % au-dessus du prix des pièces proches en Europe (${Math.round(check.reference ?? 0)} €). Maximum autorisé : ${check.ceiling} € (+${MAX_MARKET_GAP * 100} %).`;
 }
 
 /** Saves French shops' prices for catalogue pieces (Atelier > Comparaison). Replaces the entries of the pieces sent; an empty offers list removes one. */
@@ -71,7 +71,7 @@ function saveComparisons(db: Database, input: Record<string, unknown>): PriceCom
   const now = new Date().toISOString();
   const incoming = rawItems.slice(0, 300).map((item) => {
     const offers = (Array.isArray(item.offers) ? (item.offers as Record<string, unknown>[]) : [])
-      .slice(0, 12)
+      .slice(0, 30)
       .map((offer) => ({
         site: proposalText(offer.site, 60),
         name: proposalText(offer.name, 160),
@@ -419,7 +419,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     }
     if (key === "admin/products") {
       guardAdmin(request);
-      // A new piece may not cost more than 20 % above comparable pieces sold in France.
+      // A new piece may not cost more than 20 % above comparable pieces sold in Europe.
       const check = await checkMarket(marketInput(input));
       if (check.ok === false) return json({ error: marketRefusal(check), check }, 409);
       const product = await updateDb((db) => {
