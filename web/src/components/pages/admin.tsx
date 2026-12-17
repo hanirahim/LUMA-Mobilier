@@ -24,6 +24,7 @@ const nav = [
   ["Tableau de bord", "/admin"],
   ["Produits", "/admin/produits"],
   ["Propositions", "/admin/propositions"],
+  ["Vendables en Europe", "/admin/europe"],
   ["Liens produits", "/admin/liens"],
   ["Catégories", "/admin/categories"],
   ["Prix et frais", "/admin/prix"],
