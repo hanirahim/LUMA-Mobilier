@@ -27,6 +27,7 @@ const nav = [
   ["Liens produits", "/admin/liens"],
   ["Catégories", "/admin/categories"],
   ["Prix et frais", "/admin/prix"],
+  ["Fournisseurs", "/admin/fournisseurs"],
   ["Stocks", "/admin/stocks"],
   ["Commandes", "/admin/commandes"],
   ["Devis", "/admin/devis"],
