@@ -348,7 +348,7 @@ export function ServicePage({ kind }: { kind: "livraison" | "retours" | "propos"
     },
     propos: {
       title: "À propos",
-      text: "LUMA est une maison française de mobilier contemporain. Chaises, tables, tabourets et lits, pensés pour rester. Élégants, fonctionnels, accessibles. Le mobilier qui vous ressemble.",
+      text: "LUMA est une maison française de mobilier contemporain. Chaises, fauteuils, canapés, lits et matelas, choisis pour rester. Élégants, fonctionnels, accessibles. Le mobilier qui vous ressemble.",
     },
     conditions: {
       title: "Conditions générales",

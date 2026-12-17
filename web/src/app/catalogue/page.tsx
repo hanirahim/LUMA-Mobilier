@@ -25,7 +25,7 @@ export async function generateMetadata({
     title: category ? categoryLabel[category] : "Mobilier contemporain français",
     description: category
       ? descriptions[category]
-      : "Chaises, fauteuils, canapés, tabourets, tables, lits et matelas. Mobilier LUMA pour la maison et les projets professionnels.",
+      : "Chaises, fauteuils, canapés, lits et matelas. Mobilier LUMA pour la maison et les projets professionnels.",
   };
 }
 

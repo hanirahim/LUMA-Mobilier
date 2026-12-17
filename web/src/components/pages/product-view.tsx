@@ -7,6 +7,7 @@ import { Photo, ProductCard } from "@/components/product-card";
 import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
+import { isUsefulSpec, productDimensions, publicDetails } from "@/lib/dimensions";
 import { availabilityLabel, categoryLabel, dimensionsLabel, euro } from "@/lib/format";
 import { configuredPrice } from "@/lib/pricing";
 import { ratingOf, serviceFaq } from "@/lib/world";
@@ -73,6 +74,9 @@ function ProductBody({
   const [quantity, setQuantity] = useState(1);
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const dimensions = productDimensions(product);
+  const details = publicDetails(product.details);
+  const specs = (product.specs ?? []).filter(isUsefulSpec);
   const price = configuredPrice(product.price);
   const rating = ratingOf(reviews);
   const viewingColor = showColor && Boolean(colorImage);
@@ -220,10 +224,10 @@ function ProductBody({
           </ul>
 
           <dl className="mt-10 space-y-4 border-t border-sand pt-6 text-sm">
-            {product.dimensions.largeur || product.dimensions.hauteur || product.dimensions.profondeur ? (
+            {dimensions ? (
               <div>
                 <dt className="text-ink/50">Dimensions</dt>
-                <dd className="mt-1">{dimensionsLabel(product.dimensions)}</dd>
+                <dd className="mt-1">{dimensionsLabel(dimensions)}</dd>
               </div>
             ) : null}
             <div>
@@ -239,12 +243,12 @@ function ProductBody({
               <dd className="mt-1">Chiffon doux, eau claire. Le bois aime une huile, de temps en temps.</dd>
             </div>
           </dl>
-          <p className="mt-6 font-light leading-relaxed text-ink/75">{product.details}</p>
-          {product.specs?.length ? (
+          {details ? <p className="mt-6 font-light leading-relaxed text-ink/75">{details}</p> : null}
+          {specs.length ? (
             <section className="mt-10 border-t border-sand pt-6">
               <h2 className="text-[0.72rem] uppercase tracking-[0.16em] text-ink/55">Caractéristiques</h2>
               <dl className="mt-4 divide-y divide-sand text-sm">
-                {product.specs.map((spec, index) => (
+                {specs.map((spec, index) => (
                   <div key={`${spec.name}-${index}`} className="grid grid-cols-[minmax(8rem,40%)_1fr] gap-4 py-2.5">
                     <dt className="text-ink/50">{spec.name}</dt>
                     <dd>{spec.value}</dd>

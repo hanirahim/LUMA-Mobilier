@@ -19,7 +19,7 @@ export const categoryPicks: Partial<Record<CategoryId, Pick[]>> = {
   fauteuils: [{ id: "prd_d00711c7", image: 1 }, { id: "prd_32af3d8d", image: 0 }],
   chaises: [{ id: "prd_16e25707", image: 0 }, { id: "prd_48a36f04", image: 0 }],
   lits: [{ id: "prd_2e26e534", image: 2 }, { id: "prd_4ca11a2e", image: 0 }],
-  matelas: [{ id: "prd_d4167d9d", image: 2 }, { id: "prd_69280040", image: 2 }],
+  matelas: [{ id: "prd_69280040", image: 2 }],
 };
 
 /** Cover photo of each collection, best first; else the collection's first piece with a room photo. */
