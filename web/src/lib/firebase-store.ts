@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getDatabase, type Database as FirebaseDatabase } from "firebase-admin/database";
+import { catalogueFixes, withFixes } from "./catalogue-fixes";
 import { createSeed, withLayout } from "./seed";
 import type { Database, Product } from "./types";
 
@@ -7,9 +8,11 @@ import type { Database, Product } from "./types";
  * Bump when seed.ts gains pieces that existing Firebase databases should receive.
  * Pieces already in Firebase (or deleted from the atelier) are left as they are.
  */
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 /** From this version on, seed pieces follow `catalogueLayout` (department, collection, cover photo). */
 const LAYOUT_VERSION = 9;
+/** From this version on, pieces carry the corrections of `catalogueFixes` (checked against Alibaba). */
+const FIXES_VERSION = 11;
 
 const CATEGORY_ORDER = ["chaises", "fauteuils", "canapes", "tabourets", "tables", "lits", "matelas"];
 
@@ -212,6 +215,10 @@ function withNewSeedPieces(db: Database, tree: Tree) {
     all = all.map(withLayout);
     const rank = new Map(seed.products.map((product, index) => [product.id, index]));
     all.sort((a, b) => (rank.get(a.id) ?? 999) - (rank.get(b.id) ?? 999));
+  }
+  if ((tree.atelier?.seedVersion ?? 0) < FIXES_VERSION) {
+    // One-time corrections, also for the pieces added from the atelier (not in the seed).
+    all = all.map((product) => (catalogueFixes[product.id] ? withFixes(product) : product));
   }
   return { ...db, products: all, categories: [...db.categories, ...categories] };
 }
