@@ -9,7 +9,7 @@ import type {
   Quote,
   Review,
 } from "./types";
-import { configuredPrice, discountAmount, purchaseShipping, retailFromCost } from "./pricing";
+import { configuredPrice, discountAmount, purchaseShipping, sellingPrice } from "./pricing";
 import { slugify, uid } from "./format";
 
 const text = (value: unknown, max = 2000) =>
@@ -353,6 +353,7 @@ function alibabaSource(input: Product["source"]) {
   const moq = Math.round(Number(input?.moq));
   const purchase = money(input?.purchase);
   const transport = money(input?.transport);
+  const europe = money(input?.europe);
   const attributes = (input?.attributes ?? [])
     .map((item) => ({ name: text(item.name, 80), value: text(item.value, 240) }))
     .filter((item) => item.name && item.value)
@@ -371,6 +372,7 @@ function alibabaSource(input: Product["source"]) {
     wholesale: text(input?.wholesale, 160),
     ...(purchase !== undefined ? { purchase } : {}),
     ...(transport !== undefined ? { transport } : {}),
+    ...(europe ? { europe } : {}),
     ...(Number.isFinite(moq) && moq > 0 ? { moq } : {}),
     ...(attributes.length ? { attributes } : {}),
   };
@@ -415,7 +417,8 @@ export function saveProduct(db: Database, input: Product, id?: string) {
   }
 
   const source = alibabaSource(input.source);
-  const sellingPrice = source?.purchase != null && source.transport != null ? retailFromCost(source.purchase, source.transport) : price;
+  // The cost formula, never above the European price (HR, 20/12/2026).
+  const finalPrice = source?.purchase != null && source.transport != null ? sellingPrice(source.purchase, source.transport, source.europe) : price;
 
   const product: Product = {
     id: currentId,
@@ -424,7 +427,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     category: input.category,
     ...(input.collection && ["bois-nature", "douceur-couleur", "reception"].includes(input.collection) ? { collection: input.collection } : {}),
     ...(typeof input.coverPosition === "string" && /^\d{1,3}% \d{1,3}%$/.test(input.coverPosition) ? { coverPosition: input.coverPosition } : {}),
-    price: sellingPrice,
+    price: finalPrice,
     rentPerDay,
     description: text(input.description, 400),
     details: text(input.details, 4000),

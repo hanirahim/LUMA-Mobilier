@@ -48,6 +48,8 @@ export type Product = {
     wholesale: string;
     purchase?: number;
     transport?: number;
+    /** Prix médian des pièces proches en Europe (€) : le prix de vente ne le dépasse jamais. */
+    europe?: number;
     moq?: number;
     attributes?: { name: string; value: string }[];
     supplier?: {

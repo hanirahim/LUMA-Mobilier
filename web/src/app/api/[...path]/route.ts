@@ -21,8 +21,8 @@ import {
 } from "@/lib/supplier";
 import { createSeed } from "@/lib/seed";
 import { seedComparisons } from "@/lib/comparisons-seed";
-import { checkMarket, MAX_MARKET_GAP, type MarketCheck } from "@/lib/market-check";
-import { retailFromCost } from "@/lib/pricing";
+import { checkMarket, type MarketCheck } from "@/lib/market-check";
+import { MIN_MARGIN_RATE, marginAt, retailFromCost, sellingPrice } from "@/lib/pricing";
 import type { CategoryId, Database, Order, OrderStatus, PriceComparison, Product, ProposalItem, ProposalList, QuoteStatus, RentalStatus, ReservationStatus, ReviewStatus } from "@/lib/types";
 
 // En production, l'atelier reste fermé tant que LUMA_ADMIN_KEY n'est pas défini :
@@ -49,20 +49,69 @@ function marketInput(input: Record<string, unknown>) {
   const source = (input.source ?? {}) as Record<string, unknown>;
   const purchase = Number(input.purchase ?? source.purchase);
   const transport = Number(input.transport ?? source.transport);
-  const price = Number.isFinite(purchase) && purchase > 0 && Number.isFinite(transport) ? retailFromCost(purchase, transport) : Number(input.price) || 0;
+  const hasCost = Number.isFinite(purchase) && purchase > 0 && Number.isFinite(transport) && transport >= 0;
+  const price = hasCost ? retailFromCost(purchase, transport) : Number(input.price) || 0;
   const dimensions = (input.dimensions ?? {}) as Record<string, unknown>;
   return {
     name: String(input.name ?? "").slice(0, 120),
     category: String(input.category ?? ""),
     price,
+    ...(hasCost ? { cost: { purchase, transport } } : {}),
     materials: Array.isArray(input.materials) ? input.materials.map(String).slice(0, 10) : [],
     dimensions: { largeur: Number(dimensions.largeur) || 0, profondeur: Number(dimensions.profondeur) || 0 },
   };
 }
 
+/**
+ * Brings every catalogue piece down to the European price (HR, 20/12/2026): looks up the European
+ * reference of each piece bought on Alibaba, saves it on the piece and recomputes the price.
+ * Nothing is removed; pieces left with less than the minimum margin are listed.
+ */
+async function repriceCatalog() {
+  const db = await readDb();
+  const pieces = db.products.filter((product) => product.source?.purchase != null && product.source.transport != null);
+  const checks = new Map<string, MarketCheck>();
+  for (let index = 0; index < pieces.length; index += 4) {
+    await Promise.all(
+      pieces.slice(index, index + 4).map(async (product) => {
+        const check = await checkMarket(marketInput(product as unknown as Record<string, unknown>)).catch(() => null);
+        if (check?.reference) checks.set(product.id, check);
+      }),
+    );
+  }
+  return updateDb((current) => {
+    const report: { id: string; name: string; before: number; after: number; europe?: number; margin: number; lowMargin: boolean }[] = [];
+    for (const product of current.products) {
+      const source = product.source;
+      if (!source || source.purchase == null || source.transport == null) continue;
+      const check = checks.get(product.id);
+      if (check?.reference) {
+        source.europe = check.reference;
+        saveComparisons(current, { items: [{ productId: product.id, offers: check.offers, checkedAt: check.checkedAt }] });
+      }
+      const before = product.price;
+      product.price = sellingPrice(source.purchase, source.transport, source.europe);
+      const margin = marginAt(product.price, source.purchase, source.transport);
+      report.push({
+        id: product.id,
+        name: product.name,
+        before,
+        after: product.price,
+        ...(source.europe ? { europe: source.europe } : {}),
+        margin: Math.round(margin * 100) / 100,
+        lowMargin: margin < MIN_MARGIN_RATE - 0.005,
+      });
+    }
+    return { checked: pieces.length, found: checks.size, pieces: report };
+  });
+}
+
 function marketRefusal(check: MarketCheck) {
-  const percent = Math.round((check.gap ?? 0) * 100);
-  return `Pièce refusée : ${check.price} € est ${percent} % au-dessus du prix des pièces proches en Europe (${Math.round(check.reference ?? 0)} €). Maximum autorisé : ${check.ceiling} € (+${MAX_MARKET_GAP * 100} %).`;
+  const reference = Math.round(check.reference ?? 0);
+  if (check.minimum != null) {
+    return `Pièce refusée : au prix européen (${reference} €), il resterait ${Math.round((check.margin ?? 0) * 100)} % de marge. Il faut au moins ${MIN_MARGIN_RATE * 100} % (prix minimum ${check.minimum} €).`;
+  }
+  return `Pièce refusée : ${check.price} € est au-dessus du prix des pièces proches en Europe (${reference} €). Maximum autorisé : ${check.ceiling} €.`;
 }
 
 /** Saves French shops' prices for catalogue pieces (Atelier > Comparaison). Replaces the entries of the pieces sent; an empty offers list removes one. */
@@ -417,13 +466,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       guardAdmin(request);
       return json(await checkMarket(marketInput(input)));
     }
+    if (key === "admin/products/reprice") {
+      guardAdmin(request);
+      return json(await repriceCatalog());
+    }
     if (key === "admin/products") {
       guardAdmin(request);
-      // A new piece may not cost more than 20 % above comparable pieces sold in Europe.
+      // A new piece is sold at most at the European price, and only if the minimum margin is kept.
       const check = await checkMarket(marketInput(input));
       if (check.ok === false) return json({ error: marketRefusal(check), check }, 409);
+      const source = (input.source ?? undefined) as Product["source"];
+      const withEurope = check.reference && source ? { ...input, source: { ...source, europe: check.reference } } : input;
       const product = await updateDb((db) => {
-        const saved = saveProduct(db, input as Product);
+        const saved = saveProduct(db, withEurope as Product);
         if (check.offers.length) saveComparisons(db, { items: [{ productId: saved.id, offers: check.offers, checkedAt: check.checkedAt }] });
         return saved;
       });

@@ -1,12 +1,15 @@
+import { MIN_MARGIN_RATE, europeCap, marginAt, minimumRetail, sellingPrice } from "@/lib/pricing";
 import type { CategoryId, CompetitorOffer } from "@/lib/types";
 
-/** LUMA may not sell above the European reference price by more than this share. */
-export const MAX_MARKET_GAP = 0.2;
+/** LUMA may not sell above the European reference price (HR, 20/12/2026: « pas plus élevé qu'en France ou en Europe »). */
+export const MAX_MARKET_GAP = 0;
 
 export type MarketCheckInput = {
   name: string;
   category: CategoryId | string;
   price: number;
+  /** Alibaba purchase and transport: the price is then brought down to the European price if needed. */
+  cost?: { purchase: number; transport: number };
   materials?: string[];
   dimensions?: { largeur?: number; profondeur?: number };
 };
@@ -16,11 +19,17 @@ export type MarketCheck = {
   offers: CompetitorOffer[];
   /** Median of the closest pieces found: the price LUMA is compared with. */
   reference?: number;
-  /** Highest price allowed: reference + 20 %. */
+  /** Highest price allowed: the reference, rounded down to 10 €. */
   ceiling?: number;
+  /** Price given by the cost formula, before it is brought down to the European price. */
+  formulaPrice?: number;
+  /** Lowest price that keeps the minimum margin. */
+  minimum?: number;
+  /** Margin left at the final price, as a share of the landed cost. */
+  margin?: number;
   /** LUMA price minus the reference, as a share of the reference. */
   gap?: number;
-  /** true: within 20 %; false: too expensive; null: no comparable piece found. */
+  /** true: sold at or below the European price (with the minimum margin when the cost is known); false: refused; null: no comparable piece found. */
   ok: boolean | null;
   checkedAt: string;
 };
@@ -225,15 +234,24 @@ function median(values: number[]) {
 /**
  * Looks for comparable pieces sold in Europe: IKEA France and the same IKEA items in Germany, Spain,
  * Italy, the Netherlands and Belgium, plus Meubex, Rendez-vous Déco, Caravane and Tediber.
- * Says whether the LUMA price stays within 20 % of their median price.
+ * Brings the LUMA price down to their median price and says whether the minimum margin is still kept.
  */
 export async function checkMarket(input: MarketCheckInput): Promise<MarketCheck> {
   const [ikea, shops] = await Promise.all([ikeaOffers(input), shopOffers(input)]);
   const offers = [...ikea, ...shops];
   const checkedAt = new Date().toISOString();
-  if (!offers.length) return { price: input.price, offers, ok: null, checkedAt };
+  const cost = input.cost && input.cost.purchase > 0 && input.cost.transport >= 0 ? input.cost : undefined;
+  if (!offers.length) return { price: cost ? sellingPrice(cost.purchase, cost.transport) : input.price, offers, ok: null, checkedAt };
   const reference = Math.round(median(offers.map((offer) => offer.price)) * 100) / 100;
-  const ceiling = Math.floor(reference * (1 + MAX_MARKET_GAP));
+  const ceiling = europeCap(reference * (1 + MAX_MARKET_GAP));
+  if (cost) {
+    const formulaPrice = sellingPrice(cost.purchase, cost.transport);
+    const price = sellingPrice(cost.purchase, cost.transport, reference * (1 + MAX_MARKET_GAP));
+    const minimum = minimumRetail(cost.purchase, cost.transport);
+    const margin = marginAt(price, cost.purchase, cost.transport);
+    const gap = (price - reference) / reference;
+    return { price, formulaPrice, minimum, margin, offers, reference, ceiling, gap, ok: margin >= MIN_MARGIN_RATE - 0.005 && price <= ceiling, checkedAt };
+  }
   const gap = (input.price - reference) / reference;
-  return { price: input.price, offers, reference, ceiling, gap, ok: input.price <= reference * (1 + MAX_MARKET_GAP), checkedAt };
+  return { price: input.price, offers, reference, ceiling, gap, ok: input.price <= ceiling, checkedAt };
 }
