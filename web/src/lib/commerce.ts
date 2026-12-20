@@ -1,4 +1,5 @@
 import { isExpoPushToken, isReviewPhotoUrl } from "./mobile-services";
+import { isVideo360Url } from "./model3d";
 import type {
   Address,
   Database,
@@ -439,6 +440,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     materials,
     ...(specs.length ? { specs } : {}),
     ...(model3d.glb || model3d.usdz ? { model3d } : {}),
+    ...(isVideo360Url(input.video360?.url) ? { video360: { url: input.video360.url, createdAt: text(input.video360.createdAt, 40) } } : {}),
     colors,
     images,
     availability: input.availability,

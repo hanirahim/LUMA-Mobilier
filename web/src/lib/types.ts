@@ -34,6 +34,8 @@ export type Product = {
   specs?: { name: string; value: string }[];
   /** 3D models for "Voir chez moi" in augmented reality: .glb (Android) and .usdz (iPhone). */
   model3d?: { glb?: string; usdz?: string };
+  /** Turntable video made from the 3D model in the atelier (MP4 in the Vercel Blob store). */
+  video360?: { url: string; createdAt: string };
   colors: ProductColor[];
   images: string[];
   availability: Availability;

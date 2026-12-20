@@ -9,17 +9,21 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@vercel/blob": "^2.9.0",
     "firebase-admin": "^14.7.0",
+    "mediabunny": "^1.66.8",
     "next": "16.5.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.183.1",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",

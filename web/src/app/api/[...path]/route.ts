@@ -5,6 +5,7 @@ import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEve
 import { accessTokenOf, alibabaAuthorizeUrl, alibabaStatus, createAlibabaTokens, getAlibabaProduct, needsRefresh, searchAlibabaProducts, refreshAlibabaTokens } from "@/lib/alibaba";
 import crypto from "crypto";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
+import { allowAtelierUpload, forget, isModelUrl, isVideo360Url, model3dFeatures } from "@/lib/model3d";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import {
   autoOrderingEnabled,
@@ -290,6 +291,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
       const db = await readDb();
       return json(db.settings?.comparisons ?? seedComparisons);
     }
+    if (key === "admin/model3d") {
+      guardAdmin(request);
+      return json(model3dFeatures());
+    }
     if (key === "alibaba/callback") return alibabaCallback(request);
     if (key === "admin/alibaba") {
       guardAdmin(request);
@@ -320,6 +325,34 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
         if (target && target.payment?.status !== "payee") target.payment = { status: "en_attente", sessionId: session.id };
       });
       return json({ url: session.url }, 201);
+    }
+    if (key === "admin/upload") {
+      // Token requests come from the atelier; Vercel's own completion calls carry no admin cookie.
+      if (input?.type === "blob.generate-client-token") guardAdmin(request);
+      return json(await allowAtelierUpload(input, request));
+    }
+    if (path[0] === "admin" && path[1] === "products" && path.length === 4 && (path[3] === "model3d" || path[3] === "video")) {
+      guardAdmin(request);
+      const removed: (string | undefined)[] = [];
+      const product = await updateDb((db) => {
+        const target = db.products.find((item) => item.id === path[2]);
+        if (!target) throw new Error("Pièce introuvable.");
+        if (path[3] === "model3d") {
+          if (!isModelUrl(input.glb)) throw new Error("Le modèle doit être un fichier .glb envoyé par l'atelier.");
+          removed.push(target.model3d?.glb, target.model3d?.usdz, target.video360?.url);
+          target.model3d = { glb: input.glb };
+          // The old video showed the old model.
+          delete target.video360;
+        } else {
+          if (!target.model3d?.glb) throw new Error("Cette pièce n'a pas encore de modèle 3D.");
+          if (!isVideo360Url(input.url)) throw new Error("La vidéo doit être un fichier .mp4 envoyé par l'atelier.");
+          removed.push(target.video360?.url);
+          target.video360 = { url: input.url, createdAt: new Date().toISOString() };
+        }
+        return target;
+      });
+      await forget(...removed.filter((url) => url !== input.glb && url !== input.url));
+      return json(product, 201);
     }
     if (key === "admin/login") {
       const ok = ADMIN_KEY !== "" && typeof input.password === "string" && sameSecret(input.password, ADMIN_KEY);
@@ -595,6 +628,22 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
     guardAdmin(request);
     if (path[0] !== "admin" || path.length < 3) return json({ error: "Introuvable." }, 404);
     const [, resource, id] = path;
+    if (resource === "products" && path.length === 4 && (path[3] === "model3d" || path[3] === "video")) {
+      const removed: (string | undefined)[] = [];
+      const product = await updateDb((db) => {
+        const target = db.products.find((item) => item.id === id);
+        if (!target) throw new Error("Pièce introuvable.");
+        removed.push(target.video360?.url);
+        delete target.video360;
+        if (path[3] === "model3d") {
+          removed.push(target.model3d?.glb, target.model3d?.usdz);
+          delete target.model3d;
+        }
+        return target;
+      });
+      await forget(...removed);
+      return json(product);
+    }
     await updateDb((db) => {
       if (resource === "products") {
         const before = db.products.length;
@@ -711,3 +760,4 @@ function fail(error: unknown) {
   const status = message === "Accès atelier requis." ? 401 : message === "Introuvable." ? 404 : 400;
   return json({ error: message }, status);
 }
+
