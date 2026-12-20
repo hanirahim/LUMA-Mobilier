@@ -7,11 +7,36 @@ export const SHIPPING_RENTAL = 79;
 export const COST_FEES_RATE = 0.1;
 export const COST_MARGIN_RATE = 1;
 export const COST_VAT_RATE = 0.2;
+/** Lowest margin LUMA accepts once the price is brought down to the European price (choice of HR, 20/12/2026). */
+export const MIN_MARGIN_RATE = 0.25;
 
 export function retailFromCost(purchase: number, transport: number) {
   const landed = (purchase + transport) * (1 + COST_FEES_RATE);
   const withTax = landed * (1 + COST_MARGIN_RATE) * (1 + COST_VAT_RATE);
   return Math.round(withTax / 10) * 10;
+}
+
+/** Lowest selling price (VAT included) that still leaves MIN_MARGIN_RATE of margin, rounded up to 10 €. */
+export function minimumRetail(purchase: number, transport: number) {
+  const landed = (purchase + transport) * (1 + COST_FEES_RATE);
+  return Math.ceil((landed * (1 + MIN_MARGIN_RATE) * (1 + COST_VAT_RATE)) / 10) * 10;
+}
+
+/** Highest LUMA price for a European reference price: never above it, rounded down to 10 €. */
+export function europeCap(reference: number) {
+  return Math.floor(reference / 10) * 10;
+}
+
+/** Selling price: the cost formula, brought down to the European price when one is known. */
+export function sellingPrice(purchase: number, transport: number, europe?: number) {
+  const retail = retailFromCost(purchase, transport);
+  return europe && europe > 0 ? Math.min(retail, europeCap(europe)) : retail;
+}
+
+/** Margin left at a selling price (VAT included), as a share of the landed cost. */
+export function marginAt(price: number, purchase: number, transport: number) {
+  const landed = (purchase + transport) * (1 + COST_FEES_RATE);
+  return landed > 0 ? price / (1 + COST_VAT_RATE) / landed - 1 : 0;
 }
 
 export function costBreakdown(purchase: number, transport: number) {

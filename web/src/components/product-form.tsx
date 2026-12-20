@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useStore } from "@/components/store";
 import { Button, Field, Select, TextArea } from "@/components/ui";
 import { availabilityLabel, categoryLabel, euroCents } from "@/lib/format";
-import { COST_MARGIN_RATE, COST_VAT_RATE, costBreakdown, retailFromCost } from "@/lib/pricing";
+import { COST_VAT_RATE, costBreakdown, marginAt, sellingPrice } from "@/lib/pricing";
 import type { AlibabaDraft } from "@/lib/alibaba-page";
 import type { MarketCheck } from "@/lib/market-check";
 import { collections } from "@/lib/catalog";
@@ -70,7 +70,7 @@ export function ProductForm({ id }: { id?: string }) {
       };
       const purchase = Number(source.purchase);
       const transport = Number(source.transport);
-      const price = Number.isFinite(purchase) && Number.isFinite(transport) ? retailFromCost(purchase, transport) : current.price;
+      const price = Number.isFinite(purchase) && Number.isFinite(transport) ? sellingPrice(purchase, transport, source.europe) : current.price;
       return { ...current, price, source };
     });
   }
@@ -86,7 +86,7 @@ export function ProductForm({ id }: { id?: string }) {
         category: current.id ? current.category : (guessCategory(draft.source.subject ?? draft.name) ?? current.category),
         details: current.details.trim() ? current.details : draft.details,
         images: draft.images.length ? draft.images : current.images,
-        price: Number.isFinite(purchase) && Number.isFinite(transport) ? retailFromCost(purchase, transport) : current.price,
+        price: Number.isFinite(purchase) && Number.isFinite(transport) ? sellingPrice(purchase, transport, source.europe) : current.price,
         dimensions:
           draft.dimensions && !(current.dimensions.largeur || current.dimensions.hauteur || current.dimensions.profondeur)
             ? draft.dimensions
@@ -168,7 +168,8 @@ export function ProductForm({ id }: { id?: string }) {
         <Field label="Prix d'achat, tel que publié" value={form.source?.wholesale ?? ""} onChange={(event) => setSource({ wholesale: event.target.value })} />
         {form.source?.purchase != null && form.source.transport != null ? (
           <p className="sm:col-span-2 text-sm font-medium text-red-700">
-            Prix d’achat {euroCents(form.source.purchase)} · transport {euroCents(form.source.transport)} · frais {euroCents(costBreakdown(form.source.purchase, form.source.transport).fees)} · marge {COST_MARGIN_RATE * 100} % · TVA {COST_VAT_RATE * 100} %
+            Prix d’achat {euroCents(form.source.purchase)} · transport {euroCents(form.source.transport)} · frais {euroCents(costBreakdown(form.source.purchase, form.source.transport).fees)} · marge {Math.round(marginAt(form.price, form.source.purchase, form.source.transport) * 100)} % · TVA {COST_VAT_RATE * 100} %
+            {form.source.europe ? ` · prix Europe ${euroCents(form.source.europe)} (le prix ne le dépasse jamais)` : ""}
           </p>
         ) : form.source?.wholesale ? (
           <p className="sm:col-span-2 text-sm font-medium text-red-700">Prix d’achat · {form.source.wholesale}</p>

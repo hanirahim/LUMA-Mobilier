@@ -140,12 +140,12 @@ function MarketBadge({ item }: { item: ProposalItem }) {
   if (failed) return <p className="mt-3 text-xs text-ink/50">Contrôle des prix indisponible.</p>;
   if (!check) return <p className="mt-3 text-xs text-ink/50">Contrôle des prix en Europe…</p>;
   if (check.ok === null) return <p className="mt-3 rounded-lg bg-sand/60 px-3 py-2 text-xs">Aucune pièce proche trouvée en Europe : à vérifier.</p>;
-  const percent = Math.round((check.gap ?? 0) * 100);
+  const margin = Math.round((check.margin ?? 0) * 100);
   return (
     <details className={`mt-3 rounded-lg px-3 py-2 text-xs ${check.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
       <summary className="cursor-pointer font-medium">
-        {check.ok ? "Prix accepté" : "Trop cher : sera refusé"} · {percent > 0 ? "+" : ""}
-        {percent} % face à l’Europe ({euro(check.reference ?? 0)}, max {euro(check.ceiling ?? 0)})
+        {check.ok ? `Prix accepté · vendu ${euro(check.price)}` : "Refusé : marge trop faible"} · prix Europe {euro(check.reference ?? 0)}
+        {check.margin != null ? ` · marge ${margin} %` : ""}
       </summary>
       <ul className="mt-2 grid gap-1">
         {check.offers.map((offer) => (
