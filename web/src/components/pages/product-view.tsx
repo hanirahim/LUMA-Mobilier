@@ -154,7 +154,7 @@ function ProductBody({
             ) : null}
             {model && view360 ? (
               <div className="relative flex-1">
-                <Model360 glb={model.glb!} usdz={model.usdz} alt={`${product.name}, vue 360°`} poster={product.images[0]} className="aspect-[4/5] rounded-[1.5rem] ring-1 ring-ink/[0.06]" />
+                <Model360 glb={model.glb!} usdz={model.usdz} alt={`${product.name}, vue 360°`} poster={product.images[0]} heightCm={product.dimensions.hauteur || undefined} className="aspect-[4/5] rounded-[1.5rem] ring-1 ring-ink/[0.06]" />
                 <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">Vue 360° · tournez avec le doigt</span>
               </div>
             ) : (

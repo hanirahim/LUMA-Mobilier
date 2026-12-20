@@ -34,8 +34,6 @@ export type Product = {
   specs?: { name: string; value: string }[];
   /** 3D models for "Voir chez moi" in augmented reality: .glb (Android) and .usdz (iPhone). */
   model3d?: { glb?: string; usdz?: string };
-  /** AI 3D model being made from the photos (Meshy), until it is stored in model3d. Atelier only. */
-  model3dJob?: Model3dJob;
   /** Turntable video made from the 3D model in the atelier (MP4 in the Vercel Blob store). */
   video360?: { url: string; createdAt: string };
   colors: ProductColor[];
@@ -60,15 +58,6 @@ export type Product = {
       origin?: string;
     };
   };
-};
-
-export type Model3dJob = {
-  taskId: string;
-  status: "PENDING" | "IN_PROGRESS" | "SUCCEEDED" | "FAILED" | "CANCELED";
-  progress: number;
-  images: string[];
-  startedAt: string;
-  error?: string;
 };
 
 export type Category = {

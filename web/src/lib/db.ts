@@ -77,7 +77,6 @@ export function publicCatalog(db: Database) {
     products: db.products.map((product) => {
       const published = { ...product };
       delete published.source;
-      delete published.model3dJob;
       return published;
     }),
     categories: db.categories,

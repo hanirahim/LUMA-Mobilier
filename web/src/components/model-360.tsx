@@ -16,11 +16,13 @@ type Props = {
   autoRotate?: boolean;
   /** Shows the « Voir chez moi » augmented-reality button on phones. */
   ar?: boolean;
+  /** Real height of the piece in cm: the model is scaled to it, so AR shows it at its true size. */
+  heightCm?: number;
   className?: string;
 };
 
 /** Vue 360° : the piece's 3D model, turned with a finger or the mouse, and placed in the room in AR. */
-export function Model360({ glb, usdz, alt, poster, autoRotate = true, ar = true, className }: Props) {
+export function Model360({ glb, usdz, alt, poster, autoRotate = true, ar = true, heightCm, className }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -62,7 +64,17 @@ export function Model360({ glb, usdz, alt, poster, autoRotate = true, ar = true,
           button.className = "absolute bottom-4 left-4 rounded-full bg-ink px-4 py-2 text-xs font-medium text-ivory";
           viewer.appendChild(button);
         }
-        viewer.addEventListener("load", () => alive && setState("ready"));
+        viewer.addEventListener("load", () => {
+          if (!alive || !viewer) return;
+          // AI models come out about 1 m tall: bring them to the piece's real size.
+          const model = viewer as HTMLElement & { getDimensions?: () => { y: number }; scale: string };
+          const height = model.getDimensions?.().y ?? 0;
+          if (heightCm && height > 0) {
+            const factor = heightCm / 100 / height;
+            if (Math.abs(factor - 1) > 0.02) model.scale = `${factor} ${factor} ${factor}`;
+          }
+          setState("ready");
+        });
         viewer.addEventListener("error", () => alive && setState("error"));
         box.appendChild(viewer);
       })
@@ -71,7 +83,7 @@ export function Model360({ glb, usdz, alt, poster, autoRotate = true, ar = true,
       alive = false;
       viewer?.remove();
     };
-  }, [glb, usdz, alt, poster, autoRotate, ar]);
+  }, [glb, usdz, alt, poster, autoRotate, ar, heightCm]);
 
   return (
     <div className={`relative overflow-hidden bg-white ${className ?? ""}`}>

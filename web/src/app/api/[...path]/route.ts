@@ -5,7 +5,7 @@ import { createCheckout, features, notifyOrderStatus, publicOrder, readStripeEve
 import { accessTokenOf, alibabaAuthorizeUrl, alibabaStatus, createAlibabaTokens, getAlibabaProduct, needsRefresh, searchAlibabaProducts, refreshAlibabaTokens } from "@/lib/alibaba";
 import crypto from "crypto";
 import { importAlibabaProduct } from "@/lib/alibaba-page";
-import { followModel3d, forget, model3dFeatures, pickPhotos, startModel3d, storeVideo360 } from "@/lib/model3d";
+import { allowAtelierUpload, forget, isModelUrl, isVideo360Url, model3dFeatures } from "@/lib/model3d";
 import { clearCatalog, publicCatalog, readDb, updateDb } from "@/lib/db";
 import {
   autoOrderingEnabled,
@@ -246,10 +246,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
       guardAdmin(request);
       return json(model3dFeatures());
     }
-    if (path[0] === "admin" && path[1] === "products" && path.length === 4 && path[3] === "model3d") {
-      guardAdmin(request);
-      return json(await followProductModel(path[2]));
-    }
     if (key === "alibaba/callback") return alibabaCallback(request);
     if (key === "admin/alibaba") {
       guardAdmin(request);
@@ -266,7 +262,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
   const { path = [] } = await context.params;
   const key = path.join("/");
   if (key === "stripe/webhook") return stripeWebhook(request);
-  if (path[0] === "admin" && path[1] === "products" && path.length === 4 && path[3] === "video") return saveProductVideo(request, path[2]);
   const input = await body(request);
   try {
     if (path[0] === "orders" && path.length === 3 && path[2] === "checkout" && !ORDERS_OPEN) {
@@ -282,18 +277,33 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       });
       return json({ url: session.url }, 201);
     }
-    if (path[0] === "admin" && path[1] === "products" && path.length === 4 && path[3] === "model3d") {
+    if (key === "admin/upload") {
+      // Token requests come from the atelier; Vercel's own completion calls carry no admin cookie.
+      if (input?.type === "blob.generate-client-token") guardAdmin(request);
+      return json(await allowAtelierUpload(input, request));
+    }
+    if (path[0] === "admin" && path[1] === "products" && path.length === 4 && (path[3] === "model3d" || path[3] === "video")) {
       guardAdmin(request);
-      const product = (await readDb()).products.find((item) => item.id === path[2]);
-      if (!product) throw new Error("Pièce introuvable.");
-      if (product.model3dJob && ["PENDING", "IN_PROGRESS"].includes(product.model3dJob.status)) throw new Error("Un modèle 3D est déjà en cours pour cette pièce.");
-      const job = await startModel3d(pickPhotos(product, input.images));
-      return json(await updateDb((db) => {
-        const target = db.products.find((item) => item.id === product.id);
+      const removed: (string | undefined)[] = [];
+      const product = await updateDb((db) => {
+        const target = db.products.find((item) => item.id === path[2]);
         if (!target) throw new Error("Pièce introuvable.");
-        target.model3dJob = job;
+        if (path[3] === "model3d") {
+          if (!isModelUrl(input.glb)) throw new Error("Le modèle doit être un fichier .glb envoyé par l'atelier.");
+          removed.push(target.model3d?.glb, target.model3d?.usdz, target.video360?.url);
+          target.model3d = { glb: input.glb };
+          // The old video showed the old model.
+          delete target.video360;
+        } else {
+          if (!target.model3d?.glb) throw new Error("Cette pièce n'a pas encore de modèle 3D.");
+          if (!isVideo360Url(input.url)) throw new Error("La vidéo doit être un fichier .mp4 envoyé par l'atelier.");
+          removed.push(target.video360?.url);
+          target.video360 = { url: input.url, createdAt: new Date().toISOString() };
+        }
         return target;
-      }), 201);
+      });
+      await forget(...removed.filter((url) => url !== input.glb && url !== input.url));
+      return json(product, 201);
     }
     if (key === "admin/login") {
       const ok = ADMIN_KEY !== "" && typeof input.password === "string" && sameSecret(input.password, ADMIN_KEY);
@@ -573,7 +583,6 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
         if (path[3] === "model3d") {
           removed.push(target.model3d?.glb, target.model3d?.usdz);
           delete target.model3d;
-          delete target.model3dJob;
         }
         return target;
       });
@@ -697,43 +706,3 @@ function fail(error: unknown) {
   return json({ error: message }, status);
 }
 
-/** Reads the AI model of a piece at Meshy and stores it once it is ready. */
-async function followProductModel(id: string) {
-  const product = (await readDb()).products.find((item) => item.id === id);
-  if (!product) throw new Error("Pièce introuvable.");
-  if (!product.model3dJob || !["PENDING", "IN_PROGRESS"].includes(product.model3dJob.status)) return product;
-  const result = await followModel3d(product);
-  return updateDb((db) => {
-    const target = db.products.find((item) => item.id === id);
-    if (!target) throw new Error("Pièce introuvable.");
-    if (result.model3d) {
-      target.model3d = result.model3d;
-      delete target.model3dJob;
-      // The old video showed the old model.
-      delete target.video360;
-    } else if (result.job) {
-      target.model3dJob = result.job;
-    }
-    return target;
-  });
-}
-
-/** The atelier sends the MP4 it made from the 3D model as the raw request body. */
-async function saveProductVideo(request: NextRequest, id: string) {
-  try {
-    guardAdmin(request);
-    const product = (await readDb()).products.find((item) => item.id === id);
-    if (!product) throw new Error("Pièce introuvable.");
-    if (!product.model3d?.glb) throw new Error("Cette pièce n'a pas encore de modèle 3D.");
-    const contentType = (request.headers.get("content-type") ?? "").split(";")[0].trim();
-    const video = await storeVideo360(product, Buffer.from(await request.arrayBuffer()), contentType);
-    return json(await updateDb((db) => {
-      const target = db.products.find((item) => item.id === id);
-      if (!target) throw new Error("Pièce introuvable.");
-      target.video360 = video;
-      return target;
-    }), 201);
-  } catch (error) {
-    return fail(error);
-  }
-}
