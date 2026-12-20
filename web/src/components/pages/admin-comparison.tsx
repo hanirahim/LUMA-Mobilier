@@ -13,16 +13,16 @@ type Row = {
   cheapest?: CompetitorOffer;
   /** True when at least one shop sells the very same model (offer without `similar`). */
   sameModel: boolean;
-  /** LUMA price minus the cheapest French price (same model first, else close models), as a share of that price. */
+  /** LUMA price minus the cheapest same model sold in Europe, as a share of that price. */
   gap?: number;
 };
 
-type Filter = "all" | "same" | "dearer" | "cheaper" | "missing";
+type Filter = "all" | "dearer" | "cheaper" | "missing";
 
 function rowFor(product: Product, comparison: PriceComparison | undefined): Row {
-  // Same models first, then close ones, each by price.
-  const offers = [...(comparison?.offers ?? [])].sort((a, b) => Number(!!a.similar) - Number(!!b.similar) || a.price - b.price);
-  const sameModel = offers.some((offer) => !offer.similar);
+  // Only the very same model counts: close models (other references, other objects) are left out.
+  const offers = (comparison?.offers ?? []).filter((offer) => !offer.similar).sort((a, b) => a.price - b.price);
+  const sameModel = offers.length > 0;
   const cheapest = offers[0];
   const gap = cheapest ? (product.price - cheapest.price) / cheapest.price : undefined;
   return { product, comparison, offers, cheapest, sameModel, gap };
@@ -54,7 +54,7 @@ function toCsv(rows: Row[]) {
             offer.site,
             offer.name,
             num(offer.price),
-            offer.similar ? "proche" : "même modèle",
+            "même modèle",
             `${Math.round(((row.product.price - offer.price) / offer.price) * 100)} %`,
             offer.url,
           ]
@@ -102,8 +102,7 @@ export function AdminComparison() {
   const dearer = compared.filter((row) => (row.gap ?? 0) > 0.05);
   const cheaper = compared.filter((row) => (row.gap ?? 0) <= 0.05);
   const missing = inCategory.filter((row) => row.gap == null);
-  const same = inCategory.filter((row) => row.sameModel);
-  const listed = { all: inCategory, same, dearer, cheaper, missing }[filter];
+  const listed = { all: inCategory, dearer, cheaper, missing }[filter];
   const shown = [...listed].sort(
     (a, b) => (b.gap ?? -99) - (a.gap ?? -99),
   );
@@ -127,10 +126,9 @@ export function AdminComparison() {
 
   const tabs: [Filter, string, number][] = [
     ["all", "Tout", inCategory.length],
-    ["same", "Même modèle trouvé", same.length],
     ["dearer", "LUMA plus cher", dearer.length],
     ["cheaper", "LUMA au prix ou moins cher", cheaper.length],
-    ["missing", "Sans équivalent trouvé", missing.length],
+    ["missing", "Aucun même modèle trouvé", missing.length],
   ];
 
   return (
@@ -140,9 +138,9 @@ export function AdminComparison() {
           <h1 className="font-serif text-5xl">Comparaison des prix</h1>
           <p className="mt-3 max-w-2xl text-sm font-light text-ink/65">
             Chaque pièce du catalogue à côté des pièces vendues en Europe (France, Allemagne, Espagne, Italie, Pays-Bas, Belgique).
-            « Même modèle » : la même référence, reconnue à sa photo, revendue en Europe. « Modèle proche » : une pièce qui ressemble, pas la même référence. Prix TTC affichés par les sites
-            {lastCheck ? `, relevés le ${formatDate(lastCheck)}` : ""}. L&apos;écart se calcule sur le même modèle quand il existe, sinon
-            sur le modèle proche le moins cher.
+            Seul le même modèle compte : la même référence, reconnue à sa photo, revendue en Europe. Les pièces qui ressemblent seulement ne
+            sont pas affichées. Prix TTC affichés par les sites{lastCheck ? `, relevés le ${formatDate(lastCheck)}` : ""}. L&apos;écart se
+            calcule sur le même modèle le moins cher.
           </p>
         </div>
         <button type="button" onClick={download} className="rounded-full bg-ink px-5 py-2.5 text-sm text-ivory">
@@ -153,9 +151,8 @@ export function AdminComparison() {
       {error ? <p className="mt-6 text-sm text-red-700">{error}</p> : null}
       {!comparisons && !error ? <p className="mt-6 text-sm text-ink/60">Chargement…</p> : null}
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-5">
-        <Stat label="Pièces comparées" value={`${compared.length} / ${inCategory.length}`} />
-        <Stat label="Même modèle trouvé" value={String(same.length)} />
+      <div className="mt-6 grid gap-3 sm:grid-cols-4">
+        <Stat label="Même modèle trouvé" value={`${compared.length} / ${inCategory.length}`} />
         <Stat label="LUMA plus cher (+5 % et plus)" value={String(dearer.length)} />
         <Stat label="LUMA au prix ou moins cher" value={String(cheaper.length)} />
         <Stat label="Écart médian" value={median == null ? "—" : `${median > 0 ? "+" : ""}${Math.round(median * 100)} %`} />
@@ -218,9 +215,6 @@ function ComparisonCard({ row }: { row: Row }) {
         </Link>
         <p className="mt-1 text-lg font-medium">{euro(product.price)}</p>
         {gap != null ? <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${gapTone(gap)}`}>{gapLabel(gap)}</span> : null}
-        {gap != null ? (
-          <p className="mt-2 text-xs text-ink/55">{sameModel ? "Comparé au même modèle" : "Aucun même modèle trouvé : comparé à des modèles proches"}</p>
-        ) : null}
       </div>
       <div>
         {offers.length ? (
@@ -228,7 +222,7 @@ function ComparisonCard({ row }: { row: Row }) {
             {offers.map((offer) => {
               const offerGap = (product.price - offer.price) / offer.price;
               return (
-                <li key={offer.url} className={`flex gap-3 rounded-xl border p-3 ${offer.similar ? "border-ink/10" : "border-emerald-600/40 bg-emerald-50/40"}`}>
+                <li key={offer.url} className="flex gap-3 rounded-xl border border-emerald-600/40 bg-emerald-50/40 p-3">
                   {offer.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={offer.image} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
@@ -236,11 +230,7 @@ function ComparisonCard({ row }: { row: Row }) {
                   <div className="min-w-0 text-sm">
                     <p className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink/55">
                       {offer.site}
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] normal-case tracking-normal ${offer.similar ? "bg-ink/5 text-ink/60" : "bg-emerald-600 text-white"}`}
-                      >
-                        {offer.similar ? "Modèle proche" : "Même modèle"}
-                      </span>
+                      <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] normal-case tracking-normal text-white">Même modèle</span>
                     </p>
                     <a href={offer.url} target="_blank" rel="noreferrer" className="line-clamp-2 underline-offset-4 hover:underline">
                       {offer.name}
@@ -257,9 +247,12 @@ function ComparisonCard({ row }: { row: Row }) {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink/55">Aucune pièce équivalente trouvée en Europe pour le moment.</p>
+          <p className="text-sm text-ink/55">Aucun équivalent trouvé : personne ne revend ce même modèle en Europe pour le moment.</p>
         )}
-        {comparison?.note ? <p className="mt-3 text-sm text-ink/60">{comparison.note}</p> : null}
+        {/* Notes written for close models would mislead here: keep only the same-model research notes. */}
+        {comparison?.note && (sameModel || /même modèle|photo|attention/i.test(comparison.note)) ? (
+          <p className="mt-3 text-sm text-ink/60">{comparison.note}</p>
+        ) : null}
       </div>
     </article>
   );
