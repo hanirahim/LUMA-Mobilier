@@ -1,4 +1,5 @@
 import { isExpoPushToken, isReviewPhotoUrl } from "./mobile-services";
+import { isVideo360Url } from "./model3d";
 import type {
   Address,
   Database,
@@ -414,6 +415,7 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     slug = `${slug}-${currentId.slice(-4)}`;
   }
 
+  const existing = db.products.find((item) => item.id === currentId);
   const source = alibabaSource(input.source);
   const sellingPrice = source?.purchase != null && source.transport != null ? retailFromCost(source.purchase, source.transport) : price;
 
@@ -436,6 +438,9 @@ export function saveProduct(db: Database, input: Product, id?: string) {
     materials,
     ...(specs.length ? { specs } : {}),
     ...(model3d.glb || model3d.usdz ? { model3d } : {}),
+    // Set by the atelier's « Vues 360° » page only: kept as they are when the piece is edited.
+    ...(existing?.model3dJob ? { model3dJob: existing.model3dJob } : {}),
+    ...(isVideo360Url(input.video360?.url) ? { video360: { url: input.video360.url, createdAt: text(input.video360.createdAt, 40) } } : {}),
     colors,
     images,
     availability: input.availability,

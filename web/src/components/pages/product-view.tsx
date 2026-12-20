@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Photo, ProductCard } from "@/components/product-card";
+import { Model360 } from "@/components/model-360";
 import { ReviewPhotos } from "@/components/review-photos";
 import { useStore } from "@/components/store";
 import { Button, Container, Eyebrow, Field, Stepper, TextArea } from "@/components/ui";
@@ -67,6 +68,10 @@ function ProductBody({
   const product = products.find((item) => item.id === productId)!;
   const [image, setImage] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const model = product.model3d?.glb ? product.model3d : undefined;
+  // The 3D view opens first when the piece has one (the model can arrive after the first render).
+  const [chose360, setView360] = useState<boolean | null>(null);
+  const view360 = Boolean(model) && (chose360 ?? true);
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [showColor, setShowColor] = useState(false);
   const colorImage = product.colors.find((item) => item.name === color)?.image;
@@ -109,8 +114,26 @@ function ProductBody({
       <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
         <div className="min-w-0 lg:sticky lg:top-32">
           <div className="flex flex-col-reverse gap-3 md:flex-row">
-            {product.images.length > 1 ? (
+            {product.images.length > 1 || model ? (
               <div className="flex gap-2 overflow-x-auto md:w-20 md:flex-col md:overflow-visible">
+                {model ? (
+                  <button
+                    type="button"
+                    onClick={() => setView360(true)}
+                    className={`relative w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${view360 ? "ring-ink" : "ring-transparent opacity-80 hover:opacity-100"}`}
+                    aria-label="Vue 360°"
+                    aria-current={view360}
+                  >
+                    {product.video360 ? (
+                      <video src={product.video360.url} autoPlay muted loop playsInline preload="metadata" className="aspect-square w-full object-cover" aria-hidden="true" />
+                    ) : (
+                      <span className="grid aspect-square place-items-center text-ink/70" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><ellipse cx="12" cy="12" rx="9" ry="3.5" /><path d="M12 3.5v13" /><path d="M17 16.8l2.2-1.3-1-2.3" /></svg>
+                      </span>
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 bg-ivory/90 py-0.5 text-center text-[0.65rem] font-medium">360°</span>
+                  </button>
+                ) : null}
                 {product.images.map((src, index) => (
                   <button
                     key={`${index}-${src}`}
@@ -118,21 +141,29 @@ function ProductBody({
                     onClick={() => {
                       setImage(index);
                       setShowColor(false);
+                      setView360(false);
                     }}
-                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image && !viewingColor ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
+                    className={`w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-full ${index === image && !viewingColor && !view360 ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`}
                     aria-label={`Photo ${index + 1}`}
-                    aria-current={index === image && !viewingColor}
+                    aria-current={index === image && !viewingColor && !view360}
                   >
                     <Photo src={src} alt="" className="aspect-square bg-white!" sizes="80px" />
                   </button>
                 ))}
               </div>
             ) : null}
+            {model && view360 ? (
+              <div className="relative flex-1">
+                <Model360 glb={model.glb!} usdz={model.usdz} alt={`${product.name}, vue 360°`} poster={product.images[0]} className="aspect-[4/5] rounded-[1.5rem] ring-1 ring-ink/[0.06]" />
+                <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">Vue 360° · tournez avec le doigt</span>
+              </div>
+            ) : (
             <button type="button" className="relative block flex-1 overflow-hidden rounded-[1.5rem] bg-white text-left ring-1 ring-ink/[0.06]" onClick={() => setZoom(true)} aria-label="Agrandir la photo">
               <Photo src={active} alt={product.name} priority position={image === 0 && !viewingColor ? product.coverPosition : undefined} className="aspect-[4/5] bg-white!" sizes="(min-width: 1024px) 55vw, 100vw" />
               {product.popular ? <span className="absolute left-4 top-4 rounded-full bg-ivory/95 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em]">Best-seller</span> : null}
               <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs">{viewingColor ? color : `${image + 1} / ${product.images.length}`}</span>
             </button>
+            )}
           </div>
         </div>
         <div className="lg:pt-4">
@@ -168,6 +199,7 @@ function ProductBody({
                   onClick={() => {
                     setColor(item.name);
                     setShowColor(Boolean(item.image));
+                    if (item.image) setView360(false);
                   }}
                   className={
                     item.image
